@@ -12,6 +12,7 @@ import {
   Warehouse,
   Tablet,
   Printer,
+  Settings,
 } from 'lucide-react';
 
 import {
@@ -94,6 +95,7 @@ const navItems = [
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
   { href: '/employees', label: 'Employees', icon: Users },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function SidebarNav() {
