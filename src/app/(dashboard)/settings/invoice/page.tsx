@@ -19,6 +19,7 @@ export default function InvoiceSettingsPage() {
       <PageHeader
         title="Invoice Settings"
         description="Manage invoice configurations and templates."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

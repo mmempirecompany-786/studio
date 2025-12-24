@@ -18,6 +18,7 @@ export default function NotificationSettingsPage() {
       <PageHeader
         title="Notification Settings"
         description="Manage when and how you receive notifications."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

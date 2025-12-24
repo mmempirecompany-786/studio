@@ -38,6 +38,7 @@ export default function OrderTypesPage() {
       <PageHeader
         title="Order Types"
         description="Manage different types of orders like Dine-In, Takeaway, or Delivery."
+        backHref="/settings"
       >
         <Button>
             <PlusCircle className="mr-2 h-4 w-4" />

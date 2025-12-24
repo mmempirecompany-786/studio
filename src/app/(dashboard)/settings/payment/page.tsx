@@ -19,6 +19,7 @@ export default function PaymentGatewayPage() {
       <PageHeader
         title="Payment Gateway"
         description="Manage payment gateway integrations."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

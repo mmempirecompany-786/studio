@@ -19,6 +19,7 @@ export default function SecuritySettingsPage() {
       <PageHeader
         title="Security Settings"
         description="Manage your application's security settings."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

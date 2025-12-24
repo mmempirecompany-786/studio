@@ -19,6 +19,7 @@ export default function EmailSettingsPage() {
       <PageHeader
         title="Email Settings"
         description="Manage email settings and templates."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

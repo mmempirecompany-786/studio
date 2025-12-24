@@ -25,6 +25,7 @@ export default function PrinterSettingsPage() {
       <PageHeader
         title="Printer Settings"
         description="Manage printer configurations for receipts and kitchen orders."
+        backHref="/settings"
       >
         <Button>
             <PlusCircle className="mr-2 h-4 w-4" />

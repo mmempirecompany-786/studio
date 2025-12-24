@@ -19,6 +19,7 @@ export default function GeneralSettingsPage() {
       <PageHeader
         title="General Settings"
         description="Manage your application's general settings."
+        backHref="/settings"
       />
       <Card>
         <CardHeader>

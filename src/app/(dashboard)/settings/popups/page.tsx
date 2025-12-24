@@ -20,6 +20,7 @@ export default function PopupsSettingsPage() {
       <PageHeader
         title="Popups Settings"
         description="Manage popups and their templates for promotions."
+        backHref="/settings"
       >
         <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
