@@ -97,7 +97,7 @@ export default function KDSPage() {
     <div className="flex h-full flex-col">
        <audio ref={audioRef} />
       <PageHeader
-        title="Kitchen Display"
+        title="KDS Display"
         description="Live orders for the kitchen staff."
       />
       {kitchenOrders.length > 0 ? (
