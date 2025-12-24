@@ -73,15 +73,6 @@ const navItems = [
     ],
   },
   {
-    href: '/tables',
-    label: 'Area/Table',
-    icon: Tablet,
-    subItems: [
-      { href: '/tables/areas', label: 'Areas' },
-      { href: '/tables/tables', label: 'Tables' },
-    ],
-  },
-  {
     href: '/orders',
     label: 'Orders',
     icon: ShoppingCart,
@@ -90,6 +81,15 @@ const navItems = [
       { href: '/orders/pending', label: 'Pending' },
       { href: '/orders/complete', label: 'Complete' },
       { href: '/orders/history', label: 'History' },
+    ],
+  },
+  {
+    href: '/tables',
+    label: 'Area/Table',
+    icon: Tablet,
+    subItems: [
+      { href: '/tables/areas', label: 'Areas' },
+      { href: '/tables/tables', label: 'Tables' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
@@ -107,7 +107,8 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        states[item.href] = pathname.startsWith(item.href);
+        // Only open the collapsible if a sub-item is active
+        states[item.href] = item.subItems.some(sub => pathname === sub.href);
       }
     });
     return states;
@@ -116,8 +117,9 @@ export function SidebarNav() {
   // Effect to open the correct collapsible when navigating directly to a sub-page
   useEffect(() => {
     navItems.forEach((item) => {
-      if (item.subItems && !openStates[item.href]) {
-        if (pathname.startsWith(item.href)) {
+      if (item.subItems) {
+        const isSubItemActive = item.subItems.some(sub => pathname === sub.href);
+        if (isSubItemActive && !openStates[item.href]) {
           setOpenStates((prev) => ({ ...prev, [item.href]: true }));
         }
       }
