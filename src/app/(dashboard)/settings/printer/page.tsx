@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Download, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
 export default function PrinterSettingsPage() {
@@ -70,25 +70,6 @@ export default function PrinterSettingsPage() {
                    </div>
               </div>
             <Button>Save Printer Settings</Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Direct Print Setup</CardTitle>
-            <CardDescription>
-              A developer must add the print utility file to the `/public` folder for this download to work.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <a href="/print-utility.zip" download>
-                <Button>
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Utility
-                </Button>
-            </a>
-            <p className="text-xs text-muted-foreground mt-2">
-                Supports Windows, macOS, and Linux.
-            </p>
           </CardContent>
         </Card>
       </div>
