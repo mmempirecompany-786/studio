@@ -21,23 +21,27 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Camera, Fingerprint } from 'lucide-react';
+import { Camera, Fingerprint, KeyRound } from 'lucide-react';
 import { employees } from '@/lib/data';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type AttendanceRecord = {
   employeeName: string;
   time: Date;
-  status: 'Clocked In' | 'Clocked Out';
+  status: 'Clocked In' | 'Clocked Out' | 'Pending Approval';
+  method: 'Biometric' | 'Fingerprint' | 'ID';
 };
 
 export default function AttendancePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
+  const [employeeId, setEmployeeId] = useState('');
 
   const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([
-    { employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In' },
-    { employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In' },
+    { employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
+    { employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
   ]);
 
   useEffect(() => {
@@ -70,20 +74,43 @@ export default function AttendancePage() {
     }
   }, [toast]);
 
-  const recordAttendance = (action: 'Clocked In' | 'Clocked Out') => {
-    const employee = employees[Math.floor(Math.random() * employees.length)];
-
+  const recordAttendance = (action: 'Clocked In' | 'Clocked Out' | 'Pending Approval', method: AttendanceRecord['method'], employeeName?: string) => {
+    let name = employeeName;
+    if (!name) {
+      const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
+      name = randomEmployee.name;
+    }
+    
     const newRecord: AttendanceRecord = {
-      employeeName: employee.name,
+      employeeName: name,
       time: new Date(),
       status: action,
+      method: method
     };
     setAttendanceLog(prevLog => [newRecord, ...prevLog]);
+
+    const description = `${newRecord.employeeName} has ${action === 'Pending Approval' ? 'requested to clock in/out' : `successfully ${action.toLowerCase()}`} at ${newRecord.time.toLocaleTimeString()}`;
+
     toast({
-      title: action,
-      description: `${newRecord.employeeName} has successfully ${action.toLowerCase()} at ${newRecord.time.toLocaleTimeString()}`,
+      title: action === 'Pending Approval' ? 'Request Sent' : action,
+      description: description,
     });
   };
+
+  const handleIdLogin = (action: 'Clocked In' | 'Clocked Out') => {
+    const employee = employees.find(e => e.id === employeeId.toUpperCase());
+    if (employee) {
+        recordAttendance('Pending Approval', 'ID', employee.name);
+        setEmployeeId('');
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Invalid Employee ID',
+            description: 'Please enter a valid employee ID.',
+        });
+    }
+  }
+
 
   return (
     <>
@@ -91,7 +118,7 @@ export default function AttendancePage() {
         title="Biometric Attendance"
         description="Clock in and out using facial recognition or fingerprint scan."
       />
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Live Verification</CardTitle>
@@ -120,8 +147,8 @@ export default function AttendancePage() {
             )}
 
             <div className="grid grid-cols-2 gap-4">
-              <Button onClick={() => recordAttendance('Clocked In')} disabled={!hasCameraPermission}>Clock In</Button>
-              <Button onClick={() => recordAttendance('Clocked Out')} disabled={!hasCameraPermission} variant="outline">Clock Out</Button>
+              <Button onClick={() => recordAttendance('Clocked In', 'Biometric')} disabled={!hasCameraPermission}>Clock In</Button>
+              <Button onClick={() => recordAttendance('Clocked Out', 'Biometric')} disabled={!hasCameraPermission} variant="outline">Clock Out</Button>
             </div>
           </CardContent>
         </Card>
@@ -136,9 +163,34 @@ export default function AttendancePage() {
           <CardContent className="flex flex-col items-center justify-center pt-12">
             <Fingerprint className="h-32 w-32 text-muted-foreground" />
             <div className="grid grid-cols-2 gap-4 w-full pt-12">
-              <Button onClick={() => recordAttendance('Clocked In')}>Clock In with Fingerprint</Button>
-              <Button onClick={() => recordAttendance('Clocked Out')} variant="outline">Clock Out with Fingerprint</Button>
+              <Button onClick={() => recordAttendance('Clocked In', 'Fingerprint')}>Clock In</Button>
+              <Button onClick={() => recordAttendance('Clocked Out', 'Fingerprint')} variant="outline">Clock Out</Button>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Login with ID</CardTitle>
+            <CardDescription>
+                Enter your Employee ID to request clock-in or out.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center justify-center pt-12 space-y-6">
+              <KeyRound className="h-32 w-32 text-muted-foreground" />
+              <div className="w-full space-y-2">
+                  <Label htmlFor="employee-id">Employee ID</Label>
+                  <Input 
+                    id="employee-id" 
+                    placeholder="e.g., EMP-01" 
+                    value={employeeId} 
+                    onChange={(e) => setEmployeeId(e.target.value)}
+                  />
+              </div>
+              <div className="grid grid-cols-2 gap-4 w-full">
+                <Button onClick={() => handleIdLogin('Clocked In')}>Request Clock-In</Button>
+                <Button onClick={() => handleIdLogin('Clocked Out')} variant="outline">Request Clock-Out</Button>
+              </div>
           </CardContent>
         </Card>
       </div>
@@ -156,7 +208,9 @@ export default function AttendancePage() {
                 <TableRow>
                   <TableHead>Employee</TableHead>
                   <TableHead>Time</TableHead>
+                  <TableHead>Method</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -164,10 +218,23 @@ export default function AttendancePage() {
                   <TableRow key={index}>
                     <TableCell className="font-medium">{record.employeeName}</TableCell>
                     <TableCell>{record.time.toLocaleTimeString()}</TableCell>
+                    <TableCell>{record.method}</TableCell>
                     <TableCell>
-                      <Badge variant={record.status === 'Clocked In' ? 'default' : 'secondary'}>
+                      <Badge variant={
+                        record.status === 'Clocked In' ? 'default' : 
+                        record.status === 'Pending Approval' ? 'destructive' : 
+                        'secondary'
+                        }>
                         {record.status}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        {record.status === 'Pending Approval' && (
+                            <div className="flex gap-2 justify-end">
+                                <Button size="sm" variant="outline">Approve</Button>
+                                <Button size="sm" variant="destructive">Deny</Button>
+                            </div>
+                        )}
                     </TableCell>
                   </TableRow>
                 ))}
