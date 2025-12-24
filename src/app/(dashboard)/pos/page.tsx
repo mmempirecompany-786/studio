@@ -84,7 +84,7 @@ export default function POSPage() {
         <div className="lg:col-span-2 space-y-8">
             <div>
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
-               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {categories.map((category) => {
                       const categoryItem = menuItems.find(item => item.category === category);
                       return (
@@ -97,7 +97,7 @@ export default function POSPage() {
                             onClick={() => setSelectedCategory(category)}
                         >
                             <CardContent className="p-0">
-                                <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
+                                <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
                                     {categoryItem && (
                                         <Image
                                             alt={category}
