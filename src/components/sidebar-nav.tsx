@@ -42,7 +42,7 @@ const useHydrationSafeState = <T,>(
       setState(initialState);
     }
     setHydrated(true);
-  }, []);
+  }, [initialState]);
 
   if (typeof window === 'undefined' || !hydrated) {
     const safeInitialState = initialState instanceof Function ? initialState() : initialState;
