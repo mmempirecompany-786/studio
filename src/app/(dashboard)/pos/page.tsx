@@ -11,18 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
-import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Trash2, Beef, Utensils, CupSoda, Cake, type LucideIcon } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
 
@@ -36,6 +30,7 @@ categories.forEach(category => {
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>(categories[0]);
   
   const addToCart = (item: MenuItem) => {
     setCart((prevCart) => {
@@ -94,48 +89,64 @@ export default function POSPage() {
         description="Create and manage customer orders."
       />
       <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Tabs defaultValue={categories[0]} className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              {categories.map((category) => {
-                const imageUrl = categoryImages[category];
-                return (
-                    <TabsTrigger key={category} value={category} className="gap-2">
-                      {imageUrl && (
-                         <Image src={imageUrl} alt={category} width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
+        <div className="lg:col-span-2 space-y-8">
+            <div>
+              <h2 className="text-xl font-semibold mb-4">Categories</h2>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {categories.map((category) => {
+                  const imageUrl = categoryImages[category];
+                  return (
+                    <button
+                      key={category}
+                      onClick={() => setSelectedCategory(category)}
+                      className={cn(
+                        "relative aspect-video w-full overflow-hidden rounded-lg transition-all",
+                        "ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                        selectedCategory === category ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                       )}
-                      <span>{category}</span>
-                    </TabsTrigger>
-                )
-              })}
-            </TabsList>
-            {categories.map((category) => (
-              <TabsContent key={category} value={category}>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                  {menuItems
-                    .filter((item) => item.category === category)
-                    .map((item) => (
-                      <Card key={item.id} className="cursor-pointer" onClick={() => addToCart(item)}>
-                        <CardContent className="p-0">
-                          <Image
-                            alt={item.name}
-                            className="aspect-square w-full rounded-t-lg object-cover"
-                            height="150"
-                            src={item.imageUrl}
-                            width="150"
-                            data-ai-hint={item.imageHint}
-                          />
-                        </CardContent>
-                        <CardHeader className="p-4">
-                            <CardTitle className="text-base">{item.name}</CardTitle>
-                            <CardDescription>${item.price.toFixed(2)}</CardDescription>
-                        </CardHeader>
-                      </Card>
-                    ))}
-                </div>
-              </TabsContent>
-            ))}
-          </Tabs>
+                    >
+                      {imageUrl && (
+                        <Image
+                          src={imageUrl}
+                          alt={category}
+                          fill
+                          className="object-cover"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white font-bold text-lg">{category}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-semibold mb-4">{selectedCategory} Items</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {menuItems
+                  .filter((item) => item.category === selectedCategory)
+                  .map((item) => (
+                    <Card key={item.id} className="cursor-pointer" onClick={() => addToCart(item)}>
+                      <CardContent className="p-0">
+                        <Image
+                          alt={item.name}
+                          className="aspect-square w-full rounded-t-lg object-cover"
+                          height="150"
+                          src={item.imageUrl}
+                          width="150"
+                          data-ai-hint={item.imageHint}
+                        />
+                      </CardContent>
+                      <CardHeader className="p-4">
+                          <CardTitle className="text-base">{item.name}</CardTitle>
+                          <CardDescription>${item.price.toFixed(2)}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  ))}
+              </div>
+            </div>
         </div>
 
         <div className="lg:col-span-1">
