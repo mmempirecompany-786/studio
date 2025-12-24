@@ -53,7 +53,7 @@ const useHydrationSafeState = <T,>(
   return [state as T, safeSetState as React.Dispatch<React.SetStateAction<T>>];
 };
 
-const navItems = [
+export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pos', label: 'POS', icon: Printer },
   {
