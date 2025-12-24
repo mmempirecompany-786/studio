@@ -144,6 +144,15 @@ export default function VoiceSettingsPage() {
         setIsTesting(false);
     }
   };
+  
+  const handleSaveSettings = () => {
+    // In a real application, you would save these settings to a backend or localStorage.
+    console.log("Saving settings:", settings);
+    toast({
+      title: "Settings Saved!",
+      description: "Your voice notification preferences have been updated.",
+    });
+  };
 
 
   return (
@@ -308,7 +317,7 @@ export default function VoiceSettingsPage() {
           </div>
 
 
-          <Button>Save Voice Settings</Button>
+          <Button onClick={handleSaveSettings}>Save Voice Settings</Button>
         </CardContent>
       </Card>
     </>
