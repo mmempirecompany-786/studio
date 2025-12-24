@@ -18,7 +18,13 @@ import { Separator } from '@/components/ui/separator';
 import { Clock, ChefHat, Flame, IceCream } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 function OrderTimer({
   createdAt,
@@ -148,33 +154,32 @@ export default function KDSPage() {
       <PageHeader
         title="KDS Display"
         description="Live orders for the kitchen staff."
-      />
-      <Card className="mb-4">
-        <CardHeader className='p-4'>
-            <CardTitle>Kitchens</CardTitle>
-        </CardHeader>
-        <CardContent className='p-4 pt-0'>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                {kitchens.map(kitchen => (
-                    <Button 
-                        key={kitchen.name} 
-                        variant={selectedKitchen === kitchen.name ? 'default' : 'outline'}
-                        onClick={() => setSelectedKitchen(kitchen.name)}
-                        className="justify-start h-auto py-2"
-                    >
-                        <kitchen.icon className={cn("h-5 w-5 mr-3", selectedKitchen === kitchen.name ? 'text-primary-foreground' : 'text-primary')} />
-                        <div className='text-left'>
-                            <p className="font-semibold">{kitchen.name}</p>
-                            <p className={cn("text-xs", selectedKitchen === kitchen.name ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{kitchen.categories.join(', ')}</p>
-                        </div>
-                    </Button>
-                ))}
-            </div>
-        </CardContent>
-      </Card>
-
+      >
+        <Select value={selectedKitchen} onValueChange={setSelectedKitchen}>
+            <SelectTrigger className="w-[280px]">
+                <SelectValue placeholder="Select a kitchen" />
+            </SelectTrigger>
+            <SelectContent>
+                {kitchens.map(kitchen => {
+                    const Icon = kitchen.icon;
+                    return (
+                        <SelectItem key={kitchen.name} value={kitchen.name}>
+                            <div className="flex items-center gap-3">
+                                <Icon className="h-5 w-5 text-muted-foreground" />
+                                <div className="grid">
+                                    <span className="font-medium">{kitchen.name}</span>
+                                    <span className="text-xs text-muted-foreground">{kitchen.categories.join(', ')}</span>
+                                </div>
+                            </div>
+                        </SelectItem>
+                    )
+                })}
+            </SelectContent>
+        </Select>
+      </PageHeader>
+      
       {kitchenOrders.length > 0 ? (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pt-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {kitchenOrders.map(order => (
                 <Card key={order.id} className="flex flex-col">
