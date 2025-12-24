@@ -23,12 +23,12 @@ import type { MenuItem, OrderItem } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { PageHeader } from '@/components/page-header';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
-const uniqueCategories = [
-  'Deals',
-  ...Array.from(new Set(menuItems.map((item) => item.category))),
-];
+const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
+const uniqueCategories = ['Deals', ...allCategories.filter(c => c !== 'Deals')];
+
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -38,9 +38,10 @@ export default function POSPage() {
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
-      activeCategory === 'Deals'
-        ? item.name.toLowerCase().includes('deal')
-        : item.category === activeCategory;
+      activeCategory === 'All' ||
+      (activeCategory === 'Deals'
+        ? item.category === 'Deals'
+        : item.category === activeCategory);
     const searchMatch = item.name
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -92,9 +93,7 @@ export default function POSPage() {
 
   return (
     <div className="h-full flex flex-col">
-      <header className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-b">
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full">
-          <h1 className="text-xl font-bold shrink-0">Point of Sale</h1>
+       <PageHeader title="Point of Sale">
           <div className="flex items-center gap-2">
             {orderTypes.map((type) => (
               <Button
@@ -107,12 +106,8 @@ export default function POSPage() {
               </Button>
             ))}
           </div>
-        </div>
-        <div className="text-sm font-medium text-muted-foreground hidden lg:block whitespace-nowrap">
-          &gt; POS Screen
-        </div>
-      </header>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 overflow-hidden">
+      </PageHeader>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         {/* Left and Middle Column */}
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
           <Input
