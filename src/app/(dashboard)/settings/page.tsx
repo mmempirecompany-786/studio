@@ -13,20 +13,20 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Manage your application settings."
+        title="General Settings"
+        description="Manage your application's general settings."
       />
       <Card>
         <CardHeader>
-          <CardTitle>Settings</CardTitle>
+          <CardTitle>General Settings</CardTitle>
           <CardDescription>
-            This is where application settings will be managed.
+            This is where general application settings will be managed.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
             <p className="text-muted-foreground">
-              Settings interface coming soon.
+              General settings interface coming soon.
             </p>
           </div>
         </CardContent>

@@ -84,7 +84,22 @@ export const navItems = [
       { href: '/employees/roles', label: 'Roles' },
     ],
   },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  {
+    href: '/settings',
+    label: 'Settings',
+    icon: Settings,
+    subItems: [
+      { href: '/settings', label: 'General' },
+      { href: '/settings/email', label: 'Email' },
+      { href: '/settings/printer', label: 'Printer' },
+      { href: '/settings/notifications', label: 'Notifications' },
+      { href: '/settings/order-types', label: 'Order Types' },
+      { href: '/settings/invoice', label: 'Invoice' },
+      { href: '/settings/payment', label: 'Payment Gateway' },
+      { href: '/settings/popups', label: 'Popups' },
+      { href: '/settings/security', label: 'Security' },
+    ],
+  },
 ];
 
 export function SidebarNav() {
@@ -108,8 +123,8 @@ export function SidebarNav() {
     navItems.forEach((item) => {
       if (item.subItems) {
         const isCurrentlyOpen = pathname.startsWith(item.href);
-        if (newOpenStates[item.href] !== isCurrentlyOpen && isCurrentlyOpen) {
-          newOpenStates[item.href] = true;
+        if ((openStates[item.href] || false) !== isCurrentlyOpen) {
+          newOpenStates[item.href] = isCurrentlyOpen;
           hasChanged = true;
         }
       }
@@ -121,6 +136,10 @@ export function SidebarNav() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
+  const handleOpenChange = (href: string, isOpen: boolean) => {
+    setOpenStates(prev => ({ ...prev, [href]: isOpen }));
+  };
+
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
@@ -129,9 +148,7 @@ export function SidebarNav() {
             key={`${item.href}-${index}`}
             asChild
             open={openStates[item.href] || false}
-            onOpenChange={(isOpen) =>
-              setOpenStates((prev) => ({ ...prev, [item.href]: isOpen }))
-            }
+            onOpenChange={(isOpen) => handleOpenChange(item.href, isOpen)}
           >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
