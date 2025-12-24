@@ -7,6 +7,7 @@ import {
   BookOpen,
   ChevronDown,
   LayoutDashboard,
+  RectangleHorizontal,
   ShoppingCart,
   Users,
   Warehouse,
@@ -80,6 +81,15 @@ const navItems = [
       { href: '/inventory/units', label: 'Units' },
     ],
   },
+  {
+    href: '/tables',
+    label: 'Tables',
+    icon: RectangleHorizontal,
+    subItems: [
+      { href: '/tables/areas', label: 'Areas' },
+      { href: '/tables/tables', label: 'Tables' },
+    ],
+  },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
   { href: '/employees', label: 'Employees', icon: Users },
 ];
@@ -99,20 +109,13 @@ export function SidebarNav() {
   });
 
   useEffect(() => {
-    const newOpenStates: Record<string, boolean> = { ...openStates };
-    let hasChanged = false;
     navItems.forEach((item) => {
-      if (item.subItems) {
-        const isOpen = pathname.startsWith(item.href);
-        if ((openStates[item.href] || false) !== isOpen) {
-          hasChanged = true;
+      if (item.subItems && !openStates[item.href]) {
+        if (pathname.startsWith(item.href)) {
+          setOpenStates((prev) => ({ ...prev, [item.href]: true }));
         }
-        newOpenStates[item.href] = isOpen;
       }
     });
-    if (hasChanged) {
-      setOpenStates(newOpenStates);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -132,7 +135,7 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={pathname.startsWith(item.href) && !item.subItems.some(si => si.href === pathname)}
+                  isActive={pathname.startsWith(item.href) && item.subItems.every(si => si.href !== pathname)}
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">
