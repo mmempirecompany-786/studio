@@ -36,7 +36,16 @@ const navItems = [
     ]
   },
   { href: "/orders", label: "Orders", icon: ShoppingCart },
-  { href: "/inventory", label: "Inventory", icon: Warehouse },
+  { 
+    href: "/inventory", 
+    label: "Inventory", 
+    icon: Warehouse,
+    subItems: [
+        { href: "/inventory/items", label: "Items" },
+        { href: "/inventory/categories", label: "Categories" },
+        { href: "/inventory/units", label: "Units" },
+    ]
+  },
   { href: "/reports", label: "Reports", icon: BarChart2 },
   { href: "/employees", label: "Employees", icon: Users },
 ];
@@ -48,12 +57,12 @@ export function SidebarNav() {
     <SidebarMenu>
       {navItems.map((item) => (
         item.subItems ? (
-          <Collapsible key={item.href} asChild>
+          <Collapsible key={item.href} asChild defaultOpen={pathname.startsWith(item.href)}>
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={pathname.startsWith(item.href)}
+                  isActive={pathname.startsWith(item.href) && !item.subItems.some(si => si.href === pathname)}
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">

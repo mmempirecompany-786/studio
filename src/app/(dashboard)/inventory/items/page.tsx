@@ -16,13 +16,13 @@ import {
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
 import { inventory } from "@/lib/data";
-import { AISuggestionSheet } from "./ai-suggestion-sheet";
+import { AISuggestionSheet } from "../ai-suggestion-sheet";
 
-export default function InventoryPage() {
+export default function InventoryItemsPage() {
   return (
     <>
       <PageHeader
-        title="Inventory Management"
+        title="Inventory Items"
         description="Monitor stock levels and receive low stock alerts."
       >
         <AISuggestionSheet />
