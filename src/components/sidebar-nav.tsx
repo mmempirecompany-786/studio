@@ -88,17 +88,6 @@ export const navItems = [
     href: '/settings',
     label: 'Settings',
     icon: Settings,
-    subItems: [
-      { href: '/settings', label: 'General' },
-      { href: '/settings/email', label: 'Email' },
-      { href: '/settings/printer', label: 'Printer' },
-      { href: '/settings/notifications', label: 'Notifications' },
-      { href: '/settings/order-types', label: 'Order Types' },
-      { href: '/settings/invoice', label: 'Invoice' },
-      { href: '/settings/payment', label: 'Payment Gateway' },
-      { href: '/settings/popups', label: 'Popups' },
-      { href: '/settings/security', label: 'Security' },
-    ],
   },
 ];
 
@@ -118,21 +107,8 @@ export function SidebarNav() {
   const [openStates, setOpenStates] = useState<Record<string, boolean>>(getInitialOpenStates);
 
   useEffect(() => {
-    const newOpenStates = { ...openStates };
-    let hasChanged = false;
-    navItems.forEach((item) => {
-      if (item.subItems) {
-        const isCurrentlyOpen = pathname.startsWith(item.href);
-        if ((openStates[item.href] || false) !== isCurrentlyOpen) {
-          newOpenStates[item.href] = isCurrentlyOpen;
-          hasChanged = true;
-        }
-      }
-    });
-    if (hasChanged) {
-      setOpenStates(newOpenStates);
-    }
-  // We only want to run this effect on path changes, not on openStates changes.
+    setOpenStates(getInitialOpenStates());
+  // We only want to run this effect on path changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
