@@ -17,19 +17,36 @@ import type { Order } from '@/types';
 import { Separator } from '@/components/ui/separator';
 import { Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { formatDistanceToNow } from 'date-fns';
+
+function OrderTimer({ createdAt }: { createdAt: Date }) {
+  const [elapsedTime, setElapsedTime] = useState('');
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date();
+      const diff = now.getTime() - createdAt.getTime();
+
+      const minutes = Math.floor(diff / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      const formattedMinutes = String(minutes).padStart(2, '0');
+      const formattedSeconds = String(seconds).padStart(2, '0');
+
+      setElapsedTime(`${formattedMinutes}:${formattedSeconds}`);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [createdAt]);
+
+  return <span>{elapsedTime}</span>;
+}
+
 
 export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>(
     initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
   );
-  const [time, setTime] = useState(Date.now());
   const { toast } = useToast();
-
-  useEffect(() => {
-    const timer = setInterval(() => setTime(Date.now()), 1000 * 30); // Update every 30 seconds
-    return () => clearInterval(timer);
-  }, []);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     // In a real app, you'd call an API here.
@@ -61,7 +78,7 @@ export default function KDSPage() {
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 pt-1">
                         <Clock className="h-4 w-4" />
-                        <span>{formatDistanceToNow(order.createdAt, { addSuffix: true })}</span>
+                        <OrderTimer createdAt={order.createdAt} />
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">
