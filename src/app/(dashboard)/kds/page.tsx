@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -89,7 +88,7 @@ export default function KDSPage() {
                     <Button
                         onClick={() => updateOrderStatus(order.id, 'Ready')}
                     >
-                        Mark as Ready
+                        Ready
                     </Button>
                 </CardFooter>
                 </Card>
