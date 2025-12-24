@@ -93,33 +93,39 @@ export default function POSPage() {
         <div className="lg:col-span-2 space-y-8">
             <div>
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
-               <ScrollArea className="w-full whitespace-nowrap">
-                    <div className="flex w-max space-x-4 pb-4">
-                        {categories.map((category) => {
-                        const imageUrl = categoryImages[category];
-                        return (
-                            <Button
-                                key={category}
-                                variant={selectedCategory === category ? 'default' : 'outline'}
-                                className="h-24 w-24 flex-col gap-2"
-                                onClick={() => setSelectedCategory(category)}
-                            >
-                                {imageUrl && (
-                                    <Image
-                                        src={imageUrl}
-                                        alt={category}
-                                        width={40}
-                                        height={40}
-                                        className="rounded-md object-cover"
-                                    />
+               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {categories.map((category) => {
+                    const imageUrl = categoryImages[category];
+                    return (
+                        <Button
+                            key={category}
+                            variant={selectedCategory === category ? 'default' : 'outline'}
+                            className="h-28 w-full flex-col gap-2 relative overflow-hidden p-0"
+                            onClick={() => setSelectedCategory(category)}
+                        >
+                            {imageUrl && (
+                                <Image
+                                    src={imageUrl}
+                                    alt={category}
+                                    fill
+                                    className={cn(
+                                        "object-cover z-0 transition-transform duration-300",
+                                        selectedCategory !== category && "grayscale group-hover:grayscale-0",
+                                        selectedCategory === category ? "scale-110" : "scale-100 group-hover:scale-105"
+                                    )}
+                                />
+                            )}
+                            <div className={cn(
+                                "z-10 w-full h-full flex items-center justify-center p-2 rounded-md transition-colors",
+                                selectedCategory === category ? 'bg-black/50' : 'bg-black/30 group-hover:bg-black/40'
                                 )}
-                                <span className="text-sm font-medium">{category}</span>
-                            </Button>
-                        );
-                        })}
-                    </div>
-                    <ScrollBar orientation="horizontal" />
-                </ScrollArea>
+                            >
+                                <span className="font-semibold text-white text-center">{category}</span>
+                            </div>
+                        </Button>
+                    );
+                    })}
+                </div>
             </div>
 
             <div>
@@ -128,16 +134,17 @@ export default function POSPage() {
                 {menuItems
                   .filter((item) => item.category === selectedCategory)
                   .map((item) => (
-                    <Card key={item.id} className="cursor-pointer" onClick={() => addToCart(item)}>
+                    <Card key={item.id} className="cursor-pointer group" onClick={() => addToCart(item)}>
                       <CardContent className="p-0">
-                        <Image
-                          alt={item.name}
-                          className="aspect-square w-full rounded-t-lg object-cover"
-                          height="150"
-                          src={item.imageUrl}
-                          width="150"
-                          data-ai-hint={item.imageHint}
-                        />
+                        <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
+                            <Image
+                            alt={item.name}
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                            fill
+                            src={item.imageUrl}
+                            data-ai-hint={item.imageHint}
+                            />
+                        </div>
                       </CardContent>
                       <CardHeader className="p-4">
                           <CardTitle className="text-base">{item.name}</CardTitle>
