@@ -23,13 +23,13 @@ import { PageHeader } from '@/components/page-header';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Trash2, Hamburger, FrenchFries, CupSoda, Cake, LucideIcon } from 'lucide-react';
+import { PlusCircle, Trash2, Hamburger, Utensils, CupSoda, Cake, LucideIcon } from 'lucide-react';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
 
 const categoryIcons: Record<string, LucideIcon> = {
     Burgers: Hamburger,
-    Sides: FrenchFries,
+    Sides: Utensils,
     Drinks: CupSoda,
     Desserts: Cake,
 };
