@@ -22,7 +22,7 @@ import {
 
 const settingsLinks = [
   {
-    href: '/settings',
+    href: '/settings/general',
     title: 'General',
     description: "Manage your application's general settings.",
     icon: Cog,
