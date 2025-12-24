@@ -29,30 +29,6 @@ import {
 } from '@/components/ui/collapsible';
 import { useEffect, useState } from 'react';
 
-const useHydrationSafeState = <T,>(
-  initialState: T | (() => T)
-): [T, React.Dispatch<React.SetStateAction<T>>] => {
-  const [hydrated, setHydrated] = useState(false);
-  const [state, setState] = useState(initialState);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
-
-  const safeSetState = (value: React.SetStateAction<T>) => {
-    if (hydrated) {
-      setState(value);
-    }
-  };
-  
-  if (typeof window === 'undefined') {
-    const safeInitialState = initialState instanceof Function ? initialState() : initialState;
-    return [safeInitialState, () => {}];
-  }
-
-  return [state as T, safeSetState as React.Dispatch<React.SetStateAction<T>>];
-};
-
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pos', label: 'POS', icon: Printer },
@@ -114,16 +90,11 @@ export const navItems = [
 export function SidebarNav() {
   const pathname = usePathname();
 
-  const [openStates, setOpenStates] = useHydrationSafeState<
-    Record<string, boolean>
-  >(() => {
+  const [openStates, setOpenStates] = useState<Record<string, boolean>>(() => {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isSubItemActive = item.subItems.some((sub) =>
-          pathname.startsWith(sub.href)
-        );
-        states[item.href] = isSubItemActive;
+        states[item.href] = item.subItems.some((sub) => pathname.startsWith(sub.href));
       }
     });
     return states;
@@ -131,23 +102,12 @@ export function SidebarNav() {
 
   useEffect(() => {
     const newOpenStates: Record<string, boolean> = {};
-    let hasChanged = false;
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isSubItemActive = item.subItems.some((sub) =>
-          pathname.startsWith(sub.href)
-        );
-        newOpenStates[item.href] = isSubItemActive;
-        if ((openStates[item.href] || false) !== isSubItemActive) {
-          hasChanged = true;
-        }
+        newOpenStates[item.href] = item.subItems.some((sub) => pathname.startsWith(sub.href));
       }
     });
-
-    if (hasChanged) {
-        setOpenStates(newOpenStates);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setOpenStates(newOpenStates);
   }, [pathname]);
 
   return (
