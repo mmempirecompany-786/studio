@@ -27,7 +27,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { useEffect, useState, useId } from 'react';
+import { useEffect, useState } from 'react';
 
 const useHydrationSafeState = <T,>(
   initialState: T | (() => T)
@@ -105,6 +105,7 @@ const navItems = [
     subItems: [
       { href: '/employees/list', label: 'All Staff' },
       { href: '/employees/attendance', label: 'Attendance' },
+      { href: '/employees/roles', label: 'Roles' },
     ],
   },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -112,7 +113,6 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const uniqueId = useId();
 
   const [openStates, setOpenStates] = useHydrationSafeState<
     Record<string, boolean>
@@ -153,10 +153,9 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
-        const key = `${uniqueId}-${index}`;
         return item.subItems ? (
           <Collapsible
-            key={key}
+            key={`${item.href}-${index}`}
             asChild
             open={openStates[item.href] || false}
             onOpenChange={(isOpen) =>
@@ -182,8 +181,8 @@ export function SidebarNav() {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {item.subItems.map((subItem, subIndex) => (
-                    <SidebarMenuItem key={`${key}-${subIndex}`}>
+                  {item.subItems.map((subItem) => (
+                    <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
                         isActive={pathname === subItem.href}
@@ -199,7 +198,7 @@ export function SidebarNav() {
             </SidebarMenuItem>
           </Collapsible>
         ) : (
-          <SidebarMenuItem key={key}>
+          <SidebarMenuItem key={`${item.href}-${index}`}>
             <SidebarMenuButton
               asChild
               isActive={pathname === item.href}
