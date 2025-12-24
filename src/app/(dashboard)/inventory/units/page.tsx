@@ -16,7 +16,7 @@ export default function InventoryUnitsPage() {
     <>
       <PageHeader
         title="Inventory Units"
-        description="Manage the units of measurement for your inventory items."
+        description="Manage units of measurement for inventory items."
       >
         <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
@@ -27,13 +27,13 @@ export default function InventoryUnitsPage() {
         <CardHeader>
           <CardTitle>Units of Measurement</CardTitle>
           <CardDescription>
-            A list of all units used for inventory.
+            A list of all units used for your inventory.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
             <p className="text-muted-foreground">
-              Inventory unit management coming soon.
+              Unit management coming soon.
             </p>
           </div>
         </CardContent>

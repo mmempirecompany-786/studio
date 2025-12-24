@@ -24,7 +24,7 @@ export default function MenuCategoriesPage() {
     <>
       <PageHeader
         title="Categories"
-        description="Manage the categories for your menu items."
+        description="Manage categories for your menu items."
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -46,9 +46,9 @@ export default function MenuCategoriesPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Categories</CardTitle>
+          <CardTitle>Menu Categories</CardTitle>
           <CardDescription>
-            A list of all menu categories.
+            A list of all menu categories for your items.
           </CardDescription>
         </CardHeader>
         <CardContent>

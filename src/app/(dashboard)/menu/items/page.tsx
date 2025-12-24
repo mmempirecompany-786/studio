@@ -37,7 +37,7 @@ export default function MenuItemsPage() {
     <>
       <PageHeader
         title="Menu Items"
-        description="Manage your restaurant's menu items."
+        description="Manage your restaurant's menu."
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -59,9 +59,9 @@ export default function MenuItemsPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Products</CardTitle>
+          <CardTitle>Menu Products</CardTitle>
           <CardDescription>
-            A list of all the products in your menu.
+            A list of all products on your menu.
           </CardDescription>
         </CardHeader>
         <CardContent>

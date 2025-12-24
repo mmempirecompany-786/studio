@@ -24,7 +24,7 @@ const settingsLinks = [
   {
     href: '/settings/general',
     title: 'General',
-    description: "Manage your application's general settings.",
+    description: "Manage general application settings.",
     icon: Cog,
   },
   {
@@ -82,7 +82,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Manage your application settings."
+        description="Manage your restaurant application settings."
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {settingsLinks.map((setting) => {
@@ -96,7 +96,7 @@ export default function SettingsPage() {
                   </div>
                   <div className="grid gap-1">
                     <CardTitle>{setting.title}</CardTitle>
-                    <CardDescription>{setting.description}</CardDescription>
+                    <CardDescription className="line-clamp-2">{setting.description}</CardDescription>
                   </div>
                 </CardHeader>
               </Card>

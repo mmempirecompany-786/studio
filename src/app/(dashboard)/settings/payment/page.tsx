@@ -18,7 +18,7 @@ export default function PaymentGatewayPage() {
     <>
       <PageHeader
         title="Payment Gateway"
-        description="Manage payment gateway integrations."
+        description="Manage payment integrations."
         backHref="/settings"
       />
       <Card>
@@ -35,7 +35,7 @@ export default function PaymentGatewayPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="stripe-sk">Stripe Secret Key</Label>
-            <Input id="stripe-sk" type="password" placeholder="••••••••••" />
+            <Input id="stripe-sk" type="password" placeholder="sk_test_••••••••••" />
           </div>
           <div className="flex items-center space-x-2">
             <Switch id="enable-stripe" defaultChecked />

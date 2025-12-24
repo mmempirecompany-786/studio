@@ -57,7 +57,7 @@ export default function AttendancePage() {
         toast({
           variant: 'destructive',
           title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
+          description: 'Please enable camera permissions to use this feature.',
         });
       }
     };
@@ -85,7 +85,7 @@ export default function AttendancePage() {
     };
     setAttendanceLog(prevLog => [newRecord, ...prevLog]);
 
-    const description = `${newRecord.employeeName} has successfully ${action.toLowerCase()} at ${newRecord.time.toLocaleTimeString()}`;
+    const description = `${newRecord.employeeName} has ${action.toLowerCase()} at ${newRecord.time.toLocaleTimeString()}`;
 
     toast({
       title: action,
@@ -97,14 +97,14 @@ export default function AttendancePage() {
     <>
       <PageHeader
         title="Biometric Attendance"
-        description="Clock in and out using facial recognition or fingerprint scan."
+        description="Clock in/out with facial recognition or fingerprint."
       />
       <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Live Verification</CardTitle>
             <CardDescription>
-              Position your face within the frame to clock in or out.
+              Position your face in the frame to clock in or out.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -113,7 +113,7 @@ export default function AttendancePage() {
               {hasCameraPermission === false && (
                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
                     <Camera className="h-16 w-16 text-muted-foreground" />
-                    <p className="mt-2 text-muted-foreground">Camera is not available</p>
+                    <p className="mt-2 text-muted-foreground">Camera Unavailable</p>
                  </div>
               )}
             </div>
@@ -122,7 +122,7 @@ export default function AttendancePage() {
                 <Alert variant="destructive">
                     <AlertTitle>Camera Access Required</AlertTitle>
                     <AlertDescription>
-                        Please allow camera access in your browser settings to use this feature.
+                        Allow camera access in your browser to use this feature.
                     </AlertDescription>
                 </Alert>
             )}
@@ -138,7 +138,7 @@ export default function AttendancePage() {
           <CardHeader>
             <CardTitle>Fingerprint Scan</CardTitle>
             <CardDescription>
-            Use the fingerprint scanner to clock in or out.
+            Use the scanner to clock in or out.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center pt-12">
@@ -155,7 +155,7 @@ export default function AttendancePage() {
           <CardHeader>
             <CardTitle>Attendance Log</CardTitle>
             <CardDescription>
-              A real-time log of employee attendance for today.
+              A real-time log of daily employee attendance.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -42,7 +42,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="An overview of your restaurant's performance." />
+      <PageHeader title="Dashboard" description="A performance overview of your restaurant." />
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -78,7 +78,7 @@ export default function Dashboard() {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12,234</div>
+            <div className="text-2xl font-bold">+1,234</div>
             <p className="text-xs text-muted-foreground">
               +19% from last month
             </p>
@@ -118,7 +118,7 @@ export default function Dashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer</TableHead>
-                  <TableHead className="hidden xl:table-column">
+                  <TableHead className="hidden xl:table-cell">
                     Status
                   </TableHead>
                   <TableHead className="hidden md:table-cell">Date</TableHead>
@@ -130,11 +130,11 @@ export default function Dashboard() {
                   <TableRow key={order.id}>
                     <TableCell>
                       <div className="font-medium">{order.customerName}</div>
-                      <div className="hidden text-sm text-muted-foreground md:inline">
+                      <div className="hidden text-sm text-muted-foreground md:inline truncate max-w-xs">
                         {order.items.map(i => i.menuItem.name).join(', ')}
                       </div>
                     </TableCell>
-                    <TableCell className="hidden xl:table-column">
+                    <TableCell className="hidden xl:table-cell">
                       <Badge className="text-xs" variant={order.status === "Delivered" ? "default" : "secondary"}>
                         {order.status}
                       </Badge>
@@ -153,17 +153,17 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle>Popular Items</CardTitle>
             <CardDescription>
-              Your most frequently ordered items this month.
+              Your most ordered items this month.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">
-             {orders.flatMap(o => o.items).slice(0, 5).map(item => (
-                <div key={item.menuItem.id} className="flex items-center gap-4">
+             {orders.flatMap(o => o.items).slice(0, 5).map((item, index) => (
+                <div key={`${item.menuItem.id}-${index}`} className="flex items-center gap-4">
                   <Avatar className="hidden h-12 w-12 sm:flex">
                      <Image src={item.menuItem.imageUrl} alt={item.menuItem.name} width={48} height={48} className="rounded-md object-cover" data-ai-hint={item.menuItem.imageHint} />
                   </Avatar>
-                  <div className="grid gap-1">
-                    <p className="text-sm font-medium leading-none">
+                  <div className="grid gap-1 flex-1">
+                    <p className="text-sm font-medium leading-none truncate">
                       {item.menuItem.name}
                     </p>
                     <p className="text-sm text-muted-foreground">

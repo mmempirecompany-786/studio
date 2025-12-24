@@ -41,11 +41,11 @@ type Role = {
 };
 
 const initialRoles: Role[] = [
-  { id: '1', name: 'Manager', description: 'Has access to all modules.', modules: ['/', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings', '/pos'] },
-  { id: '2', name: 'Chef', description: 'Manages inventory and orders.', modules: ['/inventory', '/orders'] },
-  { id: '3', name: 'Cashier', description: 'Handles POS and orders.', modules: ['/pos', '/orders'] },
+  { id: '1', name: 'Manager', description: 'Access to all modules.', modules: ['/', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings', '/pos'] },
+  { id: '2', name: 'Chef', description: 'Manages inventory & orders.', modules: ['/inventory', '/orders'] },
+  { id: '3', name: 'Cashier', description: 'Handles POS & orders.', modules: ['/pos', '/orders'] },
   { id: '4', name: 'Delivery', description: 'Manages order delivery.', modules: ['/orders'] },
-  { id: '5', name: 'Waiter', description: 'Manages orders and tables.', modules: ['/orders', '/tables'] },
+  { id: '5', name: 'Waiter', description: 'Manages orders & tables.', modules: ['/orders', '/tables'] },
 ];
 
 const allModules: { href: string, label: string }[] = [];
@@ -149,7 +149,7 @@ export default function RolesPage() {
 
   return (
     <>
-      <PageHeader title="Staff Roles & Permissions" description="Define roles and control access to different modules.">
+      <PageHeader title="Staff Roles & Permissions" description="Define roles and control module access.">
         <Button onClick={openAddDialog}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add New Role
@@ -161,7 +161,7 @@ export default function RolesPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>All Roles</CardTitle>
-                    <CardDescription>Select a role to view or edit its permissions.</CardDescription>
+                    <CardDescription>Select a role to view or edit permissions.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                     <div className="flex flex-col">
@@ -179,7 +179,7 @@ export default function RolesPage() {
                             >
                                 <div className="grid gap-1">
                                     <p className="font-medium">{role.name}</p>
-                                    <p className="text-sm text-muted-foreground">{role.description}</p>
+                                    <p className="text-sm text-muted-foreground truncate">{role.description}</p>
                                 </div>
 
                                 <DropdownMenu>
@@ -214,14 +214,14 @@ export default function RolesPage() {
                 <CardHeader>
                     <CardTitle>{selectedRole?.name || 'No Role Selected'}</CardTitle>
                     <CardDescription>
-                        {selectedRole ? `Modules and permissions assigned to the ${selectedRole.name} role.` : 'Select a role to see its permissions.'}
+                        {selectedRole ? `Modules assigned to the ${selectedRole.name} role.` : 'Select a role to see its permissions.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {selectedRole ? (
                         <div className="space-y-4">
                            <h3 className="font-medium">Assigned Modules</h3>
-                           <div className="grid grid-cols-2 gap-4 rounded-lg border p-4">
+                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border p-4">
                                 {allModules.map((module, index) => (
                                     <div key={`${module.href}-${index}`} className="flex items-start space-x-3">
                                         <ShieldCheck className={cn(
@@ -244,7 +244,7 @@ export default function RolesPage() {
                     ) : (
                         <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed">
                             <p className="text-muted-foreground">
-                                Select a role from the list to view its permissions.
+                                Select a role to view its permissions.
                             </p>
                         </div>
                     )}
@@ -258,7 +258,7 @@ export default function RolesPage() {
           <DialogHeader>
             <DialogTitle>{editingRole ? 'Edit Role' : 'Add New Role'}</DialogTitle>
             <DialogDescription>
-              {editingRole ? 'Change the name and assigned modules for the role.' : 'Create a new role and assign modules.'}
+              {editingRole ? 'Change the details and assigned modules for the role.' : 'Create a new role and assign module permissions.'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -283,7 +283,7 @@ export default function RolesPage() {
                 value={roleDescription}
                 onChange={(e) => setRoleDescription(e.target.value)}
                 className="col-span-3"
-                placeholder="A short description of the role."
+                placeholder="A short description of the role's function."
               />
             </div>
              <div className="grid grid-cols-4 items-start gap-4">

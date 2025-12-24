@@ -24,7 +24,7 @@ export default function MenuModifiersPage() {
     <>
       <PageHeader
         title="Modifier Groups"
-        description="Manage item customizations and add-ons."
+        description="Manage item customizations."
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -48,13 +48,13 @@ export default function MenuModifiersPage() {
         <CardHeader>
           <CardTitle>Modifier Groups</CardTitle>
           <CardDescription>
-            A list of all modifier groups.
+            A list of all modifier groups for item add-ons.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
             <p className="text-muted-foreground">
-              Modifier group management coming soon.
+              Modifier management coming soon.
             </p>
           </div>
         </CardContent>

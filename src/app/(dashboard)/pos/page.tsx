@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -22,14 +23,35 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Trash2 } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 const uniqueCategories = ['All', ...Array.from(new Set(menuItems.map((item) => item.category)))];
+
+const categoryImages: Record<string, string | undefined> = uniqueCategories.reduce((acc, category) => {
+  if (category === 'All') {
+    acc[category] = menuItems.length > 0 ? menuItems[0].imageUrl : undefined;
+  } else {
+    const itemInCategory = menuItems.find(item => item.category === category);
+    acc[category] = itemInCategory?.imageUrl;
+  }
+  return acc;
+}, {} as Record<string, string | undefined>);
+
+const categoryImageHints: Record<string, string | undefined> = uniqueCategories.reduce((acc, category) => {
+  if (category === 'All') {
+    acc[category] = menuItems.length > 0 ? menuItems[0].imageHint : undefined;
+  } else {
+    const itemInCategory = menuItems.find(item => item.category === category);
+    acc[category] = itemInCategory?.imageHint;
+  }
+  return acc;
+}, {} as Record<string, string | undefined>);
+
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [orderType, setOrderType] = useState<'Dine In' | 'Take Away' | 'Delivery'>('Dine In');
-  const [activeTab, setActiveTab] = useState('All');
+  const [activeCategory, setActiveCategory] = useState('All');
 
   const addToCart = (item: MenuItem) => {
     setCart((prevCart) => {
@@ -62,12 +84,12 @@ export default function POSPage() {
     return cart.reduce((sum, item) => sum + item.quantity, 0);
   };
 
-  const filteredMenuItems = activeTab === 'All'
+  const filteredMenuItems = activeCategory === 'All'
     ? menuItems
-    : menuItems.filter(item => item.category === activeTab);
+    : menuItems.filter(item => item.category === activeCategory);
 
   return (
-    <div className="h-[calc(100vh-60px)] flex flex-col p-4 gap-4">
+    <div className="h-full flex flex-col p-4 gap-4 lg:h-[calc(100vh-60px)]">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <h1 className="font-headline text-2xl font-bold">POS</h1>
@@ -77,47 +99,63 @@ export default function POSPage() {
             <Button onClick={() => setOrderType('Delivery')} variant={orderType === 'Delivery' ? 'default' : 'ghost'} size="sm">Delivery</Button>
           </div>
         </div>
-        <div className="text-sm font-medium">
-          Point of Sale
+        <div className="text-sm font-medium hidden sm:block">
+          Point of Sale Terminal
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
         {/* Left side */}
         <div className="lg:col-span-8 flex flex-col gap-4">
           <Input placeholder="Search menu..." />
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 h-auto">
-              {uniqueCategories.map((category) => (
-                <TabsTrigger key={category} value={category} className="text-xs">{category}</TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value={activeTab} className="mt-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {filteredMenuItems.map((item) => (
-                  <Card key={item.id} className="flex flex-col">
-                    <CardHeader className="p-4">
-                      <CardTitle className="text-sm">{item.name}</CardTitle>
-                      <p className="text-xs text-muted-foreground">${item.price.toFixed(2)}</p>
-                    </CardHeader>
-                    <CardFooter className="p-2 pt-0 mt-auto">
-                      <Button size="sm" className="w-full" onClick={() => addToCart(item)}>Add to Cart</Button>
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+             {uniqueCategories.map((category) => (
+                <button
+                    key={category}
+                    onClick={() => setActiveCategory(category)}
+                    className={cn(
+                        "relative aspect-video rounded-lg overflow-hidden group focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                        activeCategory === category && "ring-2 ring-primary ring-offset-2"
+                    )}
+                >
+                    {categoryImages[category] && (
+                        <Image
+                            src={categoryImages[category]!}
+                            alt={category}
+                            fill
+                            className="object-cover transition-transform group-hover:scale-105"
+                            data-ai-hint={categoryImageHints[category]}
+                        />
+                    )}
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white font-bold text-base text-center p-1">{category}</span>
+                    </div>
+                </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {filteredMenuItems.map((item) => (
+              <Card key={item.id} className="flex flex-col">
+                <CardHeader className="p-2 sm:p-4">
+                  <CardTitle className="text-sm sm:text-base leading-snug">{item.name}</CardTitle>
+                  <p className="text-xs text-muted-foreground">${item.price.toFixed(2)}</p>
+                </CardHeader>
+                <CardFooter className="p-2 pt-0 mt-auto">
+                  <Button size="sm" className="w-full text-xs sm:text-sm" onClick={() => addToCart(item)}>Add to Cart</Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
         </div>
 
         {/* Right side */}
         <div className="lg:col-span-4 bg-card border rounded-lg flex flex-col">
           <div className="p-2 grid grid-cols-3 gap-2">
-            <Button variant="outline" className="bg-yellow-400 text-black hover:bg-yellow-500 text-xs h-auto py-1">Pending Orders</Button>
-            <Button variant="outline" className="bg-yellow-400 text-black hover:bg-yellow-500 text-xs h-auto py-1">New Order</Button>
-            <Button variant="outline" className="bg-yellow-400 text-black hover:bg-yellow-500 text-xs h-auto py-1">Completed Orders</Button>
+            <Button variant="outline" className="text-xs h-auto py-1">Pending</Button>
+            <Button variant="outline" className="text-xs h-auto py-1">New</Button>
+            <Button variant="outline" className="text-xs h-auto py-1">Completed</Button>
           </div>
           <div className="p-2">
-            <Button className="w-full bg-green-500 hover:bg-green-600 text-white">Reload Screen</Button>
+            <Button className="w-full">Reload Screen</Button>
           </div>
           <div className="flex-1 p-2 overflow-y-auto">
             <Table>
@@ -127,13 +165,13 @@ export default function POSPage() {
                   <TableHead>Price</TableHead>
                   <TableHead>Qty</TableHead>
                   <TableHead>Total</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>Del</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {cart.map(item => (
                   <TableRow key={item.menuItem.id}>
-                    <TableCell className="text-xs">{item.menuItem.name}</TableCell>
+                    <TableCell className="text-xs font-medium truncate max-w-[100px] sm:max-w-xs">{item.menuItem.name}</TableCell>
                     <TableCell className="text-xs">${item.menuItem.price.toFixed(2)}</TableCell>
                     <TableCell className="text-xs">{item.quantity}</TableCell>
                     <TableCell className="text-xs">${(item.menuItem.price * item.quantity).toFixed(2)}</TableCell>
@@ -146,7 +184,7 @@ export default function POSPage() {
                 ))}
                 {cart.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                    <TableCell colSpan={5} className="text-center text-muted-foreground h-24">
                       No items in cart
                     </TableCell>
                   </TableRow>
@@ -157,16 +195,16 @@ export default function POSPage() {
           <Separator />
           <div className="p-2 space-y-2 mt-auto">
             <div className="flex justify-between items-center text-sm font-medium px-2 py-1 bg-muted rounded-md">
-              <span>Total Qty: {getTotalQty()}</span>
-              <span>Total Amount: ${getSubtotal().toFixed(2)}</span>
+              <span>Qty: {getTotalQty()}</span>
+              <span>Total: ${getSubtotal().toFixed(2)}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <Button className="bg-green-500 hover:bg-green-600 text-white text-xs h-auto py-2">Save Order</Button>
-              <Button className="bg-green-500 hover:bg-green-600 text-white text-xs h-auto py-2">Print Kitchen</Button>
-              <Button className="bg-green-500 hover:bg-green-600 text-white text-xs h-auto py-2">Print Bill</Button>
+              <Button className="text-xs h-auto py-2">Save</Button>
+              <Button className="text-xs h-auto py-2">Print Kitchen</Button>
+              <Button className="text-xs h-auto py-2">Print Bill</Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Button className="bg-green-500 hover:bg-green-600 text-white col-span-1 text-xs h-auto py-2">Print Kitchen & Bill</Button>
+              <Button className="col-span-1 text-xs h-auto py-2">Print Kitchen & Bill</Button>
               <Button className="bg-blue-500 hover:bg-blue-600 text-white col-span-1 text-xs h-auto py-2">Paid Bill</Button>
             </div>
           </div>

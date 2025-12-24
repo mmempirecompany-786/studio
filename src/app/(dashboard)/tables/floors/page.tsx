@@ -43,7 +43,7 @@ export default function FloorsPage() {
       </PageHeader>
         <Card>
             <CardHeader>
-                <CardTitle>Floors</CardTitle>
+                <CardTitle>Restaurant Floors</CardTitle>
                 <CardDescription>
                     A list of all floors in your restaurant.
                 </CardDescription>

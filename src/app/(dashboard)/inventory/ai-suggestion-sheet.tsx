@@ -38,6 +38,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
 
 const formSchema = z.object({
   leadTimeDays: z.coerce.number().min(1, "Lead time must be at least 1 day."),
@@ -103,7 +104,7 @@ export function AISuggestionSheet() {
                     <Input type="number" placeholder="e.g., 7" {...field} />
                   </FormControl>
                   <FormDescription>
-                    How many days does it take for a new shipment to arrive?
+                    How many days for new shipments to arrive?
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -125,7 +126,7 @@ export function AISuggestionSheet() {
                     />
                   </FormControl>
                   <FormDescription>
-                    How often do you want to avoid stockouts? Higher means more safety stock.
+                    Chance of avoiding stockouts. Higher means more safety stock.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

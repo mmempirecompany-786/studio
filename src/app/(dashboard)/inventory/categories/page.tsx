@@ -16,7 +16,7 @@ export default function InventoryCategoriesPage() {
     <>
       <PageHeader
         title="Inventory Categories"
-        description="Group your inventory items into categories."
+        description="Group your inventory items."
       >
         <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
@@ -33,7 +33,7 @@ export default function InventoryCategoriesPage() {
         <CardContent>
           <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
             <p className="text-muted-foreground">
-              Inventory category management coming soon.
+              Category management coming soon.
             </p>
           </div>
         </CardContent>

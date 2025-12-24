@@ -27,9 +27,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const orderTypes = [
-    { id: '1', name: 'Dine-In', description: 'Orders for customers dining in the restaurant.' },
-    { id: '2', name: 'Takeaway', description: 'Orders for customers to pick up.' },
-    { id: '3', name: 'Delivery', description: 'Orders to be delivered to the customer.' },
+    { id: '1', name: 'Dine-In', description: 'For customers dining in the restaurant.' },
+    { id: '2', name: 'Takeaway', description: 'For customers picking up their orders.' },
+    { id: '3', name: 'Delivery', description: 'For orders delivered to the customer.' },
 ];
 
 export default function OrderTypesPage() {
@@ -37,7 +37,7 @@ export default function OrderTypesPage() {
     <>
       <PageHeader
         title="Order Types"
-        description="Manage different types of orders like Dine-In, Takeaway, or Delivery."
+        description="Manage order types like Dine-In or Delivery."
         backHref="/settings"
       >
         <Button>
@@ -49,7 +49,7 @@ export default function OrderTypesPage() {
         <CardHeader>
           <CardTitle>Manage Order Types</CardTitle>
           <CardDescription>
-            Define the types of orders your restaurant accepts.
+            Define the types of orders your restaurant handles.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -65,7 +65,7 @@ export default function OrderTypesPage() {
                     {orderTypes.map(type => (
                         <TableRow key={type.id}>
                             <TableCell className="font-medium">{type.name}</TableCell>
-                            <TableCell>{type.description}</TableCell>
+                            <TableCell className="text-muted-foreground">{type.description}</TableCell>
                             <TableCell className='text-right'>
                                  <DropdownMenu>
                                     <DropdownMenuTrigger asChild>

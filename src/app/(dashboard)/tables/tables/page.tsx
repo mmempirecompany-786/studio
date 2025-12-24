@@ -48,7 +48,7 @@ export default function TablesPage() {
     <>
       <PageHeader
         title="Tables"
-        description="Manage individual tables and assign them to areas."
+        description="Manage tables and assign them to floors."
       >
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -66,7 +66,7 @@ export default function TablesPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Table Name</TableHead>
+                        <TableHead>Table</TableHead>
                         <TableHead>Floor</TableHead>
                         <TableHead>Capacity</TableHead>
                         <TableHead>Status</TableHead>
@@ -93,9 +93,10 @@ export default function TablesPage() {
                                         status === 'Occupied' ? 'destructive' : 
                                         'secondary'
                                     }
-                                    className={
-                                        status === 'Available' ? 'bg-green-500' : ''
-                                    }
+                                    className={cn(
+                                        status === 'Available' && 'bg-green-500 hover:bg-green-600',
+                                        'capitalize'
+                                    )}
                                 >
                                     {status}
                                 </Badge>

@@ -14,13 +14,13 @@ export default function OrderHistoryPage() {
     <>
       <PageHeader
         title="Order History"
-        description="Browse through past orders."
+        description="Browse through all past orders."
       />
       <Card>
         <CardHeader>
           <CardTitle>Order History</CardTitle>
           <CardDescription>
-            A searchable and filterable list of all past orders.
+            A searchable list of all past orders.
           </CardDescription>
         </CardHeader>
         <CardContent>

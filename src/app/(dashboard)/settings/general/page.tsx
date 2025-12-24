@@ -18,14 +18,14 @@ export default function GeneralSettingsPage() {
     <>
       <PageHeader
         title="General Settings"
-        description="Manage your application's general settings."
+        description="Manage your restaurant's general settings."
         backHref="/settings"
       />
       <Card>
         <CardHeader>
           <CardTitle>Restaurant Information</CardTitle>
           <CardDescription>
-            Update your restaurant's public details.
+            Update your restaurant's public details here.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

@@ -13,7 +13,7 @@ export async function getAISuggestions(
 ) {
   const validatedInput = SuggestionInputSchema.parse(input);
 
-  // In a real application, this data would be fetched from a database.
+  // This data would be fetched from a database in a real app.
   const historicalSalesData = [
     { item: "Burger Buns", unitsSold: 1200 },
     { item: "Beef Patties", unitsSold: 1000 },

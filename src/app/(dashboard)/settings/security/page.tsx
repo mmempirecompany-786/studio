@@ -18,7 +18,7 @@ export default function SecuritySettingsPage() {
     <>
       <PageHeader
         title="Security Settings"
-        description="Manage your application's security settings."
+        description="Manage your application security settings."
         backHref="/settings"
       />
       <Card>
@@ -31,8 +31,8 @@ export default function SecuritySettingsPage() {
         <CardContent className="space-y-6">
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div className="space-y-0.5">
-              <Label htmlFor="2fa" className="font-medium">Two-Factor Authentication (2FA)</Label>
-              <p className="text-sm text-muted-foreground">Require a second authentication step for all staff.</p>
+              <Label htmlFor="2fa" className="font-medium">Two-Factor Authentication</Label>
+              <p className="text-sm text-muted-foreground">Require a second auth step for all staff.</p>
             </div>
             <Switch id="2fa" />
           </div>

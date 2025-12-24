@@ -24,7 +24,7 @@ export default function MenuDealsPage() {
     <>
       <PageHeader
         title="Deals"
-        description="Create and manage special deals and promotions."
+        description="Create and manage special deals."
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -46,9 +46,9 @@ export default function MenuDealsPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Deals</CardTitle>
+          <CardTitle>Special Deals</CardTitle>
           <CardDescription>
-            A list of all current deals.
+            A list of all current deals and promotions.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -23,7 +23,7 @@ export default function InventoryItemsPage() {
     <>
       <PageHeader
         title="Inventory Items"
-        description="Monitor stock levels and receive low stock alerts."
+        description="Monitor stock levels and get low stock alerts."
       >
         <AISuggestionSheet />
       </PageHeader>
@@ -48,14 +48,11 @@ export default function InventoryItemsPage() {
               {inventory.map((item) => {
                 const stockPercentage = (item.stock / item.capacity) * 100;
                 let status: "In Stock" | "Low Stock" | "Out of Stock" = "In Stock";
-                let progressColor = "bg-green-500";
                 
                 if (stockPercentage < 10) {
                     status = "Out of Stock";
-                    progressColor = "bg-red-500";
                 } else if (stockPercentage < 30) {
                     status = "Low Stock";
-                    progressColor = "bg-yellow-500";
                 }
 
                 return (

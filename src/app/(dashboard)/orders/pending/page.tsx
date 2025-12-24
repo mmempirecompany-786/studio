@@ -14,7 +14,7 @@ export default function PendingOrdersPage() {
     <>
       <PageHeader
         title="Pending Orders"
-        description="View orders that are waiting for kitchen confirmation."
+        description="View orders awaiting kitchen confirmation."
       />
       <Card>
         <CardHeader>
@@ -26,7 +26,7 @@ export default function PendingOrdersPage() {
         <CardContent>
           <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
             <p className="text-muted-foreground">
-              Pending order management coming soon.
+              No pending orders right now.
             </p>
           </div>
         </CardContent>

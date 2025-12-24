@@ -49,7 +49,7 @@ export default function AllEmployeesPage() {
         <CardHeader>
           <CardTitle>Team Members</CardTitle>
           <CardDescription>
-            A list of all staff at your restaurant.
+            A list of all staff members at your restaurant.
           </CardDescription>
         </CardHeader>
         <CardContent>

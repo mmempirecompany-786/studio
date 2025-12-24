@@ -19,7 +19,7 @@ export default function PopupsSettingsPage() {
     <>
       <PageHeader
         title="Popups Settings"
-        description="Manage popups and their templates for promotions."
+        description="Manage promotional popups."
         backHref="/settings"
       >
         <Button>
@@ -31,20 +31,20 @@ export default function PopupsSettingsPage() {
         <CardHeader>
           <CardTitle>Promotional Popup</CardTitle>
           <CardDescription>
-            Create and manage popups to show to your customers.
+            Create and manage popups for your customers.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
            <div className="flex items-center justify-between rounded-lg border p-4">
                 <div className='space-y-0.5'>
                     <Label htmlFor="enable-popup" className="font-medium">Enable Promotional Popup</Label>
-                    <p className='text-sm text-muted-foreground'>Show a promotional popup to website visitors.</p>
+                    <p className='text-sm text-muted-foreground'>Show a promotional popup to visitors.</p>
                 </div>
                 <Switch id="enable-popup" />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="popup-content">Popup Content</Label>
-                <Textarea id="popup-content" placeholder="Enter the content for your popup. You can use Markdown." rows={6} />
+                <Textarea id="popup-content" placeholder="Enter popup content (Markdown supported)." rows={6} />
             </div>
           <Button>Save Popup Settings</Button>
         </CardContent>

@@ -24,7 +24,7 @@ export default function PrinterSettingsPage() {
     <>
       <PageHeader
         title="Printer Settings"
-        description="Manage printer configurations for receipts and kitchen orders."
+        description="Manage printers for receipts and kitchen orders."
         backHref="/settings"
       >
         <Button>
@@ -36,7 +36,7 @@ export default function PrinterSettingsPage() {
         <CardHeader>
           <CardTitle>Connected Printers</CardTitle>
           <CardDescription>
-            Configure printers for different order types.
+            Configure printers for different types of orders.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

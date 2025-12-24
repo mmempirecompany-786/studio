@@ -18,14 +18,14 @@ export default function InvoiceSettingsPage() {
     <>
       <PageHeader
         title="Invoice Settings"
-        description="Manage invoice configurations and templates."
+        description="Manage invoice configurations."
         backHref="/settings"
       />
       <Card>
         <CardHeader>
           <CardTitle>Invoice Configuration</CardTitle>
           <CardDescription>
-            Customize your invoice appearance and details.
+            Customize your invoice details and appearance.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -36,7 +36,7 @@ export default function InvoiceSettingsPage() {
           <div className="space-y-2">
             <Label htmlFor="logo-upload">Company Logo</Label>
             <Input id="logo-upload" type="file" />
-            <p className='text-sm text-muted-foreground'>Upload a logo to appear on your invoices.</p>
+            <p className='text-sm text-muted-foreground'>Upload a logo for your invoices (PNG, JPG).</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="invoice-footer">Invoice Footer Text</Label>

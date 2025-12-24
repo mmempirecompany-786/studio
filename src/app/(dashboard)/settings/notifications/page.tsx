@@ -17,7 +17,7 @@ export default function NotificationSettingsPage() {
     <>
       <PageHeader
         title="Notification Settings"
-        description="Manage when and how you receive notifications."
+        description="Manage when and how you get notifications."
         backHref="/settings"
       />
       <Card>
@@ -29,18 +29,18 @@ export default function NotificationSettingsPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
-            <h3 className="text-md font-medium">Order Notifications</h3>
+            <h3 className="text-md font-medium">Order Alerts</h3>
             <div className="flex items-center justify-between rounded-lg border p-4">
                 <div className='space-y-0.5'>
                     <Label htmlFor="new-order-email" className="font-medium">New Order Email</Label>
-                    <p className='text-sm text-muted-foreground'>Receive an email for every new order.</p>
+                    <p className='text-sm text-muted-foreground'>Receive an email for every new order placed.</p>
                 </div>
                 <Switch id="new-order-email" defaultChecked />
             </div>
              <div className="flex items-center justify-between rounded-lg border p-4">
                 <div className='space-y-0.5'>
                     <Label htmlFor="low-stock-alert" className="font-medium">Low Stock Alert</Label>
-                    <p className='text-sm text-muted-foreground'>Get notified when inventory is running low.</p>
+                    <p className='text-sm text-muted-foreground'>Get notified when inventory stock is running low.</p>
                 </div>
                 <Switch id="low-stock-alert" />
             </div>
