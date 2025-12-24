@@ -26,7 +26,7 @@ export default function TableAreasPage() {
       >
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add Area
+          Add Floor
         </Button>
       </PageHeader>
       <Card>
