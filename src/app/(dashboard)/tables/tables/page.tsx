@@ -71,11 +71,29 @@ export default function TablesPage() {
                 </Button>
             </CardHeader>
             <CardContent>
-                <div className='flex flex-wrap gap-2'>
+                <div className='flex flex-wrap gap-4'>
                     {floors.map(floor => (
-                        <Badge key={floor} variant='outline' className='text-lg p-2'>
-                            {floor}
-                        </Badge>
+                        <div key={floor} className='flex items-center gap-2 rounded-lg border bg-card text-card-foreground p-3 shadow-sm'>
+                            <span className='font-medium'>{floor}</span>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        aria-haspopup="true"
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-6 w-6"
+                                    >
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        <span className="sr-only">Toggle menu</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                                    <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                     ))}
                 </div>
             </CardContent>
