@@ -26,9 +26,9 @@ import {
   Trash2,
   LayoutGrid,
   Hamburger,
-  FrenchFries,
   CupSoda,
   IceCream2,
+  Box,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -41,7 +41,7 @@ const uniqueCategories = [
 const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   All: { icon: LayoutGrid, color: 'bg-slate-500' },
   Burgers: { icon: Hamburger, color: 'bg-orange-500' },
-  Sides: { icon: FrenchFries, color: 'bg-yellow-500' },
+  Sides: { icon: Box, color: 'bg-yellow-500' },
   Drinks: { icon: CupSoda, color: 'bg-blue-500' },
   Desserts: { icon: IceCream2, color: 'bg-pink-500' },
 };
@@ -119,7 +119,7 @@ export default function POSPage() {
           </div>
         </div>
         <div className="text-sm font-medium hidden sm:block">
-          Point of Sale Terminal
+          Point of Sale
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
