@@ -48,7 +48,29 @@ const initialRoles: Role[] = [
   { id: '5', name: 'Waiter', description: 'Manages orders and tables.', modules: ['/orders', '/tables'] },
 ];
 
-const allModules = navItems.flatMap(item => item.subItems ? [{href: item.href, label: item.label}, ...item.subItems] : {href: item.href, label: item.label});
+const allModules: { href: string, label: string }[] = [];
+const seenHrefs = new Set<string>();
+
+navItems.forEach(item => {
+    if (item.subItems) {
+        if (!seenHrefs.has(item.href)) {
+            allModules.push({ href: item.href, label: item.label });
+            seenHrefs.add(item.href);
+        }
+        item.subItems.forEach(subItem => {
+            if (!seenHrefs.has(subItem.href)) {
+                allModules.push(subItem);
+                seenHrefs.add(subItem.href);
+            }
+        });
+    } else {
+        if (!seenHrefs.has(item.href)) {
+            allModules.push({ href: item.href, label: item.label });
+            seenHrefs.add(item.href);
+        }
+    }
+});
+
 
 export default function RolesPage() {
   const [roles, setRoles] = useState<Role[]>(initialRoles);
@@ -200,8 +222,8 @@ export default function RolesPage() {
                         <div className="space-y-4">
                            <h3 className="font-medium">Assigned Modules</h3>
                            <div className="grid grid-cols-2 gap-4 rounded-lg border p-4">
-                                {allModules.map(module => (
-                                    <div key={module.href} className="flex items-start space-x-3">
+                                {allModules.map((module, index) => (
+                                    <div key={`${module.href}-${index}`} className="flex items-start space-x-3">
                                         <ShieldCheck className={cn(
                                             "h-5 w-5 mt-0.5",
                                             selectedRole.modules.includes(module.href) ? 'text-primary' : 'text-muted'
@@ -269,15 +291,15 @@ export default function RolesPage() {
                     Permissions
                 </Label>
                  <div className="col-span-3 grid grid-cols-2 gap-4 rounded-lg border p-4 max-h-64 overflow-y-auto">
-                    {allModules.map((module) => (
-                        <div key={module.href} className="flex items-center space-x-2">
+                    {allModules.map((module, index) => (
+                        <div key={`${module.href}-${index}-checkbox`} className="flex items-center space-x-2">
                         <Checkbox
-                            id={`module-check-${module.href}`}
+                            id={`module-check-${module.href}-${index}`}
                             checked={selectedModules.includes(module.href)}
                             onCheckedChange={() => handleModuleToggle(module.href)}
                         />
                         <Label
-                            htmlFor={`module-check-${module.href}`}
+                            htmlFor={`module-check-${module.href}-${index}`}
                             className="font-normal"
                         >
                             {module.label}
