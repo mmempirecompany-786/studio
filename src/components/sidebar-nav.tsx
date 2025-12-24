@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   BarChart2,
   BookOpen,
@@ -10,7 +10,8 @@ import {
   ShoppingCart,
   Users,
   Warehouse,
-} from "lucide-react";
+  Table,
+} from 'lucide-react';
 
 import {
   SidebarMenu,
@@ -19,11 +20,17 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { useEffect, useState } from "react";
+} from '@/components/ui/sidebar';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+import { useEffect, useState }from 'react';
 
-const useHydrationSafeState = <T,>(initialState: T | (() => T)): [T, React.Dispatch<React.SetStateAction<T>>] => {
+const useHydrationSafeState = <T,>(
+  initialState: T | (() => T)
+): [T, React.Dispatch<React.SetStateAction<T>>] => {
   const [state, setState] = useState(initialState);
   const [hydrated, setHydrated] = useState(false);
 
@@ -31,52 +38,70 @@ const useHydrationSafeState = <T,>(initialState: T | (() => T)): [T, React.Dispa
     setHydrated(true);
   }, []);
 
-  return [hydrated ? state : (typeof initialState === 'function' ? (initialState as () => T)() : initialState), setState];
+  return [
+    hydrated
+      ? state
+      : typeof initialState === 'function'
+      ? (initialState as () => T)()
+      : initialState,
+    setState,
+  ];
 };
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { 
-    href: "/orders", 
-    label: "Orders", 
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  {
+    href: '/orders',
+    label: 'Orders',
     icon: ShoppingCart,
     subItems: [
-        { href: "/orders", label: "Order Tracking" },
-        { href: "/orders/pending", label: "Pending" },
-        { href: "/orders/complete", label: "Complete" },
-        { href: "/orders/history", label: "History" },
-    ]
+      { href: '/orders', label: 'Order Tracking' },
+      { href: '/orders/pending', label: 'Pending' },
+      { href: '/orders/complete', label: 'Complete' },
+      { href: '/orders/history', label: 'History' },
+    ],
   },
-  { 
-    href: "/menu", 
-    label: "Menu", 
+  {
+    href: '/menu',
+    label: 'Menu',
     icon: BookOpen,
     subItems: [
-        { href: "/menu/items", label: "Items" },
-        { href: "/menu/categories", label: "Categories" },
-        { href: "/menu/deals", label: "Deals" },
-        { href: "/menu/modifiers", label: "Modifier Groups" },
-    ]
+      { href: '/menu/items', label: 'Items' },
+      { href: '/menu/categories', label: 'Categories' },
+      { href: '/menu/deals', label: 'Deals' },
+      { href: '/menu/modifiers', label: 'Modifier Groups' },
+    ],
   },
-  { 
-    href: "/inventory", 
-    label: "Inventory", 
+  {
+    href: '/inventory',
+    label: 'Inventory',
     icon: Warehouse,
     subItems: [
-        { href: "/inventory/items", label: "Items" },
-        { href: "/inventory/categories", label: "Categories" },
-        { href: "/inventory/units", label: "Units" },
-    ]
+      { href: '/inventory/items', label: 'Items' },
+      { href: '/inventory/categories', label: 'Categories' },
+      { href: '/inventory/units', label: 'Units' },
+    ],
   },
-  { href: "/reports", label: "Reports", icon: BarChart2 },
-  { href: "/employees", label: "Employees", icon: Users },
+  {
+    href: '/tables',
+    label: 'Tables',
+    icon: Table,
+    subItems: [
+      { href: '/tables/areas', label: 'Areas' },
+      { href: '/tables/tables', label: 'Tables' },
+    ],
+  },
+  { href: '/reports', label: 'Reports', icon: BarChart2 },
+  { href: '/employees', label: 'Employees', icon: Users },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [openStates, setOpenStates] = useHydrationSafeState<Record<string, boolean>>(() => {
+  const [openStates, setOpenStates] = useHydrationSafeState<
+    Record<string, boolean>
+  >(() => {
     const states: Record<string, boolean> = {};
-    navItems.forEach(item => {
+    navItems.forEach((item) => {
       if (item.subItems) {
         states[item.href] = pathname.startsWith(item.href);
       }
@@ -86,24 +111,32 @@ export function SidebarNav() {
 
   useEffect(() => {
     const newOpenStates: Record<string, boolean> = {};
-    navItems.forEach(item => {
+    let hasChanged = false;
+    navItems.forEach((item) => {
       if (item.subItems) {
-        newOpenStates[item.href] = pathname.startsWith(item.href);
+        const isOpen = pathname.startsWith(item.href);
+        if (openStates[item.href] !== isOpen) {
+          hasChanged = true;
+        }
+        newOpenStates[item.href] = isOpen;
       }
     });
-    setOpenStates(newOpenStates);
-  }, [pathname, setOpenStates]);
-
+    if (hasChanged) {
+      setOpenStates(newOpenStates);
+    }
+  }, [pathname, setOpenStates, openStates]);
 
   return (
     <SidebarMenu>
-      {navItems.map((item) => (
+      {navItems.map((item) =>
         item.subItems ? (
-          <Collapsible 
-            key={item.href} 
-            asChild 
+          <Collapsible
+            key={item.href}
+            asChild
             open={openStates[item.href] || false}
-            onOpenChange={(isOpen) => setOpenStates(prev => ({...prev, [item.href]: isOpen}))}
+            onOpenChange={(isOpen) =>
+              setOpenStates((prev) => ({ ...prev, [item.href]: isOpen }))
+            }
           >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
@@ -121,9 +154,12 @@ export function SidebarNav() {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {item.subItems.map(subItem => (
+                  {item.subItems.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.href}>
-                      <SidebarMenuSubButton asChild isActive={pathname === subItem.href}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={pathname === subItem.href}
+                      >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
                         </Link>
@@ -135,20 +171,20 @@ export function SidebarNav() {
             </SidebarMenuItem>
           </Collapsible>
         ) : (
-        <SidebarMenuItem key={item.href}>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === item.href}
-            tooltip={item.label}
-          >
-            <Link href={item.href}>
-              <item.icon />
-              <span>{item.label}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+          <SidebarMenuItem key={item.href}>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === item.href}
+              tooltip={item.label}
+            >
+              <Link href={item.href}>
+                <item.icon />
+                <span>{item.label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         )
-      ))}
+      )}
     </SidebarMenu>
   );
 }
