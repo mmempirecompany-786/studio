@@ -1,3 +1,4 @@
+
 'use client';
 
 import { MoreHorizontal, PlusCircle, QrCode } from 'lucide-react';
@@ -43,6 +44,8 @@ export default function TablesPage() {
       .map(order => order.tableId)
   );
 
+  const floors = [...new Set(tables.map(table => table.area))];
+
   return (
     <>
       <PageHeader
@@ -54,6 +57,29 @@ export default function TablesPage() {
           Add Table
         </Button>
       </PageHeader>
+        <Card className='mb-8'>
+            <CardHeader className='flex-row items-center justify-between'>
+                <div>
+                    <CardTitle>Floors</CardTitle>
+                    <CardDescription>
+                        A list of all floors in your restaurant.
+                    </CardDescription>
+                </div>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Floor
+                </Button>
+            </CardHeader>
+            <CardContent>
+                <div className='flex flex-wrap gap-2'>
+                    {floors.map(floor => (
+                        <Badge key={floor} variant='outline' className='text-lg p-2'>
+                            {floor}
+                        </Badge>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
       <Card>
         <CardHeader>
           <CardTitle>All Tables</CardTitle>
