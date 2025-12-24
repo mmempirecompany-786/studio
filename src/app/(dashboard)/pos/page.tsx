@@ -26,11 +26,37 @@ import { Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
+import {
+  Pizza,
+  Beef,
+  Box,
+  CupSoda,
+  IceCream,
+  Sandwich,
+  type LucideIcon,
+  ShoppingBag,
+  Paperclip,
+  GlassWater
+} from 'lucide-react';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
-const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
-const uniqueCategories = ['Deals', ...allCategories.filter(c => c !== 'Deals' && c !== 'Desserts'), 'Desserts'];
 
+const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
+  Deals: { icon: ShoppingBag, color: 'bg-red-500' },
+  Pizza: { icon: Pizza, color: 'bg-orange-500' },
+  Wraps: { icon: Paperclip, color: 'bg-yellow-500' },
+  Sandwich: { icon: Sandwich, color: 'bg-lime-500' },
+  Fries: { icon: Box, color: 'bg-green-500' },
+  Desserts: { icon: IceCream, color: 'bg-teal-500' },
+  'Milk Shake': { icon: GlassWater, color: 'bg-cyan-500' },
+  Burgers: { icon: Beef, color: 'bg-blue-500' },
+  Sides: { icon: Box, color: 'bg-indigo-500' },
+  Drinks: { icon: CupSoda, color: 'bg-purple-500' },
+  Shakes: { icon: GlassWater, color: 'bg-fuchsia-500' },
+};
+
+const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
+const sortedCategories = ['Deals', 'Pizza', 'Wraps', 'Sandwich', 'Fries', 'Desserts', 'Milk Shake', ...allCategories.filter(c => !['Deals', 'Pizza', 'Wraps', 'Sandwich', 'Fries', 'Desserts', 'Milk Shake'].includes(c))];
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -38,25 +64,17 @@ export default function POSPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [discount, setDiscount] = useState(0);
-  const [tax, setTax] = useState(10); // Example tax rate
+  const [tax, setTax] = useState(10);
 
   const filteredMenuItems = menuItems.filter((item) => {
-    const categoryMatch =
-      activeCategory === 'All' ||
-      (activeCategory === 'Deals'
-        ? item.category === 'Deals'
-        : item.category === activeCategory);
-    const searchMatch = item.name
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
+    const categoryMatch = activeCategory === 'All' || item.category === activeCategory;
+    const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return categoryMatch && searchMatch;
   });
 
   const addToCart = (item: MenuItem) => {
     setCart((prevCart) => {
-      const existingItem = prevCart.find(
-        (cartItem) => cartItem.menuItem.id === item.id
-      );
+      const existingItem = prevCart.find((cartItem) => cartItem.menuItem.id === item.id);
       if (existingItem) {
         return prevCart.map((cartItem) =>
           cartItem.menuItem.id === item.id
@@ -90,60 +108,79 @@ export default function POSPage() {
   };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.menuItem.price * item.quantity,
-    0
-  );
+  const subtotal = cart.reduce((sum, item) => sum + item.menuItem.price * item.quantity, 0);
   const taxAmount = (subtotal - discount) * (tax / 100);
   const grandTotal = subtotal - discount + taxAmount;
 
-
   return (
-    <div className="h-full flex flex-col">
-       <PageHeader title="Point of Sale">
-          <div className="flex items-center gap-2">
-            {orderTypes.map((type) => (
-              <Button
-                key={type}
-                onClick={() => setActiveOrderType(type)}
-                variant={activeOrderType === type ? 'default' : 'ghost'}
-                size="sm"
-              >
-                {type}
-              </Button>
-            ))}
-          </div>
+    <div className="h-[calc(100vh-60px)] flex flex-col">
+      <PageHeader title="Point of Sale">
+        <div className="items-center gap-2 hidden md:flex">
+          {orderTypes.map((type) => (
+            <Button
+              key={type}
+              onClick={() => setActiveOrderType(type)}
+              variant={activeOrderType === type ? 'default' : 'ghost'}
+              size="sm"
+            >
+              {type}
+            </Button>
+          ))}
+        </div>
       </PageHeader>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
-        {/* Left and Middle Column */}
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
-          <Input
-            placeholder="Search menu..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Input
+              placeholder="Search menu..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1"
+            />
+            <div className="items-center gap-2 flex md:hidden">
+              {orderTypes.map((type) => (
+                <Button
+                  key={type}
+                  onClick={() => setActiveOrderType(type)}
+                  variant={activeOrderType === type ? 'default' : 'ghost'}
+                  size="sm"
+                  className="flex-1"
+                >
+                  {type}
+                </Button>
+              ))}
+            </div>
+          </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <CardHeader className="p-2">
               <ScrollArea className="w-full whitespace-nowrap">
                 <div className="flex space-x-2 pb-2">
-                  {uniqueCategories.map((category) => (
-                    <Button
-                      key={category}
-                      variant={
-                        activeCategory === category ? 'default' : 'ghost'
-                      }
-                      onClick={() => setActiveCategory(category)}
-                      className="shrink-0"
-                    >
-                      {category}
-                    </Button>
-                  ))}
+                  {sortedCategories.map((category) => {
+                    const Icon = categoryIcons[category]?.icon;
+                    const color = categoryIcons[category]?.color || 'bg-gray-500';
+                    return Icon ? (
+                      <Button
+                        key={category}
+                        variant={activeCategory === category ? 'default' : 'secondary'}
+                        onClick={() => setActiveCategory(category)}
+                        className={cn(
+                          "flex flex-col h-auto p-2 gap-1 aspect-square justify-center items-center shrink-0",
+                           activeCategory !== category && 'shadow-inner'
+                        )}
+                      >
+                        <div className={cn("w-10 h-10 rounded-md flex items-center justify-center text-white", color)}>
+                          <Icon className="h-6 w-6" />
+                        </div>
+                        <span className="text-xs mt-1">{category}</span>
+                      </Button>
+                    ) : null;
+                  })}
                 </div>
               </ScrollArea>
             </CardHeader>
             <CardContent className="p-2 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                   {filteredMenuItems.map((item) => (
                     <Card key={item.id} className="overflow-hidden cursor-pointer group" onClick={() => addToCart(item)}>
                       <CardHeader className="p-0 relative">
@@ -155,15 +192,11 @@ export default function POSPage() {
                           className="w-full object-cover aspect-square"
                           data-ai-hint={item.imageHint}
                         />
-                         <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
                       </CardHeader>
                       <CardContent className="p-2 text-center">
-                        <h3 className="text-sm font-medium truncate">
-                          {item.name}
-                        </h3>
-                        <p className="text-xs text-muted-foreground">
-                          ${item.price.toFixed(2)}
-                        </p>
+                        <h3 className="text-sm font-medium truncate">{item.name}</h3>
+                        <p className="text-xs text-muted-foreground">${item.price.toFixed(2)}</p>
                       </CardContent>
                     </Card>
                   ))}
@@ -173,61 +206,43 @@ export default function POSPage() {
           </Card>
         </div>
 
-        {/* Right Column */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 overflow-hidden">
           <Card className="flex-1 flex flex-col">
             <CardHeader className="p-2">
               <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
-                  Pending Orders
-                </Button>
-                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
-                  New Order
-                </Button>
-                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
-                  Completed
-                </Button>
+                <Button variant="outline" className="text-xs h-9">Pending Orders</Button>
+                <Button variant="outline" className="text-xs h-9">New Order</Button>
+                <Button variant="outline" className="text-xs h-9">Completed</Button>
               </div>
-              <Button className="w-full mt-2">
-                Reload Screen
-              </Button>
+              <Button className="w-full mt-2">Reload Screen</Button>
             </CardHeader>
-            <CardContent className="flex-1 p-0 overflow-hidden">
+            <CardContent className="flex-1 p-0 overflow-y-auto">
               <ScrollArea className="h-full">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="px-2">Item</TableHead>
-                      <TableHead className="px-2 w-16">Qty</TableHead>
-                      <TableHead className="px-2">Price</TableHead>
-                      <TableHead className="px-2 text-right">Del</TableHead>
+                      <TableHead className="px-2 py-1">Item</TableHead>
+                      <TableHead className="px-2 py-1 w-16">Qty</TableHead>
+                      <TableHead className="px-2 py-1">Price</TableHead>
+                      <TableHead className="px-2 py-1 text-right">Del</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {cart.length > 0 ? (
                       cart.map((item) => (
                         <TableRow key={item.menuItem.id}>
-                          <TableCell className="font-medium truncate max-w-24 px-2">
-                            {item.menuItem.name}
-                          </TableCell>
-                          <TableCell className="px-2">
+                          <TableCell className="font-medium truncate max-w-24 px-2 py-1">{item.menuItem.name}</TableCell>
+                          <TableCell className="px-2 py-1">
                             <Input
                               type="number"
                               min="1"
                               value={item.quantity}
-                              onChange={(e) =>
-                                updateQuantity(
-                                  item.menuItem.id,
-                                  parseInt(e.target.value) || 1
-                                )
-                              }
+                              onChange={(e) => updateQuantity(item.menuItem.id, parseInt(e.target.value) || 1)}
                               className="h-8 w-14"
                             />
                           </TableCell>
-                          <TableCell className="px-2">
-                            {item.menuItem.price.toFixed(2)}
-                          </TableCell>
-                          <TableCell className="text-right px-2">
+                          <TableCell className="px-2 py-1">{item.menuItem.price.toFixed(2)}</TableCell>
+                          <TableCell className="text-right px-2 py-1">
                             <Button
                               variant="ghost"
                               size="icon"
@@ -241,9 +256,7 @@ export default function POSPage() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">
-                          Your cart is empty.
-                        </TableCell>
+                        <TableCell colSpan={4} className="text-center h-24">Your cart is empty.</TableCell>
                       </TableRow>
                     )}
                   </TableBody>
@@ -252,51 +265,44 @@ export default function POSPage() {
             </CardContent>
             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
-               <div className="w-full p-2 space-y-1 text-sm">
-                 <div className="flex justify-between">
-                    <span>Total Items & Qty:</span>
-                    <span>{totalQuantity}</span>
-                 </div>
-                 <div className="flex justify-between">
-                    <span>Total:</span>
-                    <span>${subtotal.toFixed(2)}</span>
-                 </div>
-                  <div className="flex justify-between items-center">
-                    <span>Discount:</span>
-                    <Input 
-                      type="number"
-                      value={discount}
-                      onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                      className="h-8 w-20 text-right"
-                    />
-                  </div>
-                   <div className="flex justify-between">
-                    <span>Tax ({tax}%):</span>
-                    <span>${taxAmount.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between font-bold text-lg border-t pt-2 mt-2">
-                    <span>Grand Total:</span>
-                    <span>${grandTotal.toFixed(2)}</span>
-                  </div>
-               </div>
+              <div className="w-full p-2 space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span>Total Items & Qty:</span>
+                  <span>{cart.length} ({totalQuantity})</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Sub Total:</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span>Discount:</span>
+                  <Input 
+                    type="number"
+                    value={discount}
+                    onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                    className="h-8 w-20 text-right"
+                  />
+                </div>
+                <div className="flex justify-between">
+                  <span>Tax ({tax}%):</span>
+                  <span>${taxAmount.toFixed(2)}</span>
+                </div>
+                <Separator className="my-2" />
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Grand Total:</span>
+                  <span>${grandTotal.toFixed(2)}</span>
+                </div>
+              </div>
               <Separator />
               <div className="grid grid-cols-3 gap-2 w-full">
-                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
-                  Save Order
-                </Button>
-                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
-                  Print Kitchen
-                </Button>
-                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
-                  Print Bill
-                </Button>
+                <Button className="text-xs h-9">Save</Button>
+                <Button className="text-xs h-9">Print Kitchen</Button>
+                <Button className="text-xs h-9">Print Bill</Button>
               </div>
-              <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">
-                Print Kitchen & Bill
-              </Button>
-               <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-lg font-bold h-12">
-                PAID BILL
-              </Button>
+              <div className="grid grid-cols-1 gap-2 w-full">
+                <Button className="col-span-1">Print Kitchen & Bill</Button>
+                <Button className="bg-blue-500 hover:bg-blue-600 text-white text-lg font-bold h-12">Paid Bill</Button>
+              </div>
             </CardFooter>
           </Card>
         </div>
@@ -304,5 +310,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    

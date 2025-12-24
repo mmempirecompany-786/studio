@@ -1,7 +1,7 @@
 export type MenuItem = {
   id: string;
   name: string;
-  category: "Burgers" | "Sides" | "Drinks" | "Desserts" | "Pizza" | "Wraps" | "Sandwiches" | "Shakes" | "Deals";
+  category: "Burgers" | "Sides" | "Drinks" | "Desserts" | "Pizza" | "Wraps" | "Sandwich" | "Shakes" | "Deals" | "Fries" | "Milk Shake";
   price: number;
   imageUrl: string;
   imageHint: string;
