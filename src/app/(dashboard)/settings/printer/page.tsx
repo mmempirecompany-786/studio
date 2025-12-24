@@ -76,11 +76,11 @@ export default function PrinterSettingsPage() {
           <CardHeader>
             <CardTitle>Direct Print Setup</CardTitle>
             <CardDescription>
-              Download and install the utility to enable direct printing from this application to your configured printers.
+              A developer must add the print utility file to the `/public` folder for this download to work.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <a href="/placeholder-download.zip" download>
+            <a href="/print-utility.zip" download>
                 <Button>
                     <Download className="mr-2 h-4 w-4" />
                     Download Utility
