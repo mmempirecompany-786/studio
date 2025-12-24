@@ -15,18 +15,10 @@ import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
-import { Trash2, Beef, Utensils, CupSoda, Cake, LucideIcon } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
-
-const categoryIcons: Record<string, LucideIcon> = {
-  "Burgers": Beef,
-  "Sides": Utensils,
-  "Drinks": CupSoda,
-  "Desserts": Cake,
-};
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
@@ -94,17 +86,33 @@ export default function POSPage() {
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {categories.map((category) => {
-                      const Icon = categoryIcons[category];
+                      const categoryItem = menuItems.find(item => item.category === category);
                       return (
-                        <Button
+                        <Card 
                             key={category}
-                            variant={selectedCategory === category ? 'default' : 'outline'}
-                            className="h-24 w-full flex-col gap-2"
+                            className={cn(
+                                "cursor-pointer transition-all hover:shadow-lg",
+                                selectedCategory === category && "ring-2 ring-primary"
+                            )}
                             onClick={() => setSelectedCategory(category)}
                         >
-                            {Icon && <Icon className="h-8 w-8" />}
-                            <span className="font-semibold text-center">{category}</span>
-                        </Button>
+                            <CardContent className="p-0">
+                                <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
+                                    {categoryItem && (
+                                        <Image
+                                            alt={category}
+                                            className="object-cover"
+                                            fill
+                                            src={categoryItem.imageUrl}
+                                            data-ai-hint={categoryItem.imageHint}
+                                        />
+                                    )}
+                                     <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                        <h3 className="font-semibold text-2xl text-white">{category}</h3>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
                       );
                     })}
                 </div>
