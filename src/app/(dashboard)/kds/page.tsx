@@ -42,7 +42,7 @@ function OrderTimer({
 
       setElapsedTime(`${formattedMinutes}:${formattedSeconds}`);
 
-      if (minutes >= 10 && !notificationSentRef.current) {
+      if (minutes >= 1 && !notificationSentRef.current) {
         onOverdue();
         notificationSentRef.current = true;
       }
@@ -81,7 +81,7 @@ export default function KDSPage() {
   const handleOverdueOrder = async (orderId: string) => {
     console.log(`Order ${orderId} is overdue!`);
     try {
-      const { media } = await textToSpeech(`Alert: Order ${orderId.split('-')[1]} has been pending for over 10 minutes.`);
+      const { media } = await textToSpeech(`Alert: Order ${orderId.split('-')[1]} has been pending for over 1 minute.`);
       if (media && audioRef.current) {
         audioRef.current.src = media;
         audioRef.current.play();
