@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -20,6 +20,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Volume2 } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 const voices = [
     { value: 'achernar', label: 'Achernar (Female)' },
@@ -84,6 +88,10 @@ const defaultSettings = {
 
 export default function VoiceSettingsPage() {
   const [settings, setSettings] = useState(defaultSettings);
+  const [testMessage, setTestMessage] = useState('This is a test message.');
+  const [isTesting, setIsTesting] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { toast } = useToast();
 
   const handleOrderSettingChange = (key: keyof typeof settings.order, value: boolean) => {
     setSettings(prev => ({ ...prev, order: { ...prev.order, [key]: value } }));
@@ -93,8 +101,38 @@ export default function VoiceSettingsPage() {
     setSettings(prev => ({ ...prev, general: { ...prev.general, [key]: value } }));
   };
 
+  const handleTestVoice = async () => {
+    if (!testMessage) {
+        toast({
+            variant: 'destructive',
+            title: 'No Message',
+            description: 'Please enter a message to test the voice.',
+        });
+        return;
+    }
+    setIsTesting(true);
+    try {
+        const { media } = await textToSpeech(testMessage);
+        if (media && audioRef.current) {
+            audioRef.current.src = media;
+            audioRef.current.play();
+        }
+    } catch (error) {
+        console.error("Failed to generate or play test speech", error);
+        toast({
+            variant: 'destructive',
+            title: 'Test Failed',
+            description: 'Could not generate or play the voice message.',
+        });
+    } finally {
+        setIsTesting(false);
+    }
+  };
+
+
   return (
     <>
+      <audio ref={audioRef} />
       <PageHeader
         title="Voice Notification Settings"
         description="Manage voice alerts for the KDS."
@@ -155,6 +193,8 @@ export default function VoiceSettingsPage() {
             </div>
           </div>
           
+          <Separator />
+
           <div className="space-y-4">
             <h3 className="text-md font-medium">General Alerts</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -172,6 +212,8 @@ export default function VoiceSettingsPage() {
                 ))}
             </div>
           </div>
+
+          <Separator />
 
           <div className="space-y-4">
             <h3 className="text-md font-medium">Voice & Language</h3>
@@ -206,6 +248,31 @@ export default function VoiceSettingsPage() {
                  </div>
             </div>
           </div>
+
+          <Separator />
+          
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Test Voice</h3>
+             <div className="space-y-2">
+                <Label htmlFor="test-message">Message</Label>
+                <div className="flex gap-2">
+                    <Input 
+                        id="test-message"
+                        placeholder="Enter a message to test..."
+                        value={testMessage}
+                        onChange={(e) => setTestMessage(e.target.value)}
+                    />
+                    <Button onClick={handleTestVoice} disabled={isTesting}>
+                        {isTesting ? <Loader2 className="animate-spin" /> : <Volume2 />}
+                        Test
+                    </Button>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                    Click test to play the message using the selected voice and language.
+                </p>
+            </div>
+          </div>
+
 
           <Button>Save Voice Settings</Button>
         </CardContent>
