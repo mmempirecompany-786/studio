@@ -34,17 +34,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-
-const tables = [
-    { id: 'T-01', name: 'Table 1', area: 'Main Dining Room', capacity: 4, status: 'Available' },
-    { id: 'T-02', name: 'Table 2', area: 'Main Dining Room', capacity: 4, status: 'Occupied' },
-    { id: 'T-03', name: 'Table 3', area: 'Main Dining Room', capacity: 2, status: 'Available' },
-    { id: 'T-04', name: 'Patio 1', area: 'Patio', capacity: 6, status: 'Available' },
-    { id: 'T-05', name: 'Patio 2', area: 'Patio', capacity: 4, status: 'Reserved' },
-    { id: 'T-06', name: 'Bar Stool 1', area: 'Bar', capacity: 1, status: 'Occupied' },
-]
+import { tables, orders } from '@/lib/data';
 
 export default function TablesPage() {
+  const activeOrderTableIds = new Set(
+    orders
+      .filter(order => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
+      .map(order => order.tableId)
+  );
+
   return (
     <>
       <PageHeader
@@ -78,7 +76,11 @@ export default function TablesPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {tables.map(table => (
+                    {tables.map(table => {
+                        const isOccupied = activeOrderTableIds.has(table.id);
+                        const status = isOccupied ? 'Occupied' : table.status;
+                        
+                        return (
                         <TableRow key={table.id}>
                             <TableCell className="font-medium">{table.name}</TableCell>
                             <TableCell>{table.area}</TableCell>
@@ -86,15 +88,15 @@ export default function TablesPage() {
                             <TableCell>
                                 <Badge 
                                     variant={
-                                        table.status === 'Available' ? 'default' : 
-                                        table.status === 'Occupied' ? 'destructive' : 
+                                        status === 'Available' ? 'default' : 
+                                        status === 'Occupied' ? 'destructive' : 
                                         'secondary'
                                     }
                                     className={
-                                        table.status === 'Available' ? 'bg-green-500' : ''
+                                        status === 'Available' ? 'bg-green-500' : ''
                                     }
                                 >
-                                    {table.status}
+                                    {status}
                                 </Badge>
                             </TableCell>
                             <TableCell>
@@ -135,7 +137,7 @@ export default function TablesPage() {
                                 </DropdownMenu>
                             </TableCell>
                         </TableRow>
-                    ))}
+                    )})}
                 </TableBody>
             </Table>
         </CardContent>

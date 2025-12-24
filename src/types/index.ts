@@ -19,6 +19,7 @@ export type Order = {
   status: "New" | "In Progress" | "Ready" | "In Service" | "Delivered" | "Cancelled";
   createdAt: Date;
   total: number;
+  tableId?: string;
 };
 
 export type Employee = {
@@ -36,4 +37,12 @@ export type InventoryItem = {
   stock: number;
   capacity: number;
   unit: "units" | "kg" | "liters";
+};
+
+export type Table = {
+    id: string;
+    name: string;
+    area: string;
+    capacity: number;
+    status: 'Available' | 'Occupied' | 'Reserved';
 };

@@ -1,4 +1,4 @@
-import type { MenuItem, Order, Employee, InventoryItem } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table } from "@/types";
 
 export const menuItems: MenuItem[] = [
   { id: "1", name: "Classic Burger", category: "Burgers", price: 9.99, imageUrl: "https://picsum.photos/seed/burger1/200/200", imageHint: "classic burger" },
@@ -12,11 +12,11 @@ export const menuItems: MenuItem[] = [
 ];
 
 export const orders: Order[] = [
-  { id: "ORD-001", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97 },
+  { id: "ORD-001", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02' },
   { id: "ORD-002", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98 },
   { id: "ORD-003", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98 },
   { id: "ORD-004", customerName: "Mary Johnson", items: [{ menuItem: menuItems[7], quantity: 1 }], status: "Delivered", createdAt: new Date(Date.now() - 1000 * 60 * 30), total: 5.99 },
-    { id: "ORD-005", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98 },
+  { id: "ORD-005", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98, tableId: 'T-06' },
   { id: "ORD-006", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "New", createdAt: new Date(), total: 12.96 },
 ];
 
@@ -36,6 +36,15 @@ export const inventory: InventoryItem[] = [
   { id: "INV-05", name: "Cola Syrup", stock: 15, capacity: 50, unit: "liters" },
   { id: "INV-06", name: "Cheese Slices", stock: 120, capacity: 400, unit: "units" },
   { id: "INV-07", name: "Lettuce", stock: 10, capacity: 20, unit: "kg" },
+];
+
+export const tables: Table[] = [
+    { id: 'T-01', name: 'Table 1', area: 'Main Dining Room', capacity: 4, status: 'Available' },
+    { id: 'T-02', name: 'Table 2', area: 'Main Dining Room', capacity: 4, status: 'Occupied' },
+    { id: 'T-03', name: 'Table 3', area: 'Main Dining Room', capacity: 2, status: 'Available' },
+    { id: 'T-04', name: 'Patio 1', area: 'Patio', capacity: 6, status: 'Available' },
+    { id: 'T-05', name: 'Patio 2', area: 'Patio', capacity: 4, status: 'Reserved' },
+    { id: 'T-06', name: 'Bar Stool 1', area: 'Bar', capacity: 1, status: 'Occupied' },
 ];
 
 export const salesData = {
