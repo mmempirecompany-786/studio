@@ -1,11 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
   Card,
-  CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -25,7 +23,7 @@ import {
 import {
   Trash2,
   LayoutGrid,
-  Hamburger,
+  Beef,
   CupSoda,
   IceCream2,
   Box,
@@ -40,7 +38,7 @@ const uniqueCategories = [
 
 const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   All: { icon: LayoutGrid, color: 'bg-slate-500' },
-  Burgers: { icon: Hamburger, color: 'bg-orange-500' },
+  Burgers: { icon: Beef, color: 'bg-orange-500' },
   Sides: { icon: Box, color: 'bg-yellow-500' },
   Drinks: { icon: CupSoda, color: 'bg-blue-500' },
   Desserts: { icon: IceCream2, color: 'bg-pink-500' },
