@@ -57,18 +57,45 @@ function OrderTimer({
 
 export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>(
-    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
+    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress').slice(0, 2)
   );
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const announceNewOrder = async (orderId: string) => {
+    try {
+      const { media } = await textToSpeech(`New order received, number ${orderId.split('-')[1]}`);
+      if (media && audioRef.current) {
+        audioRef.current.src = media;
+        audioRef.current.play();
+      }
+    } catch (error) {
+      console.error("Failed to generate or play new order notification", error);
+    }
+  };
+
+  useEffect(() => {
+    // Simulate new orders coming in.
+    const newOrderPool = initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress').slice(2);
+    let orderIndex = 0;
+
+    const interval = setInterval(() => {
+      if (orderIndex < newOrderPool.length) {
+        const newOrder = newOrderPool[orderIndex];
+        setOrders(prevOrders => [...prevOrders, newOrder]);
+        announceNewOrder(newOrder.id);
+        orderIndex++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 15000); // Add a new order every 15 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     // In a real app, you'd call an API here.
     setOrders(prevOrders => {
-        const order = prevOrders.find(o => o.id === orderId);
-        if (order) {
-            order.status = newStatus;
-        }
         return prevOrders.filter(o => o.id !== orderId)
     });
 
