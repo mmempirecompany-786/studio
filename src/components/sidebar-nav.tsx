@@ -31,7 +31,6 @@ import { useEffect, useState } from 'react';
 
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/pos', label: 'POS', icon: Printer },
   {
     href: '/menu',
     label: 'Menu',
