@@ -1,0 +1,39 @@
+export type MenuItem = {
+  id: string;
+  name: string;
+  category: "Burgers" | "Sides" | "Drinks" | "Desserts";
+  price: number;
+  imageUrl: string;
+  imageHint: string;
+};
+
+export type OrderItem = {
+  menuItem: MenuItem;
+  quantity: number;
+};
+
+export type Order = {
+  id: string;
+  customerName: string;
+  items: OrderItem[];
+  status: "New" | "In Progress" | "Ready" | "Delivered" | "Cancelled";
+  createdAt: Date;
+  total: number;
+};
+
+export type Employee = {
+  id: string;
+  name: string;
+  role: "Manager" | "Chef" | "Cashier" | "Delivery";
+  email: string;
+  phone: string;
+  hireDate: Date;
+};
+
+export type InventoryItem = {
+  id: string;
+  name: string;
+  stock: number;
+  capacity: number;
+  unit: "units" | "kg" | "liters";
+};
