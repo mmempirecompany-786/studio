@@ -17,6 +17,7 @@ import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
 import { Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
 
@@ -92,34 +93,33 @@ export default function POSPage() {
         <div className="lg:col-span-2 space-y-8">
             <div>
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {categories.map((category) => {
-                  const imageUrl = categoryImages[category];
-                  return (
-                    <button
-                      key={category}
-                      onClick={() => setSelectedCategory(category)}
-                      className={cn(
-                        "relative aspect-video w-full overflow-hidden rounded-lg transition-all",
-                        "ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                        selectedCategory === category ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
-                      )}
-                    >
-                      {imageUrl && (
-                        <Image
-                          src={imageUrl}
-                          alt={category}
-                          fill
-                          className="object-cover"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="text-white font-bold text-lg">{category}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+               <ScrollArea className="w-full whitespace-nowrap">
+                    <div className="flex w-max space-x-4 pb-4">
+                        {categories.map((category) => {
+                        const imageUrl = categoryImages[category];
+                        return (
+                            <Button
+                                key={category}
+                                variant={selectedCategory === category ? 'default' : 'outline'}
+                                className="h-24 w-24 flex-col gap-2"
+                                onClick={() => setSelectedCategory(category)}
+                            >
+                                {imageUrl && (
+                                    <Image
+                                        src={imageUrl}
+                                        alt={category}
+                                        width={40}
+                                        height={40}
+                                        className="rounded-md object-cover"
+                                    />
+                                )}
+                                <span className="text-sm font-medium">{category}</span>
+                            </Button>
+                        );
+                        })}
+                    </div>
+                    <ScrollBar orientation="horizontal" />
+                </ScrollArea>
             </div>
 
             <div>
