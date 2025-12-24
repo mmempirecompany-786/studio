@@ -1,36 +1,109 @@
 'use client';
 
+import Link from 'next/link';
+import {
+  Cog,
+  Mail,
+  Printer,
+  Bell,
+  ListOrdered,
+  FileText,
+  CreditCard,
+  MessageSquare,
+  Shield,
+} from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
-  CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
+
+const settingsLinks = [
+  {
+    href: '/settings',
+    title: 'General',
+    description: "Manage your application's general settings.",
+    icon: Cog,
+  },
+  {
+    href: '/settings/email',
+    title: 'Email',
+    description: 'Manage email settings and templates.',
+    icon: Mail,
+  },
+  {
+    href: '/settings/printer',
+    title: 'Printer',
+    description: 'Manage printer configurations.',
+    icon: Printer,
+  },
+  {
+    href: '/settings/notifications',
+    title: 'Notifications',
+    description: 'Manage notification preferences.',
+    icon: Bell,
+  },
+  {
+    href: '/settings/order-types',
+    title: 'Order Types',
+    description: 'Manage different types of orders.',
+    icon: ListOrdered,
+  },
+  {
+    href: '/settings/invoice',
+    title: 'Invoice',
+    description: 'Manage invoice configurations.',
+    icon: FileText,
+  },
+  {
+    href: '/settings/payment',
+    title: 'Payment Gateway',
+    description: 'Manage payment gateway integrations.',
+    icon: CreditCard,
+  },
+  {
+    href: '/settings/popups',
+    title: 'Popups',
+    description: 'Manage popups and their templates.',
+    icon: MessageSquare,
+  },
+  {
+    href: '/settings/security',
+    title: 'Security',
+    description: 'Manage security preferences.',
+    icon: Shield,
+  },
+];
 
 export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="General Settings"
-        description="Manage your application's general settings."
+        title="Settings"
+        description="Manage your application settings."
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>General Settings</CardTitle>
-          <CardDescription>
-            This is where general application settings will be managed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              General settings interface coming soon.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {settingsLinks.map((setting) => {
+          const Icon = setting.icon;
+          return (
+            <Link key={setting.href} href={setting.href} className="group">
+              <Card className="h-full transition-all group-hover:border-primary group-hover:shadow-lg">
+                <CardHeader className="flex flex-row items-center gap-4">
+                  <div className="rounded-lg bg-primary/10 p-3">
+                    <Icon className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="grid gap-1">
+                    <CardTitle>{setting.title}</CardTitle>
+                    <CardDescription>{setting.description}</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
     </>
   );
 }
