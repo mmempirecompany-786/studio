@@ -8,6 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 
 export default function GeneralSettingsPage() {
   return (
@@ -18,17 +22,29 @@ export default function GeneralSettingsPage() {
       />
       <Card>
         <CardHeader>
-          <CardTitle>General Settings</CardTitle>
+          <CardTitle>Restaurant Information</CardTitle>
           <CardDescription>
-            Configure general settings for your application.
+            Update your restaurant's public details.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              General settings interface coming soon.
-            </p>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="restaurant-name">Restaurant Name</Label>
+            <Input id="restaurant-name" placeholder="Your restaurant's name" defaultValue="FastFood Admin" />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="restaurant-address">Address</Label>
+            <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="restaurant-phone">Phone Number</Label>
+            <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Switch id="online-ordering" defaultChecked />
+            <Label htmlFor="online-ordering">Accept Online Orders</Label>
+          </div>
+          <Button>Save Changes</Button>
         </CardContent>
       </Card>
     </>

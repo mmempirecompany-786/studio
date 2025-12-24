@@ -8,27 +8,64 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PlusCircle } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 export default function PrinterSettingsPage() {
   return (
     <>
       <PageHeader
         title="Printer Settings"
-        description="Manage printer configurations."
-      />
+        description="Manage printer configurations for receipts and kitchen orders."
+      >
+        <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Printer
+        </Button>
+      </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Printer Settings</CardTitle>
+          <CardTitle>Connected Printers</CardTitle>
           <CardDescription>
-            Configure printers for receipts and orders.
+            Configure printers for different order types.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              Printer settings interface coming soon.
-            </p>
-          </div>
+        <CardContent className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-2">
+                 <div className="space-y-2">
+                    <Label htmlFor="kitchen-printer">Kitchen Printer</Label>
+                    <Select>
+                        <SelectTrigger id="kitchen-printer">
+                            <SelectValue placeholder="Select a printer" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
+                            <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="receipt-printer">Receipt Printer</Label>
+                    <Select>
+                        <SelectTrigger id="receipt-printer">
+                            <SelectValue placeholder="Select a printer" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
+                            <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                 </div>
+            </div>
+          <Button>Save Printer Settings</Button>
         </CardContent>
       </Card>
     </>

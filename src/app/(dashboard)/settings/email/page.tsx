@@ -8,6 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function EmailSettingsPage() {
   return (
@@ -18,17 +22,33 @@ export default function EmailSettingsPage() {
       />
       <Card>
         <CardHeader>
-          <CardTitle>Email Settings</CardTitle>
+          <CardTitle>Email Configuration</CardTitle>
           <CardDescription>
-            Configure email providers and manage templates.
+            Configure your email provider for sending notifications.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              Email settings interface coming soon.
-            </p>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="smtp-host">SMTP Host</Label>
+            <Input id="smtp-host" placeholder="smtp.example.com" />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="smtp-port">SMTP Port</Label>
+            <Input id="smtp-port" type="number" placeholder="587" />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="smtp-user">SMTP Username</Label>
+            <Input id="smtp-user" placeholder="your-username" />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="smtp-pass">SMTP Password</Label>
+            <Input id="smtp-pass" type="password" placeholder="••••••••••" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="email-template">Order Confirmation Template</Label>
+            <Textarea id="email-template" placeholder="Use {customerName} and {orderId} as placeholders." rows={5} />
+          </div>
+          <Button>Save Email Settings</Button>
         </CardContent>
       </Card>
     </>

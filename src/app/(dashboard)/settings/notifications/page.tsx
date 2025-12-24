@@ -8,27 +8,43 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
 
 export default function NotificationSettingsPage() {
   return (
     <>
       <PageHeader
         title="Notification Settings"
-        description="Manage notification preferences."
+        description="Manage when and how you receive notifications."
       />
       <Card>
         <CardHeader>
-          <CardTitle>Notification Settings</CardTitle>
+          <CardTitle>Notification Preferences</CardTitle>
           <CardDescription>
-            Configure when and how to receive notifications.
+            Choose which notifications you want to receive.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex h-96 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              Notification settings interface coming soon.
-            </p>
+        <CardContent className="space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Order Notifications</h3>
+            <div className="flex items-center justify-between rounded-lg border p-4">
+                <div className='space-y-0.5'>
+                    <Label htmlFor="new-order-email" className="font-medium">New Order Email</Label>
+                    <p className='text-sm text-muted-foreground'>Receive an email for every new order.</p>
+                </div>
+                <Switch id="new-order-email" defaultChecked />
+            </div>
+             <div className="flex items-center justify-between rounded-lg border p-4">
+                <div className='space-y-0.5'>
+                    <Label htmlFor="low-stock-alert" className="font-medium">Low Stock Alert</Label>
+                    <p className='text-sm text-muted-foreground'>Get notified when inventory is running low.</p>
+                </div>
+                <Switch id="low-stock-alert" />
+            </div>
           </div>
+          <Button>Save Preferences</Button>
         </CardContent>
       </Card>
     </>
