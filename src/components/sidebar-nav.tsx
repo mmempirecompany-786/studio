@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -14,6 +15,7 @@ import {
   Printer,
   Settings,
   Grid,
+  ClipboardList,
 } from 'lucide-react';
 
 import {
@@ -33,6 +35,7 @@ import { useEffect, useState } from 'react';
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pos', label: 'POS', icon: Grid },
+  { href: '/kds', label: 'Kitchen Display', icon: ClipboardList },
   {
     href: '/menu',
     label: 'Menu',

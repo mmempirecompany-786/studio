@@ -1,0 +1,106 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/page-header';
+import { orders as initialOrders } from '@/lib/data';
+import type { Order } from '@/types';
+import { Separator } from '@/components/ui/separator';
+import { Clock } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { formatDistanceToNow } from 'date-fns';
+
+export default function KDSPage() {
+  const [orders, setOrders] = useState<Order[]>(
+    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
+  );
+  const [time, setTime] = useState(Date.now());
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(Date.now()), 1000 * 30); // Update every 30 seconds
+    return () => clearInterval(timer);
+  }, []);
+
+  const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
+    // In a real app, you'd call an API here.
+    // For now, we'll just filter it out from the local state.
+    setOrders(prevOrders => prevOrders.filter(o => o.id !== orderId));
+    toast({
+      title: 'Order Status Updated',
+      description: `Order #${orderId.split('-')[1]} marked as ${newStatus}.`,
+    });
+  };
+
+  const kitchenOrders = orders.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+  return (
+    <div className="flex h-full flex-col">
+      <PageHeader
+        title="Kitchen Display"
+        description="Live orders for the kitchen staff."
+      />
+      {kitchenOrders.length > 0 ? (
+        <div className="flex-1 overflow-y-auto">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {kitchenOrders.map(order => (
+                <Card key={order.id} className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                    <span>Order #{order.id.split('-')[1]}</span>
+                    <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
+                    </CardTitle>
+                    <CardDescription className="flex items-center gap-2 pt-1">
+                        <Clock className="h-4 w-4" />
+                        <span>{formatDistanceToNow(order.createdAt, { addSuffix: true })}</span>
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1 space-y-3">
+                    <Separator />
+                    {order.items.map(item => (
+                    <div key={item.menuItem.id} className="flex items-start justify-between text-md">
+                        <div className='flex items-center gap-3'>
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg border bg-muted font-semibold">
+                                {item.quantity}x
+                            </span>
+                            <span className="font-medium">{item.menuItem.name}</span>
+                        </div>
+                        
+                    </div>
+                    ))}
+                </CardContent>
+                <CardFooter>
+                    <Button
+                    className="w-full"
+                    onClick={() => updateOrderStatus(order.id, 'Ready')}
+                    >
+                    Mark as Ready
+                    </Button>
+                </CardFooter>
+                </Card>
+            ))}
+            </div>
+        </div>
+        ) : (
+        <div className="flex flex-1 items-center justify-center rounded-lg border-2 border-dashed">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold tracking-tight">No Active Orders</h2>
+            <p className="text-muted-foreground">
+              New orders will appear here as they come in.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
