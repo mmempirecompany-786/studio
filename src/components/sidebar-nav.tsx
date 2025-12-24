@@ -98,16 +98,24 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        states[item.href] = pathname.startsWith(item.href);
+        const isActive = pathname.startsWith(item.href + '/');
+        states[item.href] = isActive;
       }
     });
     return states;
   };
 
-  const [openStates, setOpenStates] = useState<Record<string, boolean>>(getInitialOpenStates);
+  const [openStates, setOpenStates] = useState<Record<string, boolean>>(getInitialOpenStates());
 
   useEffect(() => {
-    setOpenStates(getInitialOpenStates());
+    const newStates: Record<string, boolean> = {};
+     navItems.forEach((item) => {
+      if (item.subItems) {
+        const isActive = pathname.startsWith(item.href + '/');
+        newStates[item.href] = openStates[item.href] || isActive;
+      }
+    });
+    setOpenStates(newStates);
   // We only want to run this effect on path changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
