@@ -25,6 +25,17 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { 
+    href: "/orders", 
+    label: "Orders", 
+    icon: ShoppingCart,
+    subItems: [
+        { href: "/orders", label: "Order Tracking" },
+        { href: "/orders/pending", label: "Pending" },
+        { href: "/orders/complete", label: "Complete" },
+        { href: "/orders/history", label: "History" },
+    ]
+  },
+  { 
     href: "/menu", 
     label: "Menu", 
     icon: BookOpen,
@@ -33,17 +44,6 @@ const navItems = [
         { href: "/menu/categories", label: "Categories" },
         { href: "/menu/deals", label: "Deals" },
         { href: "/menu/modifiers", label: "Modifier Groups" },
-    ]
-  },
-  { 
-    href: "/orders", 
-    label: "Orders", 
-    icon: ShoppingCart,
-    subItems: [
-        { href: "/orders/pending", label: "Pending" },
-        { href: "/orders", label: "Order Tracking" },
-        { href: "/orders/complete", label: "Complete" },
-        { href: "/orders/history", label: "History" },
     ]
   },
   { 
@@ -72,7 +72,7 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={pathname.startsWith(item.href) && !item.subItems.some(si => si.href === pathname)}
+                  isActive={pathname === item.href && !item.subItems}
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">
