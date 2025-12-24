@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,28 +11,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogTrigger,
   DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -40,20 +24,21 @@ import { Label } from '@/components/ui/label';
 import { PageHeader } from '@/components/page-header';
 import { navItems } from '@/components/sidebar-nav';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type Role = {
   id: string;
   name: string;
+  description: string;
   modules: string[];
 };
 
 const initialRoles: Role[] = [
-  { id: '1', name: 'Manager', modules: ['/', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings', '/pos'] },
-  { id: '2', name: 'Chef', modules: ['/inventory', '/orders'] },
-  { id: '3', name: 'Cashier', modules: ['/pos', '/orders'] },
-  { id: '4', name: 'Delivery', modules: ['/orders'] },
-  { id: '5', name: 'Waiter', modules: ['/orders', '/tables'] },
+  { id: '1', name: 'Manager', description: 'Has access to all modules.', modules: ['/', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings', '/pos'] },
+  { id: '2', name: 'Chef', description: 'Manages inventory and orders.', modules: ['/inventory', '/orders'] },
+  { id: '3', name: 'Cashier', description: 'Handles POS and orders.', modules: ['/pos', '/orders'] },
+  { id: '4', name: 'Delivery', description: 'Manages order delivery.', modules: ['/orders'] },
+  { id: '5', name: 'Waiter', description: 'Manages orders and tables.', modules: ['/orders', '/tables'] },
 ];
 
 const allModules = navItems.flatMap(item => item.subItems ? [{href: item.href, label: item.label}, ...item.subItems] : {href: item.href, label: item.label});
@@ -61,8 +46,10 @@ const allModules = navItems.flatMap(item => item.subItems ? [{href: item.href, l
 export default function RolesPage() {
   const [roles, setRoles] = useState<Role[]>(initialRoles);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [currentRole, setCurrentRole] = useState<Role | null>(null);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [selectedRole, setSelectedRole] = useState<Role>(initialRoles[0]);
   const [roleName, setRoleName] = useState('');
+  const [roleDescription, setRoleDescription] = useState('');
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
 
   const handleModuleToggle = (moduleId: string) => {
@@ -75,18 +62,21 @@ export default function RolesPage() {
 
   const handleSaveRole = () => {
     if (roleName.trim()) {
-      if (currentRole) {
+      if (editingRole) {
         // Edit existing role
-        setRoles(
-          roles.map((r) =>
-            r.id === currentRole.id ? { ...r, name: roleName, modules: selectedModules } : r
-          )
+        const updatedRoles = roles.map((r) =>
+            r.id === editingRole.id ? { ...r, name: roleName, description: roleDescription, modules: selectedModules } : r
         );
+        setRoles(updatedRoles);
+        if (selectedRole.id === editingRole.id) {
+            setSelectedRole(updatedRoles.find(r => r.id === editingRole.id)!);
+        }
       } else {
         // Add new role
         const newRole: Role = {
           id: `role-${Date.now()}`,
           name: roleName,
+          description: roleDescription,
           modules: selectedModules,
         };
         setRoles([...roles, newRole]);
@@ -97,102 +87,146 @@ export default function RolesPage() {
 
   const handleDeleteRole = (roleId: string) => {
     setRoles(roles.filter((r) => r.id !== roleId));
+    if (selectedRole.id === roleId && roles.length > 1) {
+        setSelectedRole(roles[0]);
+    } else if (roles.length <= 1) {
+        setSelectedRole(null!);
+    }
   };
 
   const openAddDialog = () => {
-    setCurrentRole(null);
+    setEditingRole(null);
     setRoleName('');
+    setRoleDescription('');
     setSelectedModules([]);
     setIsDialogOpen(true);
   };
   
   const openEditDialog = (role: Role) => {
-    setCurrentRole(role);
+    setEditingRole(role);
     setRoleName(role.name);
+    setRoleDescription(role.description);
     setSelectedModules(role.modules);
     setIsDialogOpen(true);
   };
 
   const closeDialog = () => {
     setIsDialogOpen(false);
-    setCurrentRole(null);
+    setEditingRole(null);
     setRoleName('');
+    setRoleDescription('');
     setSelectedModules([]);
   };
 
   return (
     <>
-      <PageHeader title="Staff Roles" description="Manage the roles for your team members.">
+      <PageHeader title="Staff Roles & Permissions" description="Define roles and control access to different modules.">
         <Button onClick={openAddDialog}>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add Role
+          Add New Role
         </Button>
       </PageHeader>
-      <Card>
-        <CardHeader>
-          <CardTitle>Roles</CardTitle>
-          <CardDescription>
-            A list of all roles in your restaurant and their assigned modules.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Role Name</TableHead>
-                <TableHead>Assigned Modules</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {roles.map((role) => (
-                <TableRow key={role.id}>
-                  <TableCell className="font-medium">{role.name}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {role.modules.map(moduleId => {
-                        const module = allModules.find(m => m.href === moduleId);
-                        return module ? <Badge key={moduleId} variant="secondary">{module.label}</Badge> : null;
-                      })}
+      
+      <div className="grid gap-8 md:grid-cols-3">
+        <div className="md:col-span-1">
+            <Card>
+                <CardHeader>
+                    <CardTitle>All Roles</CardTitle>
+                    <CardDescription>Select a role to view or edit its permissions.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <div className="flex flex-col">
+                        {roles.map(role => (
+                            <button 
+                                key={role.id} 
+                                onClick={() => setSelectedRole(role)}
+                                className={cn(
+                                    "flex items-center justify-between p-4 text-left w-full hover:bg-accent",
+                                    selectedRole?.id === role.id && "bg-muted"
+                                )}
+                            >
+                                <div className="grid gap-1">
+                                    <p className="font-medium">{role.name}</p>
+                                    <p className="text-sm text-muted-foreground">{role.description}</p>
+                                </div>
+
+                                <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button aria-haspopup="true" size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        <span className="sr-only">Toggle menu</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                    <DropdownMenuItem onClick={() => openEditDialog(role)}>
+                                    Edit Role
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                    className="text-destructive"
+                                    onClick={() => handleDeleteRole(role.id)}
+                                    >
+                                    Delete Role
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                                </DropdownMenu>
+                            </button>
+                        ))}
                     </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => openEditDialog(role)}>
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => handleDeleteRole(role.id)}
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                </CardContent>
+            </Card>
+        </div>
+
+        <div className="md:col-span-2">
+            <Card>
+                <CardHeader>
+                    <CardTitle>{selectedRole?.name || 'No Role Selected'}</CardTitle>
+                    <CardDescription>
+                        {selectedRole ? `Modules and permissions assigned to the ${selectedRole.name} role.` : 'Select a role to see its permissions.'}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {selectedRole ? (
+                        <div className="space-y-4">
+                           <h3 className="font-medium">Assigned Modules</h3>
+                           <div className="grid grid-cols-2 gap-4 rounded-lg border p-4">
+                                {allModules.map(module => (
+                                    <div key={module.href} className="flex items-start space-x-3">
+                                        <ShieldCheck className={cn(
+                                            "h-5 w-5 mt-0.5",
+                                            selectedRole.modules.includes(module.href) ? 'text-primary' : 'text-muted'
+                                            )} />
+                                        <div className="grid gap-0.5">
+                                            <Label htmlFor={`module-${module.href}`} className="font-normal">
+                                                {module.label}
+                                            </Label>
+                                            <p className="text-xs text-muted-foreground">
+                                                {selectedRole.modules.includes(module.href) ? 'Access Granted' : 'Access Denied'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                           </div>
+                           <Button variant="outline" onClick={() => openEditDialog(selectedRole)}>Edit Permissions</Button>
+                        </div>
+                    ) : (
+                        <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed">
+                            <p className="text-muted-foreground">
+                                Select a role from the list to view its permissions.
+                            </p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+      </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{currentRole ? 'Edit Role' : 'Add New Role'}</DialogTitle>
+            <DialogTitle>{editingRole ? 'Edit Role' : 'Add New Role'}</DialogTitle>
             <DialogDescription>
-              {currentRole ? 'Change the name and assigned modules for the role.' : 'Create a new role and assign modules.'}
+              {editingRole ? 'Change the name and assigned modules for the role.' : 'Create a new role and assign modules.'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -205,22 +239,35 @@ export default function RolesPage() {
                 value={roleName}
                 onChange={(e) => setRoleName(e.target.value)}
                 className="col-span-3"
+                placeholder="e.g. Manager"
+              />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="role-desc" className="text-right">
+                Description
+              </Label>
+              <Input
+                id="role-desc"
+                value={roleDescription}
+                onChange={(e) => setRoleDescription(e.target.value)}
+                className="col-span-3"
+                placeholder="A short description of the role."
               />
             </div>
              <div className="grid grid-cols-4 items-start gap-4">
                 <Label className="text-right pt-2">
-                    Modules
+                    Permissions
                 </Label>
                  <div className="col-span-3 grid grid-cols-2 gap-4 rounded-lg border p-4 max-h-64 overflow-y-auto">
                     {allModules.map((module) => (
                         <div key={module.href} className="flex items-center space-x-2">
                         <Checkbox
-                            id={`module-${module.href}`}
+                            id={`module-check-${module.href}`}
                             checked={selectedModules.includes(module.href)}
                             onCheckedChange={() => handleModuleToggle(module.href)}
                         />
                         <Label
-                            htmlFor={`module-${module.href}`}
+                            htmlFor={`module-check-${module.href}`}
                             className="font-normal"
                         >
                             {module.label}
@@ -235,7 +282,7 @@ export default function RolesPage() {
               <Button variant="outline" onClick={closeDialog}>Cancel</Button>
             </DialogClose>
             <Button onClick={handleSaveRole}>
-              {currentRole ? 'Save Changes' : 'Create Role'}
+              {editingRole ? 'Save Changes' : 'Create Role'}
             </Button>
           </DialogFooter>
         </DialogContent>
