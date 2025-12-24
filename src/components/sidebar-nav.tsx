@@ -72,7 +72,15 @@ const navItems = [
       { href: '/inventory/units', label: 'Units' },
     ],
   },
-  { href: '/tables/tables', label: 'Tables', icon: Tablet },
+  {
+    href: '/tables',
+    label: 'Area/Table',
+    icon: Tablet,
+    subItems: [
+      { href: '/tables/floors', label: 'Floors' },
+      { href: '/tables/tables', label: 'Tables' },
+    ],
+  },
   {
     href: '/orders',
     label: 'Orders',
@@ -171,7 +179,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={key}>
             <SidebarMenuButton
               asChild
-              isActive={pathname === item.href || (item.href === '/tables/tables' && pathname.startsWith('/tables'))}
+              isActive={pathname === item.href}
               tooltip={item.label}
             >
               <Link href={item.href}>
