@@ -32,21 +32,24 @@ import { useEffect, useState, useId } from 'react';
 const useHydrationSafeState = <T,>(
   initialState: T | (() => T)
 ): [T, React.Dispatch<React.SetStateAction<T>>] => {
-  const [state, setState] = useState(initialState);
   const [hydrated, setHydrated] = useState(false);
+  const [state, setState] = useState(hydrated ? initialState : undefined);
 
   useEffect(() => {
+    if(initialState instanceof Function) {
+      setState(initialState());
+    } else {
+      setState(initialState);
+    }
     setHydrated(true);
   }, []);
 
-  return [
-    hydrated
-      ? state
-      : typeof initialState === 'function'
-      ? (initialState as () => T)()
-      : initialState,
-    setState,
-  ];
+  if (typeof window === 'undefined' || !hydrated) {
+    const safeInitialState = initialState instanceof Function ? initialState() : initialState;
+    return [safeInitialState, () => {}];
+  }
+
+  return [state as T, setState];
 };
 
 const navItems = [
@@ -116,7 +119,7 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        states[item.href] = item.subItems.some((sub) =>
+        states[item.href] = item.href === '/tables' ? false : item.subItems.some((sub) =>
           pathname.startsWith(sub.href)
         );
       }
