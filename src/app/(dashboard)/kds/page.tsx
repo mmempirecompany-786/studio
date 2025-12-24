@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -17,9 +17,17 @@ import type { Order } from '@/types';
 import { Separator } from '@/components/ui/separator';
 import { Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
 
-function OrderTimer({ createdAt }: { createdAt: Date }) {
+function OrderTimer({
+  createdAt,
+  onOverdue,
+}: {
+  createdAt: Date;
+  onOverdue: () => void;
+}) {
   const [elapsedTime, setElapsedTime] = useState('');
+  const notificationSentRef = useRef(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -33,10 +41,15 @@ function OrderTimer({ createdAt }: { createdAt: Date }) {
       const formattedSeconds = String(seconds).padStart(2, '0');
 
       setElapsedTime(`${formattedMinutes}:${formattedSeconds}`);
+
+      if (minutes >= 10 && !notificationSentRef.current) {
+        onOverdue();
+        notificationSentRef.current = true;
+      }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [createdAt]);
+  }, [createdAt, onOverdue]);
 
   return <span>{elapsedTime}</span>;
 }
@@ -47,21 +60,42 @@ export default function KDSPage() {
     initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
   );
   const { toast } = useToast();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     // In a real app, you'd call an API here.
-    // For now, we'll just filter it out from the local state.
-    setOrders(prevOrders => prevOrders.filter(o => o.id !== orderId));
+    setOrders(prevOrders => {
+        const order = prevOrders.find(o => o.id === orderId);
+        if (order) {
+            order.status = newStatus;
+        }
+        return prevOrders.filter(o => o.id !== orderId)
+    });
+
     toast({
       title: 'Order Status Updated',
       description: `Order #${orderId.split('-')[1]} marked as ${newStatus}.`,
     });
   };
 
+  const handleOverdueOrder = async (orderId: string) => {
+    console.log(`Order ${orderId} is overdue!`);
+    try {
+      const { media } = await textToSpeech(`Alert: Order ${orderId.split('-')[1]} has been pending for over 10 minutes.`);
+      if (media && audioRef.current) {
+        audioRef.current.src = media;
+        audioRef.current.play();
+      }
+    } catch (error) {
+      console.error("Failed to generate or play voice notification", error);
+    }
+  };
+
   const kitchenOrders = orders.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
   return (
     <div className="flex h-full flex-col">
+       <audio ref={audioRef} />
       <PageHeader
         title="Kitchen Display"
         description="Live orders for the kitchen staff."
@@ -78,7 +112,7 @@ export default function KDSPage() {
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 pt-1">
                         <Clock className="h-4 w-4" />
-                        <OrderTimer createdAt={order.createdAt} />
+                        <OrderTimer createdAt={order.createdAt} onOverdue={() => handleOverdueOrder(order.id)} />
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">
