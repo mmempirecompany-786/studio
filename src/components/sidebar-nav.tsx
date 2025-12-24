@@ -33,23 +33,24 @@ const useHydrationSafeState = <T,>(
   initialState: T | (() => T)
 ): [T, React.Dispatch<React.SetStateAction<T>>] => {
   const [hydrated, setHydrated] = useState(false);
-  const [state, setState] = useState(hydrated ? initialState : undefined);
+  const [state, setState] = useState(initialState);
 
   useEffect(() => {
-    if(initialState instanceof Function) {
-      setState(initialState());
-    } else {
-      setState(initialState);
-    }
     setHydrated(true);
-  }, [initialState]);
+  }, []);
 
-  if (typeof window === 'undefined' || !hydrated) {
+  const safeSetState = (value: React.SetStateAction<T>) => {
+    if (hydrated) {
+      setState(value);
+    }
+  };
+  
+  if (typeof window === 'undefined') {
     const safeInitialState = initialState instanceof Function ? initialState() : initialState;
     return [safeInitialState, () => {}];
   }
 
-  return [state as T, setState];
+  return [state as T, safeSetState as React.Dispatch<React.SetStateAction<T>>];
 };
 
 const navItems = [
