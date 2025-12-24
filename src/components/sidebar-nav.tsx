@@ -74,15 +74,6 @@ const navItems = [
     ],
   },
   {
-    href: '/tables',
-    label: 'Area/Table',
-    icon: Tablet,
-    subItems: [
-      { href: '/tables/floors', label: 'Floors' },
-      { href: '/tables/tables', label: 'Tables' },
-    ],
-  },
-  {
     href: '/orders',
     label: 'Orders',
     icon: ShoppingCart,
@@ -91,6 +82,15 @@ const navItems = [
       { href: '/orders/pending', label: 'Pending' },
       { href: '/orders/complete', label: 'Complete' },
       { href: '/orders/history', label: 'History' },
+    ],
+  },
+  {
+    href: '/tables',
+    label: 'Area/Table',
+    icon: Tablet,
+    subItems: [
+      { href: '/tables/floors', label: 'Floors' },
+      { href: '/tables/tables', label: 'Tables' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
@@ -110,30 +110,38 @@ export function SidebarNav() {
   const pathname = usePathname();
   const uniqueId = useId();
 
-  // Use a map for open states for cleaner state management
   const [openStates, setOpenStates] = useHydrationSafeState<
     Record<string, boolean>
   >(() => {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        // Only open the collapsible if a sub-item is active
-        states[item.href] = item.subItems.some(sub => pathname.startsWith(sub.href));
+        states[item.href] = item.subItems.some((sub) =>
+          pathname.startsWith(sub.href)
+        );
       }
     });
     return states;
   });
 
-  // Effect to open the correct collapsible when navigating directly to a sub-page
   useEffect(() => {
+    const newOpenStates: Record<string, boolean> = {};
+    let hasChanged = false;
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isSubItemActive = item.subItems.some(sub => pathname.startsWith(sub.href));
-        if (isSubItemActive && !openStates[item.href]) {
-          setOpenStates((prev) => ({ ...prev, [item.href]: true }));
+        const isSubItemActive = item.subItems.some((sub) =>
+          pathname.startsWith(sub.href)
+        );
+        newOpenStates[item.href] = isSubItemActive;
+        if ((openStates[item.href] || false) !== isSubItemActive) {
+          hasChanged = true;
         }
       }
     });
+
+    if (hasChanged) {
+        setOpenStates(newOpenStates);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
