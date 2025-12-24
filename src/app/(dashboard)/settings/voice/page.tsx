@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -53,7 +54,45 @@ const voices = [
     { value: 'zubenelgenubi', label: 'Zubenelgenubi (Male)' },
 ];
 
+const generalAlerts: { id: keyof typeof defaultSettings.general, label: string }[] = [
+    { id: 'orderReady', label: 'Order Ready' },
+    { id: 'orderServe', label: 'Order Serve' },
+    { id: 'orderComplete', label: 'Order Complete' },
+    { id: 'stockSend', label: 'Stock Send' },
+    { id: 'stockReceive', label: 'Stock Receive' },
+    { id: 'demand', label: 'Demand' },
+    { id: 'orderDelivery', label: 'Order Delivery' },
+    { id: 'paymentPending', label: 'Payment Pending' },
+];
+
+const defaultSettings = {
+    order: {
+        newOrder: true,
+        overdueOrder: true,
+    },
+    general: {
+        orderReady: false,
+        orderServe: false,
+        orderComplete: false,
+        stockSend: false,
+        stockReceive: false,
+        demand: false,
+        orderDelivery: false,
+        paymentPending: false,
+    }
+};
+
 export default function VoiceSettingsPage() {
+  const [settings, setSettings] = useState(defaultSettings);
+
+  const handleOrderSettingChange = (key: keyof typeof settings.order, value: boolean) => {
+    setSettings(prev => ({ ...prev, order: { ...prev.order, [key]: value } }));
+  };
+  
+  const handleGeneralSettingChange = (key: keyof typeof settings.general, value: boolean) => {
+    setSettings(prev => ({ ...prev, general: { ...prev.general, [key]: value } }));
+  };
+
   return (
     <>
       <PageHeader
@@ -80,7 +119,11 @@ export default function VoiceSettingsPage() {
                   Play a voice alert when a new order arrives on the KDS.
                 </p>
               </div>
-              <Switch id="new-order-voice" defaultChecked />
+              <Switch 
+                id="new-order-voice" 
+                checked={settings.order.newOrder}
+                onCheckedChange={(value) => handleOrderSettingChange('newOrder', value)}
+              />
             </div>
              <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
@@ -91,7 +134,11 @@ export default function VoiceSettingsPage() {
                   Play a voice alert when an order exceeds the time limit.
                 </p>
               </div>
-              <Switch id="overdue-order-voice" defaultChecked />
+              <Switch
+                id="overdue-order-voice"
+                checked={settings.order.overdueOrder}
+                onCheckedChange={(value) => handleOrderSettingChange('overdueOrder', value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="overdue-time">Overdue Time (minutes)</Label>
@@ -111,54 +158,18 @@ export default function VoiceSettingsPage() {
           <div className="space-y-4">
             <h3 className="text-md font-medium">General Alerts</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="order-ready" className="font-medium">Order Ready</Label>
+                {generalAlerts.map(alert => (
+                    <div key={alert.id} className="flex items-center justify-between rounded-lg border p-4">
+                        <div className='space-y-0.5'>
+                            <Label htmlFor={alert.id} className="font-medium">{alert.label}</Label>
+                        </div>
+                        <Switch
+                            id={alert.id}
+                            checked={settings.general[alert.id]}
+                            onCheckedChange={(value) => handleGeneralSettingChange(alert.id, value)}
+                        />
                     </div>
-                    <Switch id="order-ready" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="order-serve" className="font-medium">Order Serve</Label>
-                    </div>
-                    <Switch id="order-serve" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="order-complete" className="font-medium">Order Complete</Label>
-                    </div>
-                    <Switch id="order-complete" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="stock-send" className="font-medium">Stock Send</Label>
-                    </div>
-                    <Switch id="stock-send" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="stock-receive" className="font-medium">Stock Receive</Label>
-                    </div>
-                    <Switch id="stock-receive" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="demand" className="font-medium">Demand</Label>
-                    </div>
-                    <Switch id="demand" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="order-delivery" className="font-medium">Order Delivery</Label>
-                    </div>
-                    <Switch id="order-delivery" />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="payment-pending" className="font-medium">Payment Pending</Label>
-                    </div>
-                    <Switch id="payment-pending" />
-                </div>
+                ))}
             </div>
           </div>
 
