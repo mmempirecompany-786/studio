@@ -7,6 +7,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import {
   Table,
@@ -24,10 +25,11 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
+import { cn } from '@/lib/utils';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
-const uniqueCategories = ['Deals', ...allCategories.filter(c => c !== 'Deals')];
+const uniqueCategories = ['Deals', ...allCategories.filter(c => c !== 'Deals' && c !== 'Desserts'), 'Desserts'];
 
 
 export default function POSPage() {
@@ -35,6 +37,8 @@ export default function POSPage() {
   const [activeCategory, setActiveCategory] = useState('Deals');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
+  const [discount, setDiscount] = useState(0);
+  const [tax, setTax] = useState(10); // Example tax rate
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -86,10 +90,13 @@ export default function POSPage() {
   };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalAmount = cart.reduce(
+  const subtotal = cart.reduce(
     (sum, item) => sum + item.menuItem.price * item.quantity,
     0
   );
+  const taxAmount = (subtotal - discount) * (tax / 100);
+  const grandTotal = subtotal - discount + taxAmount;
+
 
   return (
     <div className="h-full flex flex-col">
@@ -138,8 +145,8 @@ export default function POSPage() {
               <ScrollArea className="h-full">
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                   {filteredMenuItems.map((item) => (
-                    <Card key={item.id} className="overflow-hidden cursor-pointer" onClick={() => addToCart(item)}>
-                      <CardHeader className="p-0">
+                    <Card key={item.id} className="overflow-hidden cursor-pointer group" onClick={() => addToCart(item)}>
+                      <CardHeader className="p-0 relative">
                         <Image
                           src={item.imageUrl}
                           alt={item.name}
@@ -148,6 +155,7 @@ export default function POSPage() {
                           className="w-full object-cover aspect-square"
                           data-ai-hint={item.imageHint}
                         />
+                         <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
                       </CardHeader>
                       <CardContent className="p-2 text-center">
                         <h3 className="text-sm font-medium truncate">
@@ -170,13 +178,13 @@ export default function POSPage() {
           <Card className="flex-1 flex flex-col">
             <CardHeader className="p-2">
               <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" className="text-xs h-9">
+                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
                   Pending Orders
                 </Button>
-                <Button variant="outline" className="text-xs h-9">
+                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
                   New Order
                 </Button>
-                <Button variant="outline" className="text-xs h-9">
+                <Button variant="outline" className="text-xs h-9 bg-yellow-400/80 hover:bg-yellow-400">
                   Completed
                 </Button>
               </div>
@@ -190,7 +198,7 @@ export default function POSPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="px-2">Item</TableHead>
-                      <TableHead className="px-2">Qty</TableHead>
+                      <TableHead className="px-2 w-16">Qty</TableHead>
                       <TableHead className="px-2">Price</TableHead>
                       <TableHead className="px-2 text-right">Del</TableHead>
                     </TableRow>
@@ -244,30 +252,51 @@ export default function POSPage() {
             </CardContent>
             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
-              <div className="w-full flex justify-between font-bold text-lg p-2">
-                <span>Qty: {totalQuantity}</span>
-                <span>Total: ${totalAmount.toFixed(2)}</span>
-              </div>
+               <div className="w-full p-2 space-y-1 text-sm">
+                 <div className="flex justify-between">
+                    <span>Total Items & Qty:</span>
+                    <span>{totalQuantity}</span>
+                 </div>
+                 <div className="flex justify-between">
+                    <span>Total:</span>
+                    <span>${subtotal.toFixed(2)}</span>
+                 </div>
+                  <div className="flex justify-between items-center">
+                    <span>Discount:</span>
+                    <Input 
+                      type="number"
+                      value={discount}
+                      onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                      className="h-8 w-20 text-right"
+                    />
+                  </div>
+                   <div className="flex justify-between">
+                    <span>Tax ({tax}%):</span>
+                    <span>${taxAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between font-bold text-lg border-t pt-2 mt-2">
+                    <span>Grand Total:</span>
+                    <span>${grandTotal.toFixed(2)}</span>
+                  </div>
+               </div>
               <Separator />
               <div className="grid grid-cols-3 gap-2 w-full">
-                <Button className="text-xs h-9">
-                  Save
+                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
+                  Save Order
                 </Button>
-                <Button className="text-xs h-9">
+                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
                   Print Kitchen
                 </Button>
-                <Button className="text-xs h-9">
+                <Button className="text-xs h-9 bg-green-500 hover:bg-green-600 text-white">
                   Print Bill
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="col-span-1">
-                  Print Kitchen & Bill
-                </Button>
-                <Button className="bg-blue-500 hover:bg-blue-600 text-white">
-                  Paid Bill
-                </Button>
-              </div>
+              <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">
+                Print Kitchen & Bill
+              </Button>
+               <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-lg font-bold h-12">
+                PAID BILL
+              </Button>
             </CardFooter>
           </Card>
         </div>
@@ -275,3 +304,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
