@@ -79,12 +79,17 @@ export default function KDSPage() {
                     </div>
                     ))}
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="grid grid-cols-2 gap-2">
                     <Button
-                    className="w-full"
-                    onClick={() => updateOrderStatus(order.id, 'Ready')}
+                        variant="outline"
+                        onClick={() => updateOrderStatus(order.id, 'Cancelled')}
                     >
-                    Mark as Ready
+                        Cancel Order
+                    </Button>
+                    <Button
+                        onClick={() => updateOrderStatus(order.id, 'Ready')}
+                    >
+                        Mark as Ready
                     </Button>
                 </CardFooter>
                 </Card>
