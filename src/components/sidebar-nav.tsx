@@ -94,7 +94,15 @@ const navItems = [
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
-  { href: '/employees', label: 'Employees', icon: Users },
+  {
+    href: '/employees',
+    label: 'Employees',
+    icon: Users,
+    subItems: [
+      { href: '/employees/list', label: 'All Employees' },
+      { href: '/employees/attendance', label: 'Attendance' },
+    ],
+  },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
