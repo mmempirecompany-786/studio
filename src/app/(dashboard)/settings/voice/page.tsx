@@ -63,14 +63,14 @@ export default function VoiceSettingsPage() {
       />
       <Card>
         <CardHeader>
-          <CardTitle>KDS Voice Alerts</CardTitle>
+          <CardTitle>KDS & General Voice Alerts</CardTitle>
           <CardDescription>
             Configure when and how voice notifications are announced.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           <div className="space-y-4">
-            <h3 className="text-md font-medium">New Orders</h3>
+            <h3 className="text-md font-medium">Order Alerts</h3>
             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
                 <Label htmlFor="new-order-voice" className="font-medium">
@@ -82,11 +82,7 @@ export default function VoiceSettingsPage() {
               </div>
               <Switch id="new-order-voice" defaultChecked />
             </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-md font-medium">Overdue Orders</h3>
-            <div className="flex items-center justify-between rounded-lg border p-4">
+             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
                 <Label htmlFor="overdue-order-voice" className="font-medium">
                   Announce Overdue Orders
@@ -109,6 +105,60 @@ export default function VoiceSettingsPage() {
                <p className="text-sm text-muted-foreground">
                 Set how long before an order is considered overdue.
               </p>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">General Alerts</h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="order-ready" className="font-medium">Order Ready</Label>
+                    </div>
+                    <Switch id="order-ready" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="order-serve" className="font-medium">Order Serve</Label>
+                    </div>
+                    <Switch id="order-serve" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="order-complete" className="font-medium">Order Complete</Label>
+                    </div>
+                    <Switch id="order-complete" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="stock-send" className="font-medium">Stock Send</Label>
+                    </div>
+                    <Switch id="stock-send" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="stock-receive" className="font-medium">Stock Receive</Label>
+                    </div>
+                    <Switch id="stock-receive" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="demand" className="font-medium">Demand</Label>
+                    </div>
+                    <Switch id="demand" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="order-delivery" className="font-medium">Order Delivery</Label>
+                    </div>
+                    <Switch id="order-delivery" />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="payment-pending" className="font-medium">Payment Pending</Label>
+                    </div>
+                    <Switch id="payment-pending" />
+                </div>
             </div>
           </div>
 
