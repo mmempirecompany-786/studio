@@ -41,11 +41,11 @@ type Role = {
 };
 
 const initialRoles: Role[] = [
-  { id: '1', name: 'Manager', description: 'Access to all modules.', modules: ['/', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings'] },
+  { id: '1', name: 'Manager', description: 'Access to all modules.', modules: ['/', '/pos', '/menu', '/inventory', '/orders', '/tables', '/reports', '/employees', '/settings'] },
   { id: '2', name: 'Chef', description: 'Manages inventory & orders.', modules: ['/inventory', '/orders'] },
-  { id: '3', name: 'Cashier', description: 'Handles orders.', modules: ['/orders'] },
+  { id: '3', name: 'Cashier', description: 'Handles orders.', modules: ['/orders', '/pos'] },
   { id: '4', name: 'Delivery', description: 'Manages order delivery.', modules: ['/orders'] },
-  { id: '5', name: 'Waiter', description: 'Manages orders & tables.', modules: ['/orders', '/tables'] },
+  { id: '5', name: 'Waiter', description: 'Manages orders & tables.', modules: ['/orders', '/tables', '/pos'] },
 ];
 
 const allModules: { href: string, label: string }[] = [];

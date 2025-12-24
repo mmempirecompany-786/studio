@@ -13,6 +13,7 @@ import {
   Tablet,
   Printer,
   Settings,
+  Grid,
 } from 'lucide-react';
 
 import {
@@ -31,6 +32,7 @@ import { useEffect, useState } from 'react';
 
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/pos', label: 'POS', icon: Grid },
   {
     href: '/menu',
     label: 'Menu',
@@ -104,23 +106,25 @@ export function SidebarNav() {
     return states;
   };
 
-  const [openStates, setOpenStates] = useState<Record<string, boolean>>(getInitialOpenStates());
+  const [openStates, setOpenStates] = useState<Record<string, boolean>>(
+    getInitialOpenStates()
+  );
 
   useEffect(() => {
     const newStates: Record<string, boolean> = {};
-     navItems.forEach((item) => {
+    navItems.forEach((item) => {
       if (item.subItems) {
         const isActive = pathname.startsWith(item.href + '/');
         newStates[item.href] = openStates[item.href] || isActive;
       }
     });
     setOpenStates(newStates);
-  // We only want to run this effect on path changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // We only want to run this effect on path changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   const handleOpenChange = (href: string, isOpen: boolean) => {
-    setOpenStates(prev => ({ ...prev, [href]: isOpen }));
+    setOpenStates((prev) => ({ ...prev, [href]: isOpen }));
   };
 
   return (
