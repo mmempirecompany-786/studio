@@ -64,7 +64,7 @@ export default function KDSPage() {
 
   const announceNewOrder = async (orderId: string) => {
     try {
-      const { media } = await textToSpeech(`New order received, number ${orderId.split('-')[1]}`);
+      const { media } = await textToSpeech(`Naya order, number ${orderId.split('-')[1]}`);
       if (media && audioRef.current) {
         audioRef.current.src = media;
         audioRef.current.play();
@@ -91,6 +91,7 @@ export default function KDSPage() {
     }, 15000); // Add a new order every 15 seconds
 
     return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
@@ -108,7 +109,7 @@ export default function KDSPage() {
   const handleOverdueOrder = async (orderId: string) => {
     console.log(`Order ${orderId} is overdue!`);
     try {
-      const { media } = await textToSpeech(`Alert: Order ${orderId.split('-')[1]} has been pending for over 1 minute.`);
+      const { media } = await textToSpeech(`Alert: Order number ${orderId.split('-')[1]} ko 1 minute se zyada time ho gaya hai.`);
       if (media && audioRef.current) {
         audioRef.current.src = media;
         audioRef.current.play();

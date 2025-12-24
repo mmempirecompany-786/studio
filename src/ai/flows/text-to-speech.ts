@@ -50,7 +50,8 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            // Using a standard female voice for Hindi (India)
+            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
           },
         },
       },
