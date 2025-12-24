@@ -24,7 +24,7 @@ export type Order = {
 export type Employee = {
   id: string;
   name: string;
-  role: "Manager" | "Chef" | "Cashier" | "Delivery";
+  role: "Manager" | "Chef" | "Cashier" | "Delivery" | "Waiter";
   email: string;
   phone: string;
   hireDate: Date;
