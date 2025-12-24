@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type AttendanceRecord = {
+  id: number;
   employeeName: string;
   time: Date;
   status: 'Clocked In' | 'Clocked Out' | 'Pending Approval';
@@ -40,8 +41,8 @@ export default function AttendancePage() {
   const [employeeId, setEmployeeId] = useState('');
 
   const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([
-    { employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
-    { employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
+    { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
+    { id: 2, employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
   ]);
 
   useEffect(() => {
@@ -82,6 +83,7 @@ export default function AttendancePage() {
     }
     
     const newRecord: AttendanceRecord = {
+      id: Date.now(),
       employeeName: name,
       time: new Date(),
       status: action,
@@ -108,6 +110,27 @@ export default function AttendancePage() {
             title: 'Invalid Employee ID',
             description: 'Please enter a valid employee ID.',
         });
+    }
+  }
+
+  const handleApproval = (recordId: number, approved: boolean) => {
+    if (approved) {
+      setAttendanceLog(prevLog => 
+        prevLog.map(record => 
+          record.id === recordId ? { ...record, status: 'Clocked In', time: new Date() } : record
+        )
+      );
+      toast({
+        title: 'Request Approved',
+        description: `The attendance request has been approved.`,
+      });
+    } else {
+      setAttendanceLog(prevLog => prevLog.filter(record => record.id !== recordId));
+      toast({
+        variant: 'destructive',
+        title: 'Request Denied',
+        description: `The attendance request has been denied.`,
+      });
     }
   }
 
@@ -215,7 +238,7 @@ export default function AttendancePage() {
               </TableHeader>
               <TableBody>
                 {attendanceLog.map((record, index) => (
-                  <TableRow key={index}>
+                  <TableRow key={record.id}>
                     <TableCell className="font-medium">{record.employeeName}</TableCell>
                     <TableCell>{record.time.toLocaleTimeString()}</TableCell>
                     <TableCell>{record.method}</TableCell>
@@ -231,8 +254,8 @@ export default function AttendancePage() {
                     <TableCell className="text-right">
                         {record.status === 'Pending Approval' && (
                             <div className="flex gap-2 justify-end">
-                                <Button size="sm" variant="outline">Approve</Button>
-                                <Button size="sm" variant="destructive">Deny</Button>
+                                <Button size="sm" variant="outline" onClick={() => handleApproval(record.id, true)}>Approve</Button>
+                                <Button size="sm" variant="destructive" onClick={() => handleApproval(record.id, false)}>Deny</Button>
                             </div>
                         )}
                     </TableCell>
