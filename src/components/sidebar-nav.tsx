@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart2,
   BookOpen,
+  ChevronDown,
   LayoutDashboard,
   ShoppingCart,
   Users,
@@ -15,11 +16,25 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/menu", label: "Menu", icon: BookOpen },
+  { 
+    href: "/menu", 
+    label: "Menu", 
+    icon: BookOpen,
+    subItems: [
+        { href: "/menu/items", label: "Items" },
+        { href: "/menu/categories", label: "Categories" },
+        { href: "/menu/deals", label: "Deals" },
+        { href: "/menu/modifiers", label: "Modifier Groups" },
+    ]
+  },
   { href: "/orders", label: "Orders", icon: ShoppingCart },
   { href: "/inventory", label: "Inventory", icon: Warehouse },
   { href: "/reports", label: "Reports", icon: BarChart2 },
@@ -32,6 +47,38 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item) => (
+        item.subItems ? (
+          <Collapsible key={item.href} asChild>
+            <SidebarMenuItem>
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton
+                  tooltip={item.label}
+                  isActive={pathname.startsWith(item.href)}
+                  className="justify-between"
+                >
+                  <div className="flex items-center gap-2">
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </div>
+                  <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub>
+                  {item.subItems.map(subItem => (
+                    <SidebarMenuSubItem key={subItem.href}>
+                      <SidebarMenuSubButton asChild isActive={pathname === subItem.href}>
+                        <Link href={subItem.href}>
+                          <span>{subItem.label}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </SidebarMenuItem>
+          </Collapsible>
+        ) : (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
@@ -44,6 +91,7 @@ export function SidebarNav() {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        )
       ))}
     </SidebarMenu>
   );
