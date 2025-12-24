@@ -50,6 +50,7 @@ export default function PrinterSettingsPage() {
                         <SelectContent>
                             <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
                             <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                            <SelectItem value="pospro">pospro</SelectItem>
                         </SelectContent>
                     </Select>
                  </div>
@@ -62,6 +63,7 @@ export default function PrinterSettingsPage() {
                         <SelectContent>
                             <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
                             <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                            <SelectItem value="pospro">pospro</SelectItem>
                         </SelectContent>
                     </Select>
                  </div>
