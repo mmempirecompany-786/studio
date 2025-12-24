@@ -10,7 +10,6 @@ import {
   ShoppingCart,
   Users,
   Warehouse,
-  Table as TableIcon,
 } from 'lucide-react';
 
 import {
@@ -19,7 +18,6 @@ import {
   SidebarMenuButton,
   SidebarMenuSub,
   SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Collapsible,
@@ -82,15 +80,6 @@ const navItems = [
       { href: '/inventory/units', label: 'Units' },
     ],
   },
-  {
-    href: '/tables',
-    label: 'Tables',
-    icon: TableIcon,
-    subItems: [
-      { href: '/tables/areas', label: 'Areas' },
-      { href: '/tables/tables', label: 'Tables' },
-    ],
-  },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
   { href: '/employees', label: 'Employees', icon: Users },
 ];
@@ -110,7 +99,7 @@ export function SidebarNav() {
   });
 
   useEffect(() => {
-    const newOpenStates: Record<string, boolean> = {};
+    const newOpenStates: Record<string, boolean> = { ...openStates };
     let hasChanged = false;
     navItems.forEach((item) => {
       if (item.subItems) {
@@ -124,7 +113,8 @@ export function SidebarNav() {
     if (hasChanged) {
       setOpenStates(newOpenStates);
     }
-  }, [pathname, setOpenStates, openStates]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <SidebarMenu>
@@ -155,7 +145,7 @@ export function SidebarNav() {
               <CollapsibleContent>
                 <SidebarMenuSub>
                   {item.subItems.map((subItem) => (
-                    <SidebarMenuSubItem key={subItem.href}>
+                    <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
                         isActive={pathname === subItem.href}
@@ -164,7 +154,7 @@ export function SidebarNav() {
                           <span>{subItem.label}</span>
                         </Link>
                       </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
+                    </SidebarMenuItem>
                   ))}
                 </SidebarMenuSub>
               </CollapsibleContent>
