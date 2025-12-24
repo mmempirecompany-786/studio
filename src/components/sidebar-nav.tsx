@@ -72,6 +72,7 @@ const navItems = [
       { href: '/inventory/units', label: 'Units' },
     ],
   },
+  { href: '/tables/tables', label: 'Tables', icon: Tablet },
   {
     href: '/orders',
     label: 'Orders',
@@ -81,15 +82,6 @@ const navItems = [
       { href: '/orders/pending', label: 'Pending' },
       { href: '/orders/complete', label: 'Complete' },
       { href: '/orders/history', label: 'History' },
-    ],
-  },
-  {
-    href: '/tables',
-    label: 'Area/Table',
-    icon: Tablet,
-    subItems: [
-      { href: '/tables/areas', label: 'Areas' },
-      { href: '/tables/tables', label: 'Tables' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
@@ -108,7 +100,7 @@ export function SidebarNav() {
     navItems.forEach((item) => {
       if (item.subItems) {
         // Only open the collapsible if a sub-item is active
-        states[item.href] = item.subItems.some(sub => pathname === sub.href);
+        states[item.href] = item.subItems.some(sub => pathname.startsWith(sub.href));
       }
     });
     return states;
@@ -118,7 +110,7 @@ export function SidebarNav() {
   useEffect(() => {
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isSubItemActive = item.subItems.some(sub => pathname === sub.href);
+        const isSubItemActive = item.subItems.some(sub => pathname.startsWith(sub.href));
         if (isSubItemActive && !openStates[item.href]) {
           setOpenStates((prev) => ({ ...prev, [item.href]: true }));
         }
@@ -179,7 +171,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={key}>
             <SidebarMenuButton
               asChild
-              isActive={pathname === item.href}
+              isActive={pathname === item.href || (item.href === '/tables/tables' && pathname.startsWith('/tables'))}
               tooltip={item.label}
             >
               <Link href={item.href}>
