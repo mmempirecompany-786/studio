@@ -35,7 +35,17 @@ const navItems = [
         { href: "/menu/modifiers", label: "Modifier Groups" },
     ]
   },
-  { href: "/orders", label: "Orders", icon: ShoppingCart },
+  { 
+    href: "/orders", 
+    label: "Orders", 
+    icon: ShoppingCart,
+    subItems: [
+        { href: "/orders/pending", label: "Pending" },
+        { href: "/orders", label: "Order Tracking" },
+        { href: "/orders/complete", label: "Complete" },
+        { href: "/orders/history", label: "History" },
+    ]
+  },
   { 
     href: "/inventory", 
     label: "Inventory", 
