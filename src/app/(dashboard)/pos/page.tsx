@@ -26,12 +26,13 @@ import { PlusCircle, Trash2, Beef, Utensils, CupSoda, Cake, type LucideIcon } fr
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
 
-const categoryIcons: Record<string, LucideIcon> = {
-    Burgers: Beef,
-    Sides: Utensils,
-    Drinks: CupSoda,
-    Desserts: Cake,
-};
+const categoryImages: Record<string, string> = {};
+categories.forEach(category => {
+    const itemInCategory = menuItems.find(item => item.category === category);
+    if (itemInCategory) {
+        categoryImages[category] = itemInCategory.imageUrl;
+    }
+});
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
@@ -97,10 +98,12 @@ export default function POSPage() {
           <Tabs defaultValue={categories[0]} className="w-full">
             <TabsList className="grid w-full grid-cols-4">
               {categories.map((category) => {
-                const Icon = categoryIcons[category];
+                const imageUrl = categoryImages[category];
                 return (
                     <TabsTrigger key={category} value={category} className="gap-2">
-                      {Icon && <Icon className="h-5 w-5" />}
+                      {imageUrl && (
+                         <Image src={imageUrl} alt={category} width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
+                      )}
                       <span>{category}</span>
                     </TabsTrigger>
                 )
