@@ -23,9 +23,16 @@ import { PageHeader } from '@/components/page-header';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Hamburger, FrenchFries, CupSoda, Cake, LucideIcon } from 'lucide-react';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
+
+const categoryIcons: Record<string, LucideIcon> = {
+    Burgers: Hamburger,
+    Sides: FrenchFries,
+    Drinks: CupSoda,
+    Desserts: Cake,
+};
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
@@ -90,11 +97,15 @@ export default function POSPage() {
         <div className="lg:col-span-2">
           <Tabs defaultValue={categories[0]} className="w-full">
             <TabsList className="grid w-full grid-cols-4">
-              {categories.map((category) => (
-                <TabsTrigger key={category} value={category}>
-                  {category}
-                </TabsTrigger>
-              ))}
+              {categories.map((category) => {
+                const Icon = categoryIcons[category];
+                return (
+                    <TabsTrigger key={category} value={category} className="gap-2">
+                      {Icon && <Icon className="h-5 w-5" />}
+                      <span>{category}</span>
+                    </TabsTrigger>
+                )
+              })}
             </TabsList>
             {categories.map((category) => (
               <TabsContent key={category} value={category}>
