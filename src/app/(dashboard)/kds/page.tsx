@@ -15,9 +15,10 @@ import { PageHeader } from '@/components/page-header';
 import { orders as initialOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { Separator } from '@/components/ui/separator';
-import { Clock } from 'lucide-react';
+import { Clock, ChefHat, Flame, IceCream } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
+import { cn } from '@/lib/utils';
 
 function OrderTimer({
   createdAt,
@@ -54,11 +55,17 @@ function OrderTimer({
   return <span>{elapsedTime}</span>;
 }
 
+const kitchens = [
+    { name: 'Main Kitchen', categories: ['Pizza', 'Wraps', 'Sandwich', 'Sides', 'Deals'], icon: ChefHat },
+    { name: 'Grill Station', categories: ['Burgers'], icon: Flame },
+    { name: 'Desserts & Drinks', categories: ['Desserts', 'Milk Shake', 'Shakes', 'Drinks', 'Fries'], icon: IceCream },
+];
 
 export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>(
-    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress').slice(0, 2)
+    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
   );
+  const [selectedKitchen, setSelectedKitchen] = useState(kitchens[0].name);
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -76,7 +83,7 @@ export default function KDSPage() {
 
   useEffect(() => {
     // Simulate new orders coming in.
-    const newOrderPool = initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress').slice(2);
+    const newOrderPool = initialOrders.filter(o => !orders.some(existing => existing.id === o.id));
     let orderIndex = 0;
 
     const interval = setInterval(() => {
@@ -95,9 +102,11 @@ export default function KDSPage() {
   }, []);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
-    // In a real app, you'd call an API here.
     setOrders(prevOrders => {
-        return prevOrders.filter(o => o.id !== orderId)
+        if (newStatus === 'Ready' || newStatus === 'Cancelled') {
+            return prevOrders.filter(o => o.id !== orderId);
+        }
+        return prevOrders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
     });
 
     toast({
@@ -118,8 +127,20 @@ export default function KDSPage() {
       console.error("Failed to generate or play voice notification", error);
     }
   };
+  
+  const activeKitchenCategories = kitchens.find(k => k.name === selectedKitchen)?.categories || [];
 
-  const kitchenOrders = orders.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const kitchenOrders = orders
+    .map(order => {
+        const relevantItems = order.items.filter(item => activeKitchenCategories.includes(item.menuItem.category));
+        if (relevantItems.length === 0) {
+            return null;
+        }
+        return { ...order, items: relevantItems };
+    })
+    .filter((order): order is Order => order !== null)
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
 
   return (
     <div className="flex h-full flex-col">
@@ -128,6 +149,30 @@ export default function KDSPage() {
         title="KDS Display"
         description="Live orders for the kitchen staff."
       />
+      <Card className="mb-4">
+        <CardHeader className='p-4'>
+            <CardTitle>Kitchens</CardTitle>
+        </CardHeader>
+        <CardContent className='p-4 pt-0'>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                {kitchens.map(kitchen => (
+                    <Button 
+                        key={kitchen.name} 
+                        variant={selectedKitchen === kitchen.name ? 'default' : 'outline'}
+                        onClick={() => setSelectedKitchen(kitchen.name)}
+                        className="justify-start h-auto py-2"
+                    >
+                        <kitchen.icon className={cn("h-5 w-5 mr-3", selectedKitchen === kitchen.name ? 'text-primary-foreground' : 'text-primary')} />
+                        <div className='text-left'>
+                            <p className="font-semibold">{kitchen.name}</p>
+                            <p className={cn("text-xs", selectedKitchen === kitchen.name ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{kitchen.categories.join(', ')}</p>
+                        </div>
+                    </Button>
+                ))}
+            </div>
+        </CardContent>
+      </Card>
+
       {kitchenOrders.length > 0 ? (
         <div className="flex-1 overflow-y-auto">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
@@ -157,12 +202,33 @@ export default function KDSPage() {
                     </div>
                     ))}
                 </CardContent>
-                <CardFooter className="grid grid-cols-1 gap-2">
-                    <Button
-                        onClick={() => updateOrderStatus(order.id, 'Ready')}
-                    >
-                        Ready
-                    </Button>
+                <CardFooter className="grid grid-cols-2 gap-2">
+                    {order.status === 'New' && (
+                        <Button
+                            onClick={() => updateOrderStatus(order.id, 'In Progress')}
+                            variant="secondary"
+                            className='col-span-2'
+                        >
+                            Start Preparing
+                        </Button>
+                    )}
+                    {order.status === 'In Progress' && (
+                        <>
+                         <Button
+                            onClick={() => updateOrderStatus(order.id, 'Ready')}
+                            className="w-full"
+                        >
+                            Mark as Ready
+                        </Button>
+                         <Button
+                            onClick={() => updateOrderStatus(order.id, 'Cancelled')}
+                            variant="destructive"
+                             className="w-full"
+                        >
+                           Cancel
+                        </Button>
+                        </>
+                    )}
                 </CardFooter>
                 </Card>
             ))}
@@ -173,7 +239,7 @@ export default function KDSPage() {
           <div className="text-center">
             <h2 className="text-2xl font-bold tracking-tight">No Active Orders</h2>
             <p className="text-muted-foreground">
-              New orders will appear here as they come in.
+              New orders for {selectedKitchen} will appear here.
             </p>
           </div>
         </div>
