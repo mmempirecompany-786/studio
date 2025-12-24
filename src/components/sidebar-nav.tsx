@@ -10,7 +10,7 @@ import {
   ShoppingCart,
   Users,
   Warehouse,
-  Table,
+  Table as TableIcon,
 } from 'lucide-react';
 
 import {
@@ -85,7 +85,7 @@ const navItems = [
   {
     href: '/tables',
     label: 'Tables',
-    icon: Table,
+    icon: TableIcon,
     subItems: [
       { href: '/tables/areas', label: 'Areas' },
       { href: '/tables/tables', label: 'Tables' },
@@ -142,7 +142,7 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={pathname === item.href && !item.subItems}
+                  isActive={pathname.startsWith(item.href) && !item.subItems.some(si => si.href === pathname)}
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">
