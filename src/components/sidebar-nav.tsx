@@ -105,6 +105,7 @@ const navItems = [
     subItems: [
       { href: '/employees/list', label: 'All Staff' },
       { href: '/employees/attendance', label: 'Attendance' },
+      { href: '/employees/attendance-method', label: 'Attendance Method' },
     ],
   },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -120,9 +121,10 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        states[item.href] = item.href === '/tables' ? false : item.subItems.some((sub) =>
+        const isSubItemActive = item.subItems.some((sub) =>
           pathname.startsWith(sub.href)
         );
+        states[item.href] = isSubItemActive;
       }
     });
     return states;
