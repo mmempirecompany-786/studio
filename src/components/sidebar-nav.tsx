@@ -99,10 +99,10 @@ const navItems = [
   { href: '/reports', label: 'Reports', icon: BarChart2 },
   {
     href: '/employees',
-    label: 'Employees',
+    label: 'Staff Management',
     icon: Users,
     subItems: [
-      { href: '/employees/list', label: 'All Employees' },
+      { href: '/employees/list', label: 'All Staff' },
       { href: '/employees/attendance', label: 'Attendance' },
     ],
   },

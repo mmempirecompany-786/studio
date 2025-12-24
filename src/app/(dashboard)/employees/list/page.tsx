@@ -39,17 +39,17 @@ export default function AllEmployeesPage() {
 
   return (
     <>
-      <PageHeader title="All Employees" description="Manage your team members and their roles.">
+      <PageHeader title="All Staff" description="Manage your team members and their roles.">
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add Employee
+          Add Staff
         </Button>
       </PageHeader>
       <Card>
         <CardHeader>
           <CardTitle>Team Members</CardTitle>
           <CardDescription>
-            A list of all employees at your restaurant.
+            A list of all staff at your restaurant.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -119,7 +119,7 @@ export default function AllEmployeesPage() {
         </CardContent>
         <CardFooter>
           <div className="text-xs text-muted-foreground">
-            Showing <strong>1-{employees.length}</strong> of <strong>{employees.length}</strong> employees
+            Showing <strong>1-{employees.length}</strong> of <strong>{employees.length}</strong> staff
           </div>
         </CardFooter>
       </Card>
