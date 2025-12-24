@@ -74,7 +74,7 @@ const navItems = [
   },
   {
     href: '/tables',
-    label: 'Table Management',
+    label: 'Area/Table',
     icon: Tablet,
     subItems: [
       { href: '/tables/areas', label: 'Areas' },
