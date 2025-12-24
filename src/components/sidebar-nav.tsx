@@ -7,10 +7,11 @@ import {
   BookOpen,
   ChevronDown,
   LayoutDashboard,
-  RectangleHorizontal,
   ShoppingCart,
   Users,
   Warehouse,
+  Tablet,
+  Printer,
 } from 'lucide-react';
 
 import {
@@ -25,7 +26,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useId } from 'react';
 
 const useHydrationSafeState = <T,>(
   initialState: T | (() => T)
@@ -49,6 +50,7 @@ const useHydrationSafeState = <T,>(
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/pos', label: 'POS', icon: Printer },
   {
     href: '/menu',
     label: 'Menu',
@@ -72,8 +74,8 @@ const navItems = [
   },
   {
     href: '/tables',
-    label: 'Tables',
-    icon: RectangleHorizontal,
+    label: 'Table Management',
+    icon: Tablet,
     subItems: [
       { href: '/tables/areas', label: 'Areas' },
       { href: '/tables/tables', label: 'Tables' },
@@ -96,6 +98,9 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const uniqueId = useId();
+
+  // Use a map for open states for cleaner state management
   const [openStates, setOpenStates] = useHydrationSafeState<
     Record<string, boolean>
   >(() => {
@@ -108,6 +113,7 @@ export function SidebarNav() {
     return states;
   });
 
+  // Effect to open the correct collapsible when navigating directly to a sub-page
   useEffect(() => {
     navItems.forEach((item) => {
       if (item.subItems && !openStates[item.href]) {
@@ -121,10 +127,11 @@ export function SidebarNav() {
 
   return (
     <SidebarMenu>
-      {navItems.map((item) =>
-        item.subItems ? (
+      {navItems.map((item, index) => {
+        const key = `${uniqueId}-${index}`;
+        return item.subItems ? (
           <Collapsible
-            key={item.href}
+            key={key}
             asChild
             open={openStates[item.href] || false}
             onOpenChange={(isOpen) =>
@@ -135,7 +142,10 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={pathname.startsWith(item.href) && item.subItems.every(si => si.href !== pathname)}
+                  isActive={
+                    pathname.startsWith(item.href) &&
+                    !item.subItems.some((si) => si.href === pathname)
+                  }
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">
@@ -147,8 +157,8 @@ export function SidebarNav() {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {item.subItems.map((subItem) => (
-                    <SidebarMenuItem key={subItem.href}>
+                  {item.subItems.map((subItem, subIndex) => (
+                    <SidebarMenuItem key={`${key}-${subIndex}`}>
                       <SidebarMenuSubButton
                         asChild
                         isActive={pathname === subItem.href}
@@ -164,7 +174,7 @@ export function SidebarNav() {
             </SidebarMenuItem>
           </Collapsible>
         ) : (
-          <SidebarMenuItem key={item.href}>
+          <SidebarMenuItem key={key}>
             <SidebarMenuButton
               asChild
               isActive={pathname === item.href}
@@ -176,8 +186,8 @@ export function SidebarNav() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-        )
-      )}
+        );
+      })}
     </SidebarMenu>
   );
 }
