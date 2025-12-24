@@ -92,7 +92,7 @@ export default function TablesPage() {
                 <TableHeader>
                     <TableRow>
                         <TableHead>Table Name</TableHead>
-                        <TableHead>Area</TableHead>
+                        <TableHead>Floor</TableHead>
                         <TableHead>Capacity</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>QR Code</TableHead>
