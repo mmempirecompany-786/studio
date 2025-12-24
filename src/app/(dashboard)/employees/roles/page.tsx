@@ -144,11 +144,14 @@ export default function RolesPage() {
                 <CardContent className="p-0">
                     <div className="flex flex-col">
                         {roles.map(role => (
-                            <button 
-                                key={role.id} 
+                            <div
+                                key={role.id}
                                 onClick={() => setSelectedRole(role)}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedRole(role); }}
+                                role="button"
+                                tabIndex={0}
                                 className={cn(
-                                    "flex items-center justify-between p-4 text-left w-full hover:bg-accent",
+                                    "flex items-center justify-between p-4 text-left w-full hover:bg-accent cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
                                     selectedRole?.id === role.id && "bg-muted"
                                 )}
                             >
@@ -177,7 +180,7 @@ export default function RolesPage() {
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>
-                            </button>
+                            </div>
                         ))}
                     </div>
                 </CardContent>
