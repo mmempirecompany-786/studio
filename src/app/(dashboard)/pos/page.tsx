@@ -15,19 +15,18 @@ import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Beef, Utensils, CupSoda, Cake, LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 const categories = [...new Set(menuItems.map((item) => item.category))];
 
-const categoryImages: Record<string, string> = {};
-categories.forEach(category => {
-    const itemInCategory = menuItems.find(item => item.category === category);
-    if (itemInCategory) {
-        categoryImages[category] = itemInCategory.imageUrl;
-    }
-});
+const categoryIcons: Record<string, LucideIcon> = {
+  "Burgers": Beef,
+  "Sides": Utensils,
+  "Drinks": CupSoda,
+  "Desserts": Cake,
+};
 
 export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
@@ -95,35 +94,18 @@ export default function POSPage() {
               <h2 className="text-xl font-semibold mb-4">Categories</h2>
                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {categories.map((category) => {
-                    const imageUrl = categoryImages[category];
-                    return (
+                      const Icon = categoryIcons[category];
+                      return (
                         <Button
                             key={category}
                             variant={selectedCategory === category ? 'default' : 'outline'}
-                            className="h-28 w-full flex-col gap-2 relative overflow-hidden p-0"
+                            className="h-24 w-full flex-col gap-2"
                             onClick={() => setSelectedCategory(category)}
                         >
-                            {imageUrl && (
-                                <Image
-                                    src={imageUrl}
-                                    alt={category}
-                                    fill
-                                    className={cn(
-                                        "object-cover z-0 transition-transform duration-300",
-                                        selectedCategory !== category && "grayscale group-hover:grayscale-0",
-                                        selectedCategory === category ? "scale-110" : "scale-100 group-hover:scale-105"
-                                    )}
-                                />
-                            )}
-                            <div className={cn(
-                                "z-10 w-full h-full flex items-center justify-center p-2 rounded-md transition-colors",
-                                selectedCategory === category ? 'bg-black/50' : 'bg-black/30 group-hover:bg-black/40'
-                                )}
-                            >
-                                <span className="font-semibold text-white text-center">{category}</span>
-                            </div>
+                            {Icon && <Icon className="h-8 w-8" />}
+                            <span className="font-semibold text-center">{category}</span>
                         </Button>
-                    );
+                      );
                     })}
                 </div>
             </div>
