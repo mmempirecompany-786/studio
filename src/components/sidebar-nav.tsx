@@ -50,17 +50,6 @@ const useHydrationSafeState = <T,>(
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   {
-    href: '/orders',
-    label: 'Orders',
-    icon: ShoppingCart,
-    subItems: [
-      { href: '/orders', label: 'Order Tracking' },
-      { href: '/orders/pending', label: 'Pending' },
-      { href: '/orders/complete', label: 'Complete' },
-      { href: '/orders/history', label: 'History' },
-    ],
-  },
-  {
     href: '/menu',
     label: 'Menu',
     icon: BookOpen,
@@ -88,6 +77,17 @@ const navItems = [
     subItems: [
       { href: '/tables/areas', label: 'Areas' },
       { href: '/tables/tables', label: 'Tables' },
+    ],
+  },
+  {
+    href: '/orders',
+    label: 'Orders',
+    icon: ShoppingCart,
+    subItems: [
+      { href: '/orders', label: 'Order Tracking' },
+      { href: '/orders/pending', label: 'Pending' },
+      { href: '/orders/complete', label: 'Complete' },
+      { href: '/orders/history', label: 'History' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
