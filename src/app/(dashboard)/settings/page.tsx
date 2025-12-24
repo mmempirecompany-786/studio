@@ -11,6 +11,7 @@ import {
   CreditCard,
   MessageSquare,
   Shield,
+  Speaker,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -44,6 +45,12 @@ const settingsLinks = [
     title: 'Notifications',
     description: 'Manage notification preferences.',
     icon: Bell,
+  },
+    {
+    href: '/settings/voice',
+    title: 'Voice',
+    description: 'Manage voice notification settings.',
+    icon: Speaker,
   },
   {
     href: '/settings/order-types',
