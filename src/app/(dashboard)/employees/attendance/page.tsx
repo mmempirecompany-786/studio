@@ -21,24 +21,21 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Camera, Fingerprint, KeyRound } from 'lucide-react';
+import { Camera, Fingerprint } from 'lucide-react';
 import { employees } from '@/lib/data';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 type AttendanceRecord = {
   id: number;
   employeeName: string;
   time: Date;
-  status: 'Clocked In' | 'Clocked Out' | 'Pending Approval';
-  method: 'Biometric' | 'Fingerprint' | 'ID';
+  status: 'Clocked In' | 'Clocked Out';
+  method: 'Biometric' | 'Fingerprint';
 };
 
 export default function AttendancePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
-  const [employeeId, setEmployeeId] = useState('');
 
   const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([
     { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
@@ -75,12 +72,9 @@ export default function AttendancePage() {
     }
   }, [toast]);
 
-  const recordAttendance = (action: 'Clocked In' | 'Clocked Out' | 'Pending Approval', method: AttendanceRecord['method'], employeeName?: string) => {
-    let name = employeeName;
-    if (!name) {
-      const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
-      name = randomEmployee.name;
-    }
+  const recordAttendance = (action: 'Clocked In' | 'Clocked Out', method: AttendanceRecord['method']) => {
+    const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
+    const name = randomEmployee.name;
     
     const newRecord: AttendanceRecord = {
       id: Date.now(),
@@ -91,49 +85,13 @@ export default function AttendancePage() {
     };
     setAttendanceLog(prevLog => [newRecord, ...prevLog]);
 
-    const description = `${newRecord.employeeName} has ${action === 'Pending Approval' ? 'requested to clock in/out' : `successfully ${action.toLowerCase()}`} at ${newRecord.time.toLocaleTimeString()}`;
+    const description = `${newRecord.employeeName} has successfully ${action.toLowerCase()} at ${newRecord.time.toLocaleTimeString()}`;
 
     toast({
-      title: action === 'Pending Approval' ? 'Request Sent' : action,
+      title: action,
       description: description,
     });
   };
-
-  const handleIdLogin = (action: 'Clocked In' | 'Clocked Out') => {
-    const employee = employees.find(e => e.id === employeeId.toUpperCase());
-    if (employee) {
-        recordAttendance('Pending Approval', 'ID', employee.name);
-        setEmployeeId('');
-    } else {
-        toast({
-            variant: 'destructive',
-            title: 'Invalid Employee ID',
-            description: 'Please enter a valid employee ID.',
-        });
-    }
-  }
-
-  const handleApproval = (recordId: number, approved: boolean) => {
-    if (approved) {
-      setAttendanceLog(prevLog => 
-        prevLog.map(record => 
-          record.id === recordId ? { ...record, status: 'Clocked In', time: new Date() } : record
-        )
-      );
-      toast({
-        title: 'Request Approved',
-        description: `The attendance request has been approved.`,
-      });
-    } else {
-      setAttendanceLog(prevLog => prevLog.filter(record => record.id !== recordId));
-      toast({
-        variant: 'destructive',
-        title: 'Request Denied',
-        description: `The attendance request has been denied.`,
-      });
-    }
-  }
-
 
   return (
     <>
@@ -141,7 +99,7 @@ export default function AttendancePage() {
         title="Biometric Attendance"
         description="Clock in and out using facial recognition or fingerprint scan."
       />
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Live Verification</CardTitle>
@@ -191,31 +149,6 @@ export default function AttendancePage() {
             </div>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Login with ID</CardTitle>
-            <CardDescription>
-                Enter your Employee ID to request clock-in or out.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center pt-12 space-y-6">
-              <KeyRound className="h-32 w-32 text-muted-foreground" />
-              <div className="w-full space-y-2">
-                  <Label htmlFor="employee-id">Employee ID</Label>
-                  <Input 
-                    id="employee-id" 
-                    placeholder="e.g., EMP-01" 
-                    value={employeeId} 
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                  />
-              </div>
-              <div className="grid grid-cols-2 gap-4 w-full">
-                <Button onClick={() => handleIdLogin('Clocked In')}>Request Clock-In</Button>
-                <Button onClick={() => handleIdLogin('Clocked Out')} variant="outline">Request Clock-Out</Button>
-              </div>
-          </CardContent>
-        </Card>
       </div>
 
       <Card className="mt-8">
@@ -233,31 +166,20 @@ export default function AttendancePage() {
                   <TableHead>Time</TableHead>
                   <TableHead>Method</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {attendanceLog.map((record, index) => (
+                {attendanceLog.map((record) => (
                   <TableRow key={record.id}>
                     <TableCell className="font-medium">{record.employeeName}</TableCell>
                     <TableCell>{record.time.toLocaleTimeString()}</TableCell>
                     <TableCell>{record.method}</TableCell>
                     <TableCell>
                       <Badge variant={
-                        record.status === 'Clocked In' ? 'default' : 
-                        record.status === 'Pending Approval' ? 'destructive' : 
-                        'secondary'
+                        record.status === 'Clocked In' ? 'default' : 'secondary'
                         }>
                         {record.status}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                        {record.status === 'Pending Approval' && (
-                            <div className="flex gap-2 justify-end">
-                                <Button size="sm" variant="outline" onClick={() => handleApproval(record.id, true)}>Approve</Button>
-                                <Button size="sm" variant="destructive" onClick={() => handleApproval(record.id, false)}>Deny</Button>
-                            </div>
-                        )}
                     </TableCell>
                   </TableRow>
                 ))}
