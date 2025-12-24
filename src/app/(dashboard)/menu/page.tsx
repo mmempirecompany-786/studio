@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { ChevronDown, MoreHorizontal, PlusCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import {
   Table,
@@ -53,10 +54,23 @@ export default function MenuPage() {
             <TabsTrigger value="modifiers">Modifier Groups</TabsTrigger>
           </TabsList>
           <div className="ml-auto flex items-center gap-2">
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Item
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add New
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Add to menu</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Add Item</DropdownMenuItem>
+                <DropdownMenuItem>Add Category</DropdownMenuItem>
+                <DropdownMenuItem>Add Deal</DropdownMenuItem>
+                <DropdownMenuItem>Add Modifier Group</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         <TabsContent value="items">
