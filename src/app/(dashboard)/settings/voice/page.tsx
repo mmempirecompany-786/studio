@@ -69,20 +69,25 @@ const generalAlerts: { id: keyof typeof defaultSettings.general, label: string }
     { id: 'paymentPending', label: 'Payment Pending' },
 ];
 
+type AlertConfig = {
+    enabled: boolean;
+    message: string;
+}
+
 const defaultSettings = {
     order: {
-        newOrder: true,
-        overdueOrder: true,
+        newOrder: { enabled: true, message: 'نیا آرڈر, نمبر {orderId}' },
+        overdueOrder: { enabled: true, message: 'انتباہ: آرڈر نمبر {orderId} کو {minutes} منٹ سے زیادہ ہو گیا ہے۔' },
     },
     general: {
-        orderReady: false,
-        orderServe: false,
-        orderComplete: false,
-        stockSend: false,
-        stockReceive: false,
-        demand: false,
-        orderDelivery: false,
-        paymentPending: false,
+        orderReady: { enabled: false, message: 'Order {orderId} is ready.' },
+        orderServe: { enabled: false, message: 'Order {orderId} is being served.' },
+        orderComplete: { enabled: false, message: 'Order {orderId} is complete.' },
+        stockSend: { enabled: false, message: 'Stock has been sent.' },
+        stockReceive: { enabled: false, message: 'Stock has been received.' },
+        demand: { enabled: false, message: 'New demand received.' },
+        orderDelivery: { enabled: false, message: 'Order {orderId} is out for delivery.' },
+        paymentPending: { enabled: false, message: 'Payment for order {orderId} is pending.' },
     }
 };
 
@@ -93,13 +98,24 @@ export default function VoiceSettingsPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
-  const handleOrderSettingChange = (key: keyof typeof settings.order, value: boolean) => {
-    setSettings(prev => ({ ...prev, order: { ...prev.order, [key]: value } }));
-  };
-  
-  const handleGeneralSettingChange = (key: keyof typeof settings.general, value: boolean) => {
-    setSettings(prev => ({ ...prev, general: { ...prev.general, [key]: value } }));
-  };
+  const handleSettingChange = (
+    category: 'order' | 'general', 
+    key: string,
+    field: 'enabled' | 'message',
+    value: boolean | string
+) => {
+    setSettings(prev => ({
+        ...prev,
+        [category]: {
+            ...prev[category],
+            [key]: {
+                // @ts-ignore
+                ...prev[category][key],
+                [field]: value
+            }
+        }
+    }));
+};
 
   const handleTestVoice = async () => {
     if (!testMessage) {
@@ -148,35 +164,47 @@ export default function VoiceSettingsPage() {
         <CardContent className="space-y-8">
           <div className="space-y-4">
             <h3 className="text-md font-medium">Order Alerts</h3>
-            <div className="flex items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <Label htmlFor="new-order-voice" className="font-medium">
-                  Announce New Orders
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Play a voice alert when a new order arrives on the KDS.
-                </p>
+            <div className="rounded-lg border p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="new-order-voice" className="font-medium">
+                    Announce New Orders
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Play a voice alert when a new order arrives on the KDS.
+                  </p>
+                </div>
+                <Switch 
+                  id="new-order-voice" 
+                  checked={settings.order.newOrder.enabled}
+                  onCheckedChange={(value) => handleSettingChange('order', 'newOrder', 'enabled', value)}
+                />
               </div>
-              <Switch 
-                id="new-order-voice" 
-                checked={settings.order.newOrder}
-                onCheckedChange={(value) => handleOrderSettingChange('newOrder', value)}
-              />
+              <div className='space-y-2'>
+                <Label htmlFor="new-order-message">New Order Message</Label>
+                <Input id="new-order-message" value={settings.order.newOrder.message} onChange={(e) => handleSettingChange('order', 'newOrder', 'message', e.target.value)} />
+              </div>
             </div>
-             <div className="flex items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <Label htmlFor="overdue-order-voice" className="font-medium">
-                  Announce Overdue Orders
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Play a voice alert when an order exceeds the time limit.
-                </p>
+             <div className="rounded-lg border p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="overdue-order-voice" className="font-medium">
+                    Announce Overdue Orders
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Play a voice alert when an order exceeds the time limit.
+                  </p>
+                </div>
+                <Switch
+                  id="overdue-order-voice"
+                  checked={settings.order.overdueOrder.enabled}
+                  onCheckedChange={(value) => handleSettingChange('order', 'overdueOrder', 'enabled', value)}
+                />
               </div>
-              <Switch
-                id="overdue-order-voice"
-                checked={settings.order.overdueOrder}
-                onCheckedChange={(value) => handleOrderSettingChange('overdueOrder', value)}
-              />
+              <div className='space-y-2'>
+                <Label htmlFor="overdue-order-message">Overdue Order Message</Label>
+                <Input id="overdue-order-message" value={settings.order.overdueOrder.message} onChange={(e) => handleSettingChange('order', 'overdueOrder', 'message', e.target.value)} />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="overdue-time">Overdue Time (minutes)</Label>
@@ -199,15 +227,21 @@ export default function VoiceSettingsPage() {
             <h3 className="text-md font-medium">General Alerts</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {generalAlerts.map(alert => (
-                    <div key={alert.id} className="flex items-center justify-between rounded-lg border p-4">
-                        <div className='space-y-0.5'>
-                            <Label htmlFor={alert.id} className="font-medium">{alert.label}</Label>
+                    <div key={alert.id} className="rounded-lg border p-4 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div className='space-y-0.5'>
+                                <Label htmlFor={alert.id} className="font-medium">{alert.label}</Label>
+                            </div>
+                            <Switch
+                                id={alert.id}
+                                checked={settings.general[alert.id].enabled}
+                                onCheckedChange={(value) => handleSettingChange('general', alert.id, 'enabled', value)}
+                            />
                         </div>
-                        <Switch
-                            id={alert.id}
-                            checked={settings.general[alert.id]}
-                            onCheckedChange={(value) => handleGeneralSettingChange(alert.id, value)}
-                        />
+                        <div className='space-y-2'>
+                            <Label htmlFor={`${alert.id}-message`}>{alert.label} Message</Label>
+                            <Input id={`${alert.id}-message`} value={settings.general[alert.id].message} onChange={(e) => handleSettingChange('general', alert.id, 'message', e.target.value)} />
+                        </div>
                     </div>
                 ))}
             </div>
