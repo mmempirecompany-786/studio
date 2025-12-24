@@ -23,6 +23,17 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useEffect, useState } from "react";
 
+const useHydrationSafeState = <T,>(initialState: T | (() => T)): [T, React.Dispatch<React.SetStateAction<T>>] => {
+  const [state, setState] = useState(initialState);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  return [hydrated ? state : (typeof initialState === 'function' ? (initialState as () => T)() : initialState), setState];
+};
+
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { 
@@ -63,7 +74,15 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
+  const [openStates, setOpenStates] = useHydrationSafeState<Record<string, boolean>>(() => {
+    const states: Record<string, boolean> = {};
+    navItems.forEach(item => {
+      if (item.subItems) {
+        states[item.href] = pathname.startsWith(item.href);
+      }
+    });
+    return states;
+  });
 
   useEffect(() => {
     const newOpenStates: Record<string, boolean> = {};
@@ -73,7 +92,7 @@ export function SidebarNav() {
       }
     });
     setOpenStates(newOpenStates);
-  }, [pathname]);
+  }, [pathname, setOpenStates]);
 
 
   return (
@@ -83,7 +102,7 @@ export function SidebarNav() {
           <Collapsible 
             key={item.href} 
             asChild 
-            open={openStates[item.href]}
+            open={openStates[item.href] || false}
             onOpenChange={(isOpen) => setOpenStates(prev => ({...prev, [item.href]: isOpen}))}
           >
             <SidebarMenuItem>
