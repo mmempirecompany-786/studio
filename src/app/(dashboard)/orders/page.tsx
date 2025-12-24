@@ -43,7 +43,7 @@ const OrderCard = ({ order }: { order: Order }) => (
 );
 
 export default function OrdersPage() {
-  const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "Delivered", "Cancelled"];
+  const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "In Service", "Delivered", "Cancelled"];
 
   return (
     <>
@@ -52,7 +52,7 @@ export default function OrdersPage() {
         description="View and manage orders in real-time."
       />
       <Tabs defaultValue="New" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           {orderStatuses.map(status => (
              <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
           ))}

@@ -16,7 +16,7 @@ export type Order = {
   id: string;
   customerName: string;
   items: OrderItem[];
-  status: "New" | "In Progress" | "Ready" | "Delivered" | "Cancelled";
+  status: "New" | "In Progress" | "Ready" | "In Service" | "Delivered" | "Cancelled";
   createdAt: Date;
   total: number;
 };
