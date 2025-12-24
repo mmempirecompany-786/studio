@@ -21,6 +21,7 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useEffect, useState } from "react";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -62,12 +63,29 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const newOpenStates: Record<string, boolean> = {};
+    navItems.forEach(item => {
+      if (item.subItems) {
+        newOpenStates[item.href] = pathname.startsWith(item.href);
+      }
+    });
+    setOpenStates(newOpenStates);
+  }, [pathname]);
+
 
   return (
     <SidebarMenu>
       {navItems.map((item) => (
         item.subItems ? (
-          <Collapsible key={item.href} asChild defaultOpen={pathname.startsWith(item.href)}>
+          <Collapsible 
+            key={item.href} 
+            asChild 
+            open={openStates[item.href]}
+            onOpenChange={(isOpen) => setOpenStates(prev => ({...prev, [item.href]: isOpen}))}
+          >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
