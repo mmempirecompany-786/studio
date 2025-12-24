@@ -28,8 +28,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 const attendanceMethods = [
-    { id: '1', name: 'Biometric', status: 'Active' },
-    { id: '2', name: 'Fingerprint', status: 'Active' },
+    { id: '1', name: 'Live Verification', status: 'Active' },
+    { id: '2', name: 'Fingerprint Scan', status: 'Active' },
 ];
 
 export default function AttendanceMethodPage() {
