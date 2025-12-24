@@ -21,7 +21,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Camera } from 'lucide-react';
+import { Camera, Fingerprint } from 'lucide-react';
 import { employees } from '@/lib/data';
 
 type AttendanceRecord = {
@@ -70,33 +70,17 @@ export default function AttendancePage() {
     }
   }, [toast]);
 
-  const handleClockIn = () => {
-    // In a real app, you'd capture a frame, send to a verification service, and then record the time.
+  const recordAttendance = (action: 'Clocked In' | 'Clocked Out') => {
     const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
     const newRecord: AttendanceRecord = {
-        employeeName: randomEmployee.name,
-        time: new Date(),
-        status: 'Clocked In',
+      employeeName: randomEmployee.name,
+      time: new Date(),
+      status: action,
     };
-    setAttendanceLog([newRecord, ...attendanceLog]);
+    setAttendanceLog(prevLog => [newRecord, ...prevLog]);
     toast({
-      title: 'Clocked In',
-      description: `${newRecord.employeeName} has successfully clocked in at ${newRecord.time.toLocaleTimeString()}`,
-    });
-  };
-
-  const handleClockOut = () => {
-    // In a real app, you'd capture a frame, send to a verification service, and then record the time.
-    const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
-    const newRecord: AttendanceRecord = {
-        employeeName: randomEmployee.name,
-        time: new Date(),
-        status: 'Clocked Out',
-    };
-    setAttendanceLog([newRecord, ...attendanceLog]);
-    toast({
-      title: 'Clocked Out',
-      description: `${newRecord.employeeName} has successfully clocked out at ${newRecord.time.toLocaleTimeString()}`,
+      title: action,
+      description: `${newRecord.employeeName} has successfully ${action.toLowerCase()} at ${newRecord.time.toLocaleTimeString()}`,
     });
   };
 
@@ -104,9 +88,9 @@ export default function AttendancePage() {
     <>
       <PageHeader
         title="Biometric Attendance"
-        description="Clock in and out using facial recognition."
+        description="Clock in and out using facial recognition or fingerprint scan."
       />
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Live Verification</CardTitle>
@@ -135,13 +119,30 @@ export default function AttendancePage() {
             )}
 
             <div className="grid grid-cols-2 gap-4">
-              <Button onClick={handleClockIn} disabled={!hasCameraPermission}>Clock In</Button>
-              <Button onClick={handleClockOut} disabled={!hasCameraPermission} variant="outline">Clock Out</Button>
+              <Button onClick={() => recordAttendance('Clocked In')} disabled={!hasCameraPermission}>Clock In</Button>
+              <Button onClick={() => recordAttendance('Clocked Out')} disabled={!hasCameraPermission} variant="outline">Clock Out</Button>
             </div>
           </CardContent>
         </Card>
 
         <Card>
+          <CardHeader>
+            <CardTitle>Fingerprint Scan</CardTitle>
+            <CardDescription>
+              Use the fingerprint scanner to clock in or out.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 flex flex-col items-center justify-center h-full">
+            <Fingerprint className="h-32 w-32 text-muted-foreground" />
+             <div className="grid grid-cols-2 gap-4 w-full pt-4">
+              <Button onClick={() => recordAttendance('Clocked In')}>Clock In with Fingerprint</Button>
+              <Button onClick={() => recordAttendance('Clocked Out')} variant="outline">Clock Out with Fingerprint</Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mt-8">
           <CardHeader>
             <CardTitle>Attendance Log</CardTitle>
             <CardDescription>
@@ -173,7 +174,6 @@ export default function AttendancePage() {
             </Table>
           </CardContent>
         </Card>
-      </div>
     </>
   );
 }
