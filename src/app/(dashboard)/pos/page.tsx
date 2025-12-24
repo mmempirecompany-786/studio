@@ -124,7 +124,7 @@ export default function POSPage() {
         {/* Left side */}
         <div className="lg:col-span-8 flex flex-col gap-4">
           <Input placeholder="Search menu..." />
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
             {uniqueCategories.map((category) => {
               const Icon = categoryIcons[category]?.icon || LayoutGrid;
               const color = categoryIcons[category]?.color || 'bg-gray-500';
@@ -133,18 +133,18 @@ export default function POSPage() {
                   key={category}
                   onClick={() => setActiveCategory(category)}
                   className={cn(
-                    'relative aspect-video rounded-lg overflow-hidden group focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                    'relative aspect-square rounded-lg overflow-hidden group focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
                     activeCategory === category && 'ring-2 ring-primary ring-offset-2'
                   )}
                 >
                   <div
                     className={cn(
-                      'absolute inset-0 flex flex-col items-center justify-center gap-2 transition-transform group-hover:scale-110',
+                      'absolute inset-0 flex flex-col items-center justify-center gap-1 transition-transform group-hover:scale-110',
                       color
                     )}
                   >
-                    <Icon className="h-8 w-8 text-white" />
-                    <span className="text-white font-bold text-base text-center p-1">
+                    <Icon className="h-6 w-6 text-white" />
+                    <span className="text-white font-semibold text-xs text-center p-1">
                       {category}
                     </span>
                   </div>
