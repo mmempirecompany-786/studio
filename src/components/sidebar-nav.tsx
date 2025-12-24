@@ -26,7 +26,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { useEffect, useState }from 'react';
+import { useEffect, useState } from 'react';
 
 const useHydrationSafeState = <T,>(
   initialState: T | (() => T)
@@ -115,7 +115,7 @@ export function SidebarNav() {
     navItems.forEach((item) => {
       if (item.subItems) {
         const isOpen = pathname.startsWith(item.href);
-        if (openStates[item.href] !== isOpen) {
+        if ((openStates[item.href] || false) !== isOpen) {
           hasChanged = true;
         }
         newOpenStates[item.href] = isOpen;
