@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -26,6 +26,14 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import QRCode from "react-qr-code";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 const tables = [
     { id: 'T-01', name: 'Table 1', area: 'Main Dining Room', capacity: 4, status: 'Available' },
@@ -63,6 +71,7 @@ export default function TablesPage() {
                         <TableHead>Area</TableHead>
                         <TableHead>Capacity</TableHead>
                         <TableHead>Status</TableHead>
+                        <TableHead>QR Code</TableHead>
                         <TableHead>
                             <span className="sr-only">Actions</span>
                         </TableHead>
@@ -87,6 +96,23 @@ export default function TablesPage() {
                                 >
                                     {table.status}
                                 </Badge>
+                            </TableCell>
+                            <TableCell>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon">
+                                        <QrCode className="h-5 w-5" />
+                                    </Button>
+                                  </DialogTrigger>
+                                  <DialogContent className="sm:max-w-md">
+                                    <DialogHeader>
+                                      <DialogTitle>QR Code for {table.name}</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="flex items-center justify-center p-4 bg-white">
+                                      <QRCode value={table.id} size={256} />
+                                    </div>
+                                  </DialogContent>
+                                </Dialog>
                             </TableCell>
                             <TableCell>
                                 <DropdownMenu>
