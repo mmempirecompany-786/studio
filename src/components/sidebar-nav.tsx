@@ -17,6 +17,7 @@ import {
   Grid,
   ClipboardList,
   Wallet,
+  CreditCard,
 } from 'lucide-react';
 
 import {
@@ -67,6 +68,15 @@ export const navItems = [
       { href: '/orders/pending', label: 'Pending' },
       { href: '/orders/complete', label: 'Complete' },
       { href: '/orders/history', label: 'History' },
+    ],
+  },
+  {
+    href: '/payments',
+    label: 'Payments',
+    icon: CreditCard,
+    subItems: [
+      { href: '/payments/pending', label: 'Pending Payments' },
+      { href: '/payments/completed', label: 'Completed Payments' },
     ],
   },
   {
