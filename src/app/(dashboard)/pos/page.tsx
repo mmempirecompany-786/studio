@@ -53,6 +53,7 @@ import {
   Donut,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Label } from '@/components/ui/label';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 
@@ -100,10 +101,10 @@ export default function POSPage() {
   const [activeCategory, setActiveCategory] = useState('Deals');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
-  const [discount, setDiscount] = useState(0);
   const [tax, setTax] = useState(10);
   const { toast } = useToast();
   const [selectedTable, setSelectedTable] = useState<string | undefined>();
+  const [customerName, setCustomerName] = useState('');
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -175,8 +176,8 @@ export default function POSPage() {
 
   const handleNewOrder = () => {
     setCart([]);
-    setDiscount(0);
     setSelectedTable(undefined);
+    setCustomerName('');
     toast({
       title: 'New Order Started',
       description: 'The cart has been cleared.',
@@ -195,8 +196,8 @@ export default function POSPage() {
     (sum, item) => sum + item.menuItem.price * item.quantity,
     0
   );
-  const taxAmount = (subtotal - discount) * (tax / 100);
-  const grandTotal = subtotal - discount + taxAmount;
+  const taxAmount = (subtotal) * (tax / 100);
+  const grandTotal = subtotal + taxAmount;
 
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col">
@@ -353,6 +354,17 @@ export default function POSPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+              )}
+               {activeOrderType === 'Take Away' && (
+                <div className="mt-2 space-y-2">
+                  <Label htmlFor="customer-name">Customer Name</Label>
+                  <Input 
+                    id="customer-name" 
+                    placeholder="Enter customer name" 
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
                 </div>
               )}
             </CardHeader>
