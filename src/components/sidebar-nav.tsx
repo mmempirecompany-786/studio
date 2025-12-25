@@ -170,13 +170,9 @@ export function SidebarNav() {
     setOpenParents(prev => ({ ...prev, [href]: isOpen }));
   };
 
-  if (!isClient) {
-      return null;
-  }
-
   return (
     <SidebarMenu>
-      {navItems.map((item, index) => {
+      {isClient ? navItems.map((item, index) => {
         const isParentActive = isLinkActive(item.href, true);
 
         return item.subItems ? (
@@ -232,7 +228,7 @@ export function SidebarNav() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         );
-      })}
+      }) : null}
     </SidebarMenu>
   );
 }
