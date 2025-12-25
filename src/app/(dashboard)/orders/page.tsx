@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useEffect, useMemo, useState } from "react";
 import {
   Card,
   CardContent,
@@ -20,11 +21,12 @@ import { PageHeader } from "@/components/page-header";
 import type { Order } from "@/types";
 import { useAppData } from "@/lib/app-data";
 import { useToast } from "@/hooks/use-toast";
-import { Utensils, CheckCircle, Ship, BellRing, Check } from "lucide-react";
+import { Utensils, CheckCircle, Ship, BellRing, Check, Armchair, Clock, User, Fingerprint } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 
 export default function OrdersPage() {
-  const { orders, setOrders } = useAppData();
+  const { orders, setOrders, tables } = useAppData();
   const { toast } = useToast();
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
@@ -40,6 +42,24 @@ export default function OrdersPage() {
   };
 
   const OrderCard = ({ order }: { order: Order }) => {
+    const table = useMemo(() => tables.find(t => t.id === order.tableId), [order.tableId, tables]);
+    const [elapsedTime, setElapsedTime] = useState('00:00');
+
+    useEffect(() => {
+        const updateTimer = () => {
+            const seconds = Math.floor((new Date().getTime() - new Date(order.createdAt).getTime()) / 1000);
+            if (seconds < 0) return;
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            setElapsedTime(`${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`);
+        };
+        
+        updateTimer();
+        const intervalId = setInterval(updateTimer, 1000);
+        return () => clearInterval(intervalId);
+    }, [order.createdAt]);
+
+
     const nextActions: Partial<Record<Order['status'], JSX.Element>> = {
       'New': (
         <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'In Progress')}>
@@ -70,18 +90,39 @@ export default function OrdersPage() {
     };
 
     return (
-      <Card>
+      <Card className="flex flex-col">
         <CardHeader>
-          <CardTitle className="flex justify-between items-center text-lg">
-            <span>Order #{order.id.split('-')[1]}</span>
-            <span className="text-base font-medium text-muted-foreground">${order.total.toFixed(2)}</span>
-          </CardTitle>
-          <div className="flex justify-between text-sm">
-                <CardDescription>{order.customerName}</CardDescription>
-                {order.employeeName && <CardDescription><span className="capitalize">{order.employeeRole}</span>: {order.employeeName}</CardDescription>}
+          <CardTitle className="flex justify-between items-start text-lg">
+            <div className="grid gap-1">
+                <span className="text-base">Order #{order.orderId}</span>
+                <span className="text-xs font-mono text-muted-foreground">Token: {order.token}</span>
             </div>
+             <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
+          </CardTitle>
+          <div className="grid gap-2 text-sm text-muted-foreground">
+             {table && (
+                <div className="flex items-center gap-2">
+                    <Armchair className="h-4 w-4" />
+                    <span>{table.name} ({table.area})</span>
+                </div>
+            )}
+             {order.employeeName && (
+                <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    <span className="capitalize">{order.employeeRole}: {order.employeeName}</span>
+                </div>
+            )}
+            <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4" />
+                <span>Timer: {elapsedTime}</span>
+            </div>
+            <div className="flex justify-between text-sm pt-1">
+                <CardDescription>{order.customerName}</CardDescription>
+                <CardDescription>${order.total.toFixed(2)}</CardDescription>
+            </div>
+        </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-1">
           <div className="space-y-2">
             {order.items.map(item => (
               <div key={item.menuItem.id} className="flex justify-between text-sm">
