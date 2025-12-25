@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -34,9 +35,11 @@ const OrderCard = ({ order, onStatusChange }: { order: Order, onStatusChange: (o
     : `${order.orderType} #${order.id.split('-')[1]}`;
 
   useEffect(() => {
+    // Client-side only effect to calculate elapsed time
+    const orderCreatedAt = new Date(order.createdAt);
     const timer = setInterval(() => {
       const now = new Date();
-      const seconds = Math.floor((now.getTime() - order.createdAt.getTime()) / 1000);
+      const seconds = Math.floor((now.getTime() - orderCreatedAt.getTime()) / 1000);
       const minutes = Math.floor(seconds / 60);
       const remainingSeconds = seconds % 60;
       setElapsedTime(`${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`);
@@ -107,9 +110,13 @@ const OrderCard = ({ order, onStatusChange }: { order: Order, onStatusChange: (o
 };
 
 export default function KDSPage() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [orders, setOrders] = useState<Order[]>([]);
   const { toast } = useToast();
   
+  useEffect(() => {
+    setOrders(initialOrders);
+  }, []);
+
   const kitchenOrderStatuses: Order["status"][] = ["New", "In Progress"];
   const kitchenOrders = orders.filter(o => kitchenOrderStatuses.includes(o.status));
 

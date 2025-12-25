@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Activity,
   ArrowUpRight,
@@ -11,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 import {
   Avatar,
@@ -35,10 +39,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
-import { orders } from "@/lib/data";
+import { orders as initialOrders } from "@/lib/data";
 import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
+import type { Order } from "@/types";
 
 export default function Dashboard() {
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    // Ensure data is loaded only on the client to avoid hydration issues
+    // with potentially random or date-sensitive data.
+    setOrders(initialOrders);
+  }, []);
+
   const recentOrders = orders.slice(0, 5);
 
   return (

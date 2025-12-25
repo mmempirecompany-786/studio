@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Card,
   CardContent,
@@ -14,8 +17,9 @@ import {
 } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { orders } from "@/lib/data";
+import { orders as initialOrders } from "@/lib/data";
 import type { Order } from "@/types";
+import { useEffect, useState } from "react";
 
 const OrderCard = ({ order }: { order: Order }) => (
   <Card>
@@ -46,6 +50,13 @@ const OrderCard = ({ order }: { order: Order }) => (
 );
 
 export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    // Load orders on client-side to prevent hydration mismatch on dates
+    setOrders(initialOrders);
+  }, []);
+
   const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "In Service", "Delivered", "Cancelled"];
 
   return (
