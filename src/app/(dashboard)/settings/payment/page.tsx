@@ -190,6 +190,26 @@ export default function PaymentGatewayPage() {
             <Button>Save Manual Payment Settings</Button>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Crypto Payments</CardTitle>
+            <CardDescription>
+              Enable cryptocurrency payments for your restaurant.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="crypto-wallet-address">Wallet Address</Label>
+              <Input id="crypto-wallet-address" placeholder="Your crypto wallet address" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-crypto" />
+              <Label htmlFor="enable-crypto">Enable Crypto Payments</Label>
+            </div>
+            <Button>Save Crypto Settings</Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
