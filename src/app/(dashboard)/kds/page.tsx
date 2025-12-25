@@ -10,6 +10,12 @@ import {
   CardTitle,
   CardFooter,
 } from '@/components/ui/card';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
 import type { Order, OrderItem as OrderItemType } from '@/types';
@@ -123,8 +129,8 @@ export default function KDSPage() {
     (o.status === 'New' || o.status === 'In Progress') &&
     o.items.some(i => i.menuItem.kitchenId === selectedKitchen)
   );
-  const newOrders = kitchenOrders.filter(o => o.status === 'New');
-  const inProgressOrders = kitchenOrders.filter(o => o.status === 'In Progress');
+  
+  const orderStatuses: Order["status"][] = ["New", "In Progress"];
 
   return (
     <div className="flex flex-col h-[calc(100vh-60px)]">
@@ -151,42 +157,36 @@ export default function KDSPage() {
         </aside>
         
         <main className="overflow-hidden">
-           <ScrollArea className="h-full">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 pr-0">
-                <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-center">New</h3>
-                     {newOrders.length > 0 ? (
-                        <div className="grid gap-4">
-                            {newOrders.map(order => (
-                                <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
-                            ))}
-                        </div>
-                    ) : (
-                        <Card className="flex flex-col items-center justify-center h-48 border-dashed">
-                            <CardContent className="text-center p-6">
-                                <p className="text-muted-foreground">No new orders.</p>
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
-                 <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-center">In Progress</h3>
-                     {inProgressOrders.length > 0 ? (
-                        <div className="grid gap-4">
-                            {inProgressOrders.map(order => (
-                                <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
-                            ))}
-                        </div>
-                    ) : (
-                         <Card className="flex flex-col items-center justify-center h-48 border-dashed">
-                            <CardContent className="text-center p-6">
-                                <p className="text-muted-foreground">No orders in progress.</p>
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
-            </div>
-           </ScrollArea>
+           <Tabs defaultValue="New" className="w-full h-full flex flex-col">
+            <TabsList className="grid w-full grid-cols-2">
+              {orderStatuses.map(status => (
+                <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
+              ))}
+            </TabsList>
+            {orderStatuses.map(status => {
+                const filteredOrders = kitchenOrders.filter(o => o.status === status);
+                return (
+                  <TabsContent key={status} value={status} className="flex-1 overflow-hidden">
+                      <ScrollArea className="h-full">
+                        {filteredOrders.length > 0 ? (
+                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-4 pr-0">
+                                {filteredOrders.map(order => (
+                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
+                                ))}
+                            </div>
+                        ) : (
+                             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed shadow-sm h-96 mt-4">
+                                <h3 className="text-2xl font-bold tracking-tight">No {status} Orders</h3>
+                                <p className="text-sm text-muted-foreground">
+                                    There are no orders with this status right now.
+                                </p>
+                            </div>
+                        )}
+                      </ScrollArea>
+                  </TabsContent>
+                )
+            })}
+          </Tabs>
         </main>
       </div>
     </div>
