@@ -36,11 +36,11 @@ export default function PendingPaymentsPage() {
     };
 
     const handleCancelOrder = (orderId: string) => {
-        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, status: 'Cancelled', paymentStatus: 'Cancelled' } : o));
+        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: 'Cancelled' } : o));
         toast({
             variant: 'destructive',
             title: 'Order Cancelled',
-            description: `Order #${orderId.split('-')[1]} has been cancelled.`,
+            description: `Order #${orderId.split('-')[1]} payment has been cancelled.`,
         });
     };
 
