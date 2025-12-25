@@ -47,7 +47,7 @@ export default function DashboardLayout({
             className="flex items-center gap-2 font-headline text-lg font-semibold text-primary"
           >
             <Icons.logo className="h-6 w-6" />
-            <span className="text-sidebar-foreground">FastFood Admin</span>
+            <span className="text-sidebar-foreground">AMPF Admin</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>

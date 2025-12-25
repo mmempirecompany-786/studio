@@ -18,7 +18,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md text-center">
         <CardHeader>
             <Icons.logo className="mx-auto h-8 w-8 mb-2" />
-          <CardTitle className="text-2xl font-bold">Welcome to FastFood Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold">Welcome to AMPF Admin</CardTitle>
           <CardDescription>
             Please select your login type.
           </CardDescription>

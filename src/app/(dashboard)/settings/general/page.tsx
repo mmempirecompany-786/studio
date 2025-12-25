@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function GeneralSettingsPage() {
   const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/restaurantlogo/100/100');
-  const [restaurantName, setRestaurantName] = useState('FastFood Admin');
+  const [restaurantName, setRestaurantName] = useState('AMPF Admin');
   const [address, setAddress] = useState('123 Main St, Anytown, USA');
   const [phone, setPhone] = useState('(123) 456-7890');
   const [onlineOrdering, setOnlineOrdering] = useState(true);

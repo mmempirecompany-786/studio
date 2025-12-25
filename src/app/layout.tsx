@@ -5,8 +5,8 @@ import { AppDataProvider } from "@/lib/app-data-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FastFood Admin",
-  description: "Admin dashboard for a fast-food restaurant.",
+  title: "AMPF Admin",
+  description: "Admin dashboard for AMPF.",
 };
 
 export default function RootLayout({

@@ -16,7 +16,7 @@ export const OrderReceipt = React.forwardRef<HTMLDivElement, OrderReceiptProps>(
     return (
       <div ref={ref} className="p-4 font-mono text-xs text-black bg-white">
         <div className="text-center mb-4">
-          <h1 className="text-lg font-bold">FastFood Admin</h1>
+          <h1 className="text-lg font-bold">AMPF Admin</h1>
           <p>123 Main St, Anytown, USA</p>
           <p>Tel: (123) 456-7890</p>
           <p>Order: #{Math.floor(Math.random() * 10000)}</p>
