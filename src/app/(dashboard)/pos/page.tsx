@@ -107,6 +107,7 @@ export default function POSPage() {
   const [customerName, setCustomerName] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const [customerLocation, setCustomerLocation] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [activeOrderTableIds, setActiveOrderTableIds] = useState(new Set<string>());
 
@@ -237,6 +238,7 @@ export default function POSPage() {
     setCustomerName('');
     setCustomerNumber('');
     setCustomerAddress('');
+    setCustomerLocation('');
   };
 
   const handleNewOrder = () => {
@@ -246,6 +248,7 @@ export default function POSPage() {
     setCustomerName('');
     setCustomerNumber('');
     setCustomerAddress('');
+    setCustomerLocation('');
     toast({
       title: 'New Order Started',
       description: 'The cart has been cleared.',
@@ -260,6 +263,7 @@ export default function POSPage() {
     setCustomerName('');
     setCustomerNumber('');
     setCustomerAddress('');
+    setCustomerLocation('');
   }
 
   const handleAreaChange = (area: string) => {
@@ -444,6 +448,7 @@ export default function POSPage() {
                                 <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
                             </div>
                             <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                            <Input id="delivery-location" placeholder="Location URL" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} />
                             <Separator />
                         </div>
                     )}
