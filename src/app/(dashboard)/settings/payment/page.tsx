@@ -122,6 +122,46 @@ export default function PaymentGatewayPage() {
             <Button>Save Bank Settings</Button>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>ATM / Debit Card</CardTitle>
+            <CardDescription>
+              Configure ATM/Debit Card payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="atm-api-key">API Key</Label>
+              <Input id="atm-api-key" placeholder="Your API Key" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="atm-secret-key">Secret Key</Label>
+              <Input id="atm-secret-key" type="password" placeholder="Your Secret Key" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-atm" />
+              <Label htmlFor="enable-atm">Enable ATM/Debit Card Payments</Label>
+            </div>
+            <Button>Save ATM Settings</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Manual Payment</CardTitle>
+            <CardDescription>
+              Enable manual payment for cash on delivery or other offline payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-manual" />
+              <Label htmlFor="enable-manual">Enable Manual Payments</Label>
+            </div>
+            <Button>Save Manual Payment Settings</Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
