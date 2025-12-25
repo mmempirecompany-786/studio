@@ -29,14 +29,17 @@ import { cn } from '@/lib/utils';
 import {
   Pizza,
   Beef,
-  Box,
+  Cookie,
   CupSoda,
   IceCream,
   Sandwich,
   type LucideIcon,
   ShoppingBag,
   Paperclip,
-  GlassWater
+  GlassWater,
+  Grape,
+  CakeSlice,
+  Donut
 } from 'lucide-react';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -44,15 +47,15 @@ const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Deals: { icon: ShoppingBag, color: 'bg-red-500' },
   Pizza: { icon: Pizza, color: 'bg-orange-500' },
-  Wraps: { icon: Paperclip, color: 'bg-yellow-500' },
+  Wraps: { icon: Paperclip, color: 'bg-amber-500' },
   Sandwich: { icon: Sandwich, color: 'bg-lime-500' },
-  Fries: { icon: Box, color: 'bg-green-500' },
-  Desserts: { icon: IceCream, color: 'bg-teal-500' },
+  Fries: { icon: Cookie, color: 'bg-green-500' },
+  Desserts: { icon: CakeSlice, color: 'bg-teal-500' },
   'Milk Shake': { icon: GlassWater, color: 'bg-cyan-500' },
-  Burgers: { icon: Beef, color: 'bg-blue-500' },
-  Sides: { icon: Box, color: 'bg-indigo-500' },
+  Burgers: { icon: Beef, color: 'bg-sky-500' },
+  Sides: { icon: Donut, color: 'bg-indigo-500' },
   Drinks: { icon: CupSoda, color: 'bg-purple-500' },
-  Shakes: { icon: GlassWater, color: 'bg-fuchsia-500' },
+  Shakes: { icon: IceCream, color: 'bg-fuchsia-500' },
 };
 
 const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
@@ -164,14 +167,14 @@ export default function POSPage() {
                         variant={activeCategory === category ? 'default' : 'secondary'}
                         onClick={() => setActiveCategory(category)}
                         className={cn(
-                          "flex flex-col h-auto p-2 gap-1 aspect-square justify-center items-center shrink-0",
+                          "flex flex-col h-auto p-3 gap-1 aspect-square justify-center items-center shrink-0 w-24",
                            activeCategory !== category && 'shadow-inner'
                         )}
                       >
-                        <div className={cn("w-10 h-10 rounded-md flex items-center justify-center text-white", color)}>
-                          <Icon className="h-6 w-6" />
+                        <div className={cn("w-12 h-12 rounded-lg flex items-center justify-center text-white", color)}>
+                          <Icon className="h-7 w-7" />
                         </div>
-                        <span className="text-xs mt-1">{category}</span>
+                        <span className="text-xs mt-1 font-medium">{category}</span>
                       </Button>
                     ) : null;
                   })}
