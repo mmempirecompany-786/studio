@@ -200,7 +200,7 @@ export default function MenuModifiersPage() {
               <div className="space-y-4">
                 <Label>Options</Label>
                 {fields.map((field, index) => (
-                  <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] items-start gap-4 rounded-md border p-4">
+                  <div key={field.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] items-end gap-4 rounded-md border p-4">
                     <FormField
                       control={form.control}
                       name={`options.${index}.name`}
@@ -227,8 +227,7 @@ export default function MenuModifiersPage() {
                         </FormItem>
                       )}
                     />
-                    <div className='flex flex-col h-full justify-end'>
-                      <Button
+                    <Button
                         type="button"
                         variant="destructive"
                         size="icon"
@@ -236,8 +235,7 @@ export default function MenuModifiersPage() {
                         disabled={fields.length <= 1}
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    </Button>
                   </div>
                 ))}
                 <Button
