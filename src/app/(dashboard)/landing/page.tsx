@@ -14,10 +14,10 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { menuItems } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useAppData } from '@/lib/app-data';
 
 const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Deals: { icon: ShoppingBag, color: 'text-red-500' },
@@ -33,17 +33,16 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
 };
 
-const uniqueCategories = [
-  ...new Set(menuItems.map((item) => item.category)),
-];
-
-const featuredItems = menuItems.filter(item => ["pizza-1", "deal-10", "wrap-2", "shake-1", "sandwich-1", "dessert-2"].includes(item.id));
-
 export default function LandingPage() {
+  const { menuItems } = useAppData();
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const { toast } = useToast();
+
+  const uniqueCategories = [
+    ...new Set(menuItems.map((item) => item.category)),
+  ];
 
   const handleLocationDetection = () => {
     setIsLocating(true);
@@ -92,8 +91,8 @@ export default function LandingPage() {
           </CardHeader>
           <CardContent className="flex flex-wrap items-center justify-center gap-6 text-center">
             {uniqueCategories.map(category => {
-              const Icon = categoryIcons[category]?.icon || ServerCrash;
-              const color = categoryIcons[category]?.color || 'text-muted-foreground';
+              const Icon = categoryIcons[category as keyof typeof categoryIcons]?.icon || ServerCrash;
+              const color = categoryIcons[category as keyof typeof categoryIcons]?.color || 'text-muted-foreground';
               return (
                 <div key={category} className="flex flex-col items-center gap-2">
                     <Avatar className="h-20 w-20 border-2 border-muted-foreground/20 hover:border-primary transition-colors cursor-pointer">
@@ -110,11 +109,11 @@ export default function LandingPage() {
 
         <Card>
             <CardHeader>
-                <CardTitle>Featured Items</CardTitle>
+                <CardTitle>Our Menu</CardTitle>
                 <CardDescription>Our most popular and recommended dishes.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                {featuredItems.map(item => (
+                {menuItems.map(item => (
                     <Card key={item.id} className="group overflow-hidden">
                         <div className="relative">
                             <Image
