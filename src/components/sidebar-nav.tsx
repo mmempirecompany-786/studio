@@ -20,6 +20,7 @@ import {
   Wallet,
   CreditCard,
   CookingPot,
+  LayoutTemplate,
 } from 'lucide-react';
 
 import {
@@ -128,42 +129,35 @@ export const navItems = [
         { href: '/settings/kds', label: 'KDS Management'},
     ]
   },
+   { href: '/landing', label: 'Landing Page', icon: LayoutTemplate },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [isClient, setIsClient] = useState(false);
+  const [openParents, setOpenParents] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const activeParents = useMemo(() => {
-    const parents: Record<string, boolean> = {};
-    if (isClient) {
-      navItems.forEach((item) => {
+    const newOpenParents: Record<string, boolean> = {};
+    navItems.forEach((item) => {
         if (item.subItems) {
-          const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
-          parents[item.href] = isActive;
+            const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
+            newOpenParents[item.href] = isActive;
         }
-      });
-    }
-    return parents;
-  }, [pathname, isClient]);
+    });
+    setOpenParents(newOpenParents);
+  }, [pathname]);
 
   const isLinkActive = (href: string, isParent = false) => {
-    if (!isClient) return false;
     if (isParent) {
        if (href === '/') return pathname === '/';
        return pathname.startsWith(`${href}/`) || pathname === href;
     }
     return pathname === href;
   };
-
-  if (!isClient) {
-    // Render a skeleton or null on the server to avoid hydration mismatch
-    return null;
-  }
+  
+  const handleCollapsibleChange = (href: string, isOpen: boolean) => {
+    setOpenParents(prev => ({ ...prev, [href]: isOpen }));
+  };
 
   return (
     <SidebarMenu>
@@ -174,7 +168,8 @@ export function SidebarNav() {
           <Collapsible
             key={`${item.href}-${index}`}
             asChild
-            defaultOpen={activeParents[item.href]}
+            open={openParents[item.href]}
+            onOpenChange={(isOpen) => handleCollapsibleChange(item.href, isOpen)}
           >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
