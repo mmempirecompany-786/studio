@@ -1,3 +1,4 @@
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -45,4 +46,12 @@ export type Table = {
     area: string;
     capacity: number;
     status: 'Available' | 'Occupied' | 'Reserved';
+};
+
+export type Transaction = {
+    id: string;
+    type: 'deposit' | 'withdrawal' | 'payment';
+    amount: number;
+    date: Date;
+    status: 'Completed' | 'Pending' | 'Failed';
 };

@@ -16,6 +16,7 @@ import {
   Settings,
   Grid,
   ClipboardList,
+  Wallet,
 } from 'lucide-react';
 
 import {
@@ -88,6 +89,7 @@ export const navItems = [
       { href: '/employees/roles', label: 'Roles' },
     ],
   },
+  { href: '/wallet', label: 'Wallet', icon: Wallet },
   {
     href: '/settings',
     label: 'Settings',
