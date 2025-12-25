@@ -61,6 +61,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(0, 'Price must be a positive number.').optional(),
   imageUrl: z.string(),
   imageHint: z.string().optional(),
+  preparationTime: z.coerce.number().min(0, 'Preparation time cannot be negative.').optional(),
   hasVariations: z.boolean().default(false),
   variations: z.array(variationSchema).optional(),
   kitchenId: z.string().optional(),
@@ -94,6 +95,7 @@ export default function AddItemPage() {
       price: 0,
       imageUrl: 'https://picsum.photos/seed/newItem/200/200',
       imageHint: '',
+      preparationTime: 0,
       hasVariations: false,
       variations: [{ name: '', price: 0, recipe: [] }],
       kitchenId: '',
@@ -110,6 +112,7 @@ export default function AddItemPage() {
         price: itemToEdit.price,
         imageUrl: itemToEdit.imageUrl,
         imageHint: itemToEdit.imageHint,
+        preparationTime: itemToEdit.preparationTime || 0,
         hasVariations: !!itemToEdit.variations && itemToEdit.variations.length > 0,
         variations: itemToEdit.variations || [{ name: '', price: 0, recipe: [] }],
         kitchenId: itemToEdit.kitchenId || '',
@@ -139,6 +142,7 @@ export default function AddItemPage() {
         price: data.hasVariations ? 0 : data.price || 0,
         imageUrl: data.imageUrl,
         imageHint: data.imageHint || '',
+        preparationTime: data.preparationTime,
         variations: data.hasVariations ? data.variations : undefined,
         kitchenId: data.kitchenId,
         modifierGroupIds: data.modifierGroupIds,
@@ -295,6 +299,19 @@ export default function AddItemPage() {
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="preparationTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preparation Time (minutes)</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 10" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

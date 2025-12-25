@@ -18,6 +18,7 @@ export type MenuItem = {
   price: number;
   imageUrl: string;
   imageHint: string;
+  preparationTime?: number; // in minutes
   variations?: MenuItemVariation[];
   kitchenId?: string;
   modifierGroupIds?: string[];
