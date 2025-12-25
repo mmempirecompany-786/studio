@@ -40,6 +40,7 @@ export default function AttendancePage() {
   const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([]);
   
   useEffect(() => {
+    // Mock initial data fetching inside useEffect to avoid server/client mismatch
     setAttendanceLog([
       { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
       { id: 2, employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
@@ -47,9 +48,10 @@ export default function AttendancePage() {
   }, []);
 
   useEffect(() => {
+    let stream: MediaStream | null = null;
     const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
@@ -69,14 +71,15 @@ export default function AttendancePage() {
     getCameraPermission();
 
     return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
+        if (stream) {
             stream.getTracks().forEach(track => track.stop());
         }
     }
   }, [toast]);
 
   const recordAttendance = (action: 'Clocked In' | 'Clocked Out', method: AttendanceRecord['method']) => {
+    // Math.random() can cause hydration issues if used during server render.
+    // Since this is inside a click handler, it's safe.
     const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
     const name = randomEmployee.name;
     
