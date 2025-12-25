@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -103,6 +104,7 @@ export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [tax, setTax] = useState(10);
   const { toast } = useToast();
+  const [selectedArea, setSelectedArea] = useState<string | undefined>();
   const [selectedTable, setSelectedTable] = useState<string | undefined>();
   const [customerName, setCustomerName] = useState('');
 
@@ -131,6 +133,9 @@ export default function POSPage() {
         return acc;
     }, {} as Record<string, TableType[]>);
   }, []);
+
+  const availableAreas = Object.keys(tablesByArea);
+  const tablesInSelectedArea = selectedArea ? tablesByArea[selectedArea] : [];
 
 
   const addToCart = (item: MenuItem) => {
@@ -176,6 +181,7 @@ export default function POSPage() {
 
   const handleNewOrder = () => {
     setCart([]);
+    setSelectedArea(undefined);
     setSelectedTable(undefined);
     setCustomerName('');
     toast({
@@ -186,9 +192,13 @@ export default function POSPage() {
 
   const handleOrderTypeChange = (type: string) => {
     setActiveOrderType(type);
-    if (type !== 'Dine In') {
-      setSelectedTable(undefined);
-    }
+    setSelectedArea(undefined);
+    setSelectedTable(undefined);
+  }
+
+  const handleAreaChange = (area: string) => {
+    setSelectedArea(area);
+    setSelectedTable(undefined);
   }
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -330,31 +340,36 @@ export default function POSPage() {
                 </Button>
               </div>
               {activeOrderType === 'Dine In' && (
-                <div className="mt-2">
-                  <Select value={selectedTable} onValueChange={setSelectedTable}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select area & table..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(tablesByArea).map(([area, areaTables]) => (
-                        <SelectGroup key={area}>
-                          <SelectLabel>{area}</SelectLabel>
-                          {areaTables.map(table => {
-                            const isOccupied = activeOrderTableIds.has(table.id);
-                            return (
-                              <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                <div className="flex items-center justify-between w-full">
-                                  <span>{table.name}</span>
-                                  {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                </div>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectGroup>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                 <div className="mt-2 grid grid-cols-2 gap-2">
+                    <Select value={selectedArea} onValueChange={handleAreaChange}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select Area" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableAreas.map(area => (
+                                <SelectItem key={area} value={area}>{area}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                     <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select Table" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {tablesInSelectedArea.map(table => {
+                                const isOccupied = activeOrderTableIds.has(table.id);
+                                return (
+                                    <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                         <div className="flex items-center justify-between w-full">
+                                            <span>{table.name}</span>
+                                            {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                        </div>
+                                    </SelectItem>
+                                );
+                            })}
+                        </SelectContent>
+                    </Select>
+                 </div>
               )}
                {activeOrderType === 'Take Away' && (
                 <div className="mt-2 space-y-2">
@@ -452,5 +467,7 @@ export default function POSPage() {
     
 
 
+
+    
 
     
