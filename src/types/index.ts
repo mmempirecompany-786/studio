@@ -18,6 +18,7 @@ export type Order = {
   customerName: string;
   items: OrderItem[];
   status: "New" | "In Progress" | "Ready" | "In Service" | "Delivered" | "Cancelled";
+  paymentStatus: "Paid" | "Unpaid";
   createdAt: Date;
   total: number;
   tableId?: string;

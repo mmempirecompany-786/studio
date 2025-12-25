@@ -70,6 +70,7 @@ export default function PendingOrdersPage() {
                 <TableHead>Table</TableHead>
                 <TableHead>Customer Phone</TableHead>
                 <TableHead>Order Status</TableHead>
+                <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
                 <TableHead>Order Date</TableHead>
                 <TableHead>
@@ -88,6 +89,11 @@ export default function PendingOrdersPage() {
                     <TableCell>{order.customerPhone}</TableCell>
                     <TableCell>
                       <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={order.paymentStatus === 'Paid' ? 'default' : 'secondary'}>
+                          {order.paymentStatus}
+                      </Badge>
                     </TableCell>
                     <TableCell>${order.total.toFixed(2)}</TableCell>
                     <TableCell>
@@ -112,7 +118,7 @@ export default function PendingOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-24 text-center">
+                  <TableCell colSpan={10} className="h-24 text-center">
                     No pending orders right now.
                   </TableCell>
                 </TableRow>

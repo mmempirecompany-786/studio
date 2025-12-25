@@ -68,6 +68,7 @@ export default function CompleteOrdersPage() {
                 <TableHead>Type</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Order Status</TableHead>
+                <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
                 <TableHead>Order Date</TableHead>
                 <TableHead>
@@ -89,6 +90,11 @@ export default function CompleteOrdersPage() {
                         }
                       >
                         {order.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                       <Badge variant={order.paymentStatus === 'Paid' ? 'default' : 'destructive'}>
+                        {order.paymentStatus}
                       </Badge>
                     </TableCell>
                     <TableCell>${order.total.toFixed(2)}</TableCell>
@@ -113,7 +119,7 @@ export default function CompleteOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={8} className="h-24 text-center">
                     No completed orders yet today.
                   </TableCell>
                 </TableRow>
