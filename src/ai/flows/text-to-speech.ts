@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A text-to-speech AI agent.
@@ -49,6 +50,13 @@ const textToSpeechFlow = ai.defineFlow(
     }),
   },
   async ({ text, voice }) => {
+    // Prevent TTS calls if API key is not set, to avoid quota errors on free tier.
+    if (!process.env.GEMINI_API_KEY) {
+      console.warn("Skipping TTS: GEMINI_API_KEY is not set.");
+      // Return empty media to avoid breaking the audio player.
+      return { media: '' };
+    }
+
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {

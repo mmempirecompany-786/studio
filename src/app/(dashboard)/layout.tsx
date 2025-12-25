@@ -1,7 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CircleUser, Search } from "lucide-react";
+import { CircleUser, Search, LogOut } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -96,7 +96,12 @@ export default function DashboardLayout({
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/login">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
