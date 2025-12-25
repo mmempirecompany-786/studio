@@ -1,8 +1,9 @@
+
 'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown, MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import {
   Table,
@@ -40,25 +40,12 @@ export default function MenuItemsPage() {
         title="Menu Items"
         description="Manage your restaurant's menu."
       >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button>
+        <Button asChild>
+            <Link href="/menu/add-item">
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add New
-              <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Add to menu</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/menu/add-item">Add Item</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>Add Category</DropdownMenuItem>
-            <DropdownMenuItem>Add Deal</DropdownMenuItem>
-            <DropdownMenuItem>Add Modifier Group</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              Add Item
+            </Link>
+        </Button>
       </PageHeader>
       <Card>
         <CardHeader>
