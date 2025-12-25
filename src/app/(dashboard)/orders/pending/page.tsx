@@ -50,7 +50,7 @@ export default function PendingOrdersPage() {
   return (
     <>
       <PageHeader
-        title="Pending Orders"
+        title="Pending"
         description="View orders awaiting kitchen confirmation."
       />
       <Card>
