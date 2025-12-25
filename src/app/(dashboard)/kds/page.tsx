@@ -30,7 +30,6 @@ import QRCode from "react-qr-code";
 import { QrCode, ChefHat, Clock, Utensils, CheckCircle, User, Armchair, Map } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 
@@ -42,15 +41,19 @@ const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
 );
 
 const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateStatus: (orderId: string, status: Order['status']) => void; tables: Table[] }) => {
-  const [timeAgo, setTimeAgo] = useState('');
+  const [elapsedTime, setElapsedTime] = useState('00:00');
   const table = order.tableId ? tables.find(t => t.id === order.tableId) : null;
 
   useEffect(() => {
     const updateTimer = () => {
-        setTimeAgo(formatDistanceToNow(new Date(order.createdAt), { addSuffix: true }));
+        const seconds = Math.floor((new Date().getTime() - new Date(order.createdAt).getTime()) / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        setElapsedTime(`${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`);
     };
+    
     updateTimer();
-    const intervalId = setInterval(updateTimer, 60000); // Update every minute
+    const intervalId = setInterval(updateTimer, 1000);
     return () => clearInterval(intervalId);
   }, [order.createdAt]);
   
@@ -68,7 +71,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
              {table && (
                 <div className="flex items-center gap-2">
                     <Armchair className="h-4 w-4" />
-                    <span>Table: {table.name} ({table.area})</span>
+                    <span>Table: {table.name} ({table.area}) - {table.status}</span>
                 </div>
             )}
              {order.employeeName && (
@@ -79,7 +82,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
             )}
             <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
-                <span>Time: {timeAgo}</span>
+                <span>Timer: {elapsedTime}</span>
             </div>
         </div>
       </CardHeader>
