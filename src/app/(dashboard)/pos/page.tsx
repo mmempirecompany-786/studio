@@ -277,57 +277,6 @@ export default function POSPage() {
                 </Button>
               ))}
             </div>
-             {activeOrderType === 'Dine In' && (
-                <div className="grid grid-cols-2 gap-2">
-                    <Select value={selectedArea} onValueChange={handleAreaChange}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Area" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableAreas.map(area => (
-                                <SelectItem key={area} value={area}>{area}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Table" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {tablesInSelectedArea.map(table => {
-                                const isOccupied = activeOrderTableIds.has(table.id);
-                                return (
-                                    <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                        <div className="flex items-center justify-between w-full">
-                                            <span>{table.name}</span>
-                                            {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                        </div>
-                                    </SelectItem>
-                                );
-                            })}
-                        </SelectContent>
-                    </Select>
-                </div>
-              )}
-               {activeOrderType === 'Take Away' && (
-                <div className="space-y-1">
-                  <Input 
-                    id="customer-name" 
-                    placeholder="Enter customer name" 
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                  />
-                </div>
-              )}
-               {activeOrderType === 'Delivery' && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                    <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                  </div>
-                  <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                </div>
-              )}
           </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <div className="border-b relative">
@@ -397,7 +346,7 @@ export default function POSPage() {
         </div>
 
         <div className="flex flex-col gap-4 overflow-hidden">
-          <Card className="flex-1 flex flex-col">
+          <Card className="flex-1 flex flex-col overflow-hidden">
             <CardHeader className="p-2">
               <div className="grid grid-cols-3 gap-2">
                 <Button asChild variant="outline" className="text-xs h-9">
@@ -415,117 +364,116 @@ export default function POSPage() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="flex-1 p-2 overflow-y-auto space-y-2">
-               
-              <ScrollArea className="h-full">
-                 {activeOrderType === 'Dine In' && cart.length > 0 && (
-                  <div className="p-2 space-y-2">
-                      <div className="grid grid-cols-2 gap-2">
-                          <Select value={selectedArea} onValueChange={handleAreaChange}>
-                              <SelectTrigger>
-                                  <SelectValue placeholder="Select Area" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                  {availableAreas.map(area => (
-                                      <SelectItem key={area} value={area}>{area}</SelectItem>
-                                  ))}
-                              </SelectContent>
-                          </Select>
-                          <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                              <SelectTrigger>
-                                  <SelectValue placeholder="Select Table" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                  {tablesInSelectedArea.map(table => {
-                                      const isOccupied = activeOrderTableIds.has(table.id);
-                                      return (
-                                          <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                              <div className="flex items-center justify-between w-full">
-                                                  <span>{table.name}</span>
-                                                  {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                              </div>
-                                          </SelectItem>
-                                      );
-                                  })}
-                              </SelectContent>
-                          </Select>
-                      </div>
-                      <Separator />
-                  </div>
-                )}
-                 {activeOrderType === 'Take Away' && cart.length > 0 && (
-                    <div className="p-2 space-y-2">
-                        <Input
-                            id="customer-name"
-                            placeholder="Enter customer name"
-                            value={customerName}
-                            onChange={(e) => setCustomerName(e.target.value)}
-                        />
-                         <Separator />
-                    </div>
-                 )}
-                 {activeOrderType === 'Delivery' && cart.length > 0 && (
-                    <div className="p-2 space-y-4">
-                        <div className="grid grid-cols-2 gap-2">
-                            <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                            <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                        </div>
-                        <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                        <Separator />
-                    </div>
-                )}
-
+            <div className="flex-1 overflow-y-auto">
                 <div className="p-2 space-y-2">
-                  {cart.length > 0 ? (
-                    cart.map((item) => (
-                      <Card key={item.menuItem.id} className="p-2">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1">
-                            <p className="font-medium text-sm truncate">
-                              {item.menuItem.name}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              ${item.menuItem.price.toFixed(2)}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="h-7 w-7"
-                              onClick={() => updateQuantity(item.menuItem.id, -1)}
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </Button>
-                            <span className="font-bold text-sm w-4 text-center">{item.quantity}</span>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="h-7 w-7"
-                              onClick={() => updateQuantity(item.menuItem.id, 1)}
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                           <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                              onClick={() => removeFromCart(item.menuItem.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                    {activeOrderType === 'Dine In' && cart.length > 0 && (
+                        <div className="p-2 space-y-2">
+                            <div className="grid grid-cols-2 gap-2">
+                                <Select value={selectedArea} onValueChange={handleAreaChange}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select Area" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {availableAreas.map(area => (
+                                            <SelectItem key={area} value={area}>{area}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select Table" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {tablesInSelectedArea.map(table => {
+                                            const isOccupied = activeOrderTableIds.has(table.id);
+                                            return (
+                                                <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                                    <div className="flex items-center justify-between w-full">
+                                                        <span>{table.name}</span>
+                                                        {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                                    </div>
+                                                </SelectItem>
+                                            );
+                                        })}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <Separator />
                         </div>
-                      </Card>
-                    ))
-                  ) : (
-                    <div className="text-center h-full flex items-center justify-center">
-                      <p>Your cart is empty.</p>
+                    )}
+                    {activeOrderType === 'Take Away' && cart.length > 0 && (
+                        <div className="p-2 space-y-2">
+                            <Input
+                                id="customer-name"
+                                placeholder="Enter customer name"
+                                value={customerName}
+                                onChange={(e) => setCustomerName(e.target.value)}
+                            />
+                            <Separator />
+                        </div>
+                    )}
+                    {activeOrderType === 'Delivery' && cart.length > 0 && (
+                        <div className="p-2 space-y-4">
+                            <div className="grid grid-cols-2 gap-2">
+                                <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                                <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                            </div>
+                            <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                            <Separator />
+                        </div>
+                    )}
+
+                    <div className="space-y-2">
+                        {cart.length > 0 ? (
+                            cart.map((item) => (
+                            <Card key={item.menuItem.id} className="p-2">
+                                <div className="flex items-center gap-2">
+                                <div className="flex-1">
+                                    <p className="font-medium text-sm truncate">
+                                    {item.menuItem.name}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                    ${item.menuItem.price.toFixed(2)}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-7 w-7"
+                                    onClick={() => updateQuantity(item.menuItem.id, -1)}
+                                    >
+                                    <Minus className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <span className="font-bold text-sm w-4 text-center">{item.quantity}</span>
+                                    <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-7 w-7"
+                                    onClick={() => updateQuantity(item.menuItem.id, 1)}
+                                    >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-destructive hover:text-destructive"
+                                    onClick={() => removeFromCart(item.menuItem.id)}
+                                    >
+                                    <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </Card>
+                            ))
+                        ) : (
+                            <div className="text-center h-full flex items-center justify-center p-4">
+                                <p>Your cart is empty.</p>
+                            </div>
+                        )}
                     </div>
-                  )}
                 </div>
-              </ScrollArea>
-            </CardContent>
+            </div>
             {cart.length > 0 && (
                 <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
                 <Separator />
@@ -555,5 +503,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    
