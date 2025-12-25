@@ -68,7 +68,7 @@ export default function TablesPage() {
       .map(order => order.tableId)
   );
   
-  const floors = [...new Set(initialTables.map(table => table.area))];
+  const floors = [...new Set(tables.map(table => table.area))];
 
   const handleSaveTable = () => {
     if (tableName.trim() && tableArea && tableCapacity > 0) {
