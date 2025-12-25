@@ -122,7 +122,7 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isActive = pathname.startsWith(item.href === '/' ? item.href : `${item.href}/`);
+        const isActive = pathname.startsWith(item.href === '/' ? `${item.href} ` : `${item.href}/`) || pathname === item.href;
         states[item.href] = isActive;
       }
     });
