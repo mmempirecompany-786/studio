@@ -37,6 +37,15 @@ import { useEffect, useState } from 'react';
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pos', label: 'POS', icon: Grid },
+  {
+    href: '/tables',
+    label: 'Area/Table',
+    icon: Tablet,
+    subItems: [
+      { href: '/tables/floors', label: 'Floors' },
+      { href: '/tables/tables', label: 'Tables' },
+    ],
+  },
   { href: '/kds', label: 'KDS Display', icon: ClipboardList },
   {
     href: '/menu',
@@ -77,15 +86,6 @@ export const navItems = [
     subItems: [
       { href: '/payments/pending', label: 'Pending Payments' },
       { href: '/payments/completed', label: 'Completed Payments' },
-    ],
-  },
-  {
-    href: '/tables',
-    label: 'Area/Table',
-    icon: Tablet,
-    subItems: [
-      { href: '/tables/floors', label: 'Floors' },
-      { href: '/tables/tables', label: 'Tables' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
