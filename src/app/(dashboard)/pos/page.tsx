@@ -59,17 +59,17 @@ import { Label } from '@/components/ui/label';
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 
 const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
-  Deals: { icon: ShoppingBag, color: 'bg-red-500' },
-  Pizza: { icon: Pizza, color: 'bg-orange-500' },
-  Wraps: { icon: Paperclip, color: 'bg-amber-500' },
-  Sandwich: { icon: Sandwich, color: 'bg-lime-500' },
-  Fries: { icon: Cookie, color: 'bg-green-500' },
-  Desserts: { icon: CakeSlice, color: 'bg-teal-500' },
-  'Milk Shake': { icon: GlassWater, color: 'bg-cyan-500' },
-  Burgers: { icon: Beef, color: 'bg-sky-500' },
-  Sides: { icon: Donut, color: 'bg-indigo-500' },
-  Drinks: { icon: CupSoda, color: 'bg-purple-500' },
-  Shakes: { icon: IceCream, color: 'bg-fuchsia-500' },
+  Deals: { icon: ShoppingBag, color: 'text-red-500' },
+  Pizza: { icon: Pizza, color: 'text-orange-500' },
+  Wraps: { icon: Paperclip, color: 'text-amber-500' },
+  Sandwich: { icon: Sandwich, color: 'text-lime-500' },
+  Fries: { icon: Cookie, color: 'text-green-500' },
+  Desserts: { icon: CakeSlice, color: 'text-teal-500' },
+  'Milk Shake': { icon: GlassWater, color: 'text-cyan-500' },
+  Burgers: { icon: Beef, color: 'text-sky-500' },
+  Sides: { icon: Donut, color: 'text-indigo-500' },
+  Drinks: { icon: CupSoda, color: 'text-purple-500' },
+  Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
 };
 
 const allCategories = Array.from(
@@ -248,46 +248,31 @@ export default function POSPage() {
               ))}
             </div>
           </div>
-          <Card className="flex-1 flex flex-col overflow-hidden">
-            <CardHeader className="p-2">
-              <ScrollArea className="w-full whitespace-nowrap">
-                <div className="flex space-x-2 pb-2">
-                  {sortedCategories.map((category) => {
-                    const Icon = categoryIcons[category]?.icon;
-                    const color =
-                      categoryIcons[category]?.color || 'bg-gray-500';
-                    return Icon ? (
-                      <Button
-                        key={category}
-                        variant={
-                          activeCategory === category ? 'default' : 'secondary'
-                        }
-                        onClick={() => setActiveCategory(category)}
-                        className={cn(
-                          'flex flex-col h-auto p-3 gap-1 aspect-square justify-center items-center shrink-0 w-24',
-                          activeCategory !== category && 'shadow-inner'
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            'w-12 h-12 rounded-lg flex items-center justify-center text-white',
-                            color
-                          )}
-                        >
-                          <Icon className="h-7 w-7" />
-                        </div>
-                        <span className="text-xs mt-1 font-medium">
-                          {category}
-                        </span>
-                      </Button>
-                    ) : null;
-                  })}
-                </div>
-              </ScrollArea>
+          <Card className="flex-1 flex flex-row overflow-hidden">
+            <CardHeader className="p-2 w-48 border-r">
+                <ScrollArea className="h-full">
+                    <div className="flex flex-col space-y-1 pr-2">
+                        {sortedCategories.map((category) => {
+                            const Icon = categoryIcons[category]?.icon;
+                            const color = categoryIcons[category]?.color || 'text-muted-foreground';
+                            return Icon ? (
+                            <Button
+                                key={category}
+                                variant={activeCategory === category ? 'secondary' : 'ghost'}
+                                onClick={() => setActiveCategory(category)}
+                                className="justify-start gap-2"
+                            >
+                                <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
+                                <span className="text-sm font-medium">{category}</span>
+                            </Button>
+                            ) : null;
+                        })}
+                    </div>
+                </ScrollArea>
             </CardHeader>
             <CardContent className="p-2 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {filteredMenuItems.map((item) => (
                     <Card
                       key={item.id}
