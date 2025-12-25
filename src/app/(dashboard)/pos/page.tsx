@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { menuItems, tables, orders } from '@/lib/data';
 import type { MenuItem, OrderItem, Table as TableType } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Minus, Plus, Trash2, Tablet } from 'lucide-react';
+import { Minus, Plus, Trash2, Tablet, MapPin } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
@@ -107,6 +107,9 @@ export default function POSPage() {
   const [selectedArea, setSelectedArea] = useState<string | undefined>();
   const [selectedTable, setSelectedTable] = useState<string | undefined>();
   const [customerName, setCustomerName] = useState('');
+  const [customerNumber, setCustomerNumber] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [customerLocation, setCustomerLocation] = useState('');
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -184,6 +187,9 @@ export default function POSPage() {
     setSelectedArea(undefined);
     setSelectedTable(undefined);
     setCustomerName('');
+    setCustomerNumber('');
+    setCustomerAddress('');
+    setCustomerLocation('');
     toast({
       title: 'New Order Started',
       description: 'The cart has been cleared.',
@@ -365,6 +371,31 @@ export default function POSPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                   />
+                </div>
+              )}
+               {activeOrderType === 'Delivery' && (
+                <div className="mt-2 space-y-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="delivery-name">Name</Label>
+                    <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                  </div>
+                   <div className="space-y-1">
+                    <Label htmlFor="delivery-number">Number</Label>
+                    <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                  </div>
+                   <div className="space-y-1">
+                    <Label htmlFor="delivery-address">Address</Label>
+                    <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                  </div>
+                   <div className="space-y-1">
+                    <Label htmlFor="delivery-location">Location</Label>
+                     <div className="relative">
+                        <Input id="delivery-location" placeholder="Location URL or Details" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} className="pr-10" />
+                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7">
+                            <MapPin className="h-4 w-4" />
+                        </Button>
+                    </div>
+                  </div>
                 </div>
               )}
             </CardHeader>
