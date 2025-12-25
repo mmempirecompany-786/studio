@@ -82,9 +82,9 @@ export const employees: Employee[] = [
 ];
 
 export const orders: Order[] = [
-  { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown" },
+  { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown" },
   { id: "ORD-002", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown" },
-  { id: "ORD-003", token: "H12F5G", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98, paymentStatus: 'Paid', orderType: 'Dine In', employeeId: "EMP-05", employeeName: "Ethan Green" },
+  { id: "ORD-003", token: "H12F5G", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1, note: "no onions" }], status: "Ready", createdAt: new Date(), total: 15.98, paymentStatus: 'Paid', orderType: 'Dine In', employeeId: "EMP-05", employeeName: "Ethan Green" },
   { id: "ORD-004", token: "9KFL32", customerName: "Mary Johnson", items: [{ menuItem: menuItems[7], quantity: 1 }], status: "Delivered", createdAt: new Date(Date.now() - 1000 * 60 * 30), total: 5.99, paymentStatus: 'Paid', orderType: 'Delivery', employeeId: "EMP-04", employeeName: "Diana Miller" },
   { id: "ORD-005", token: "P2O5T1", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98, tableId: 'T-06', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-05", employeeName: "Ethan Green" },
   { id: "ORD-006", token: "L5F2H7", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "Cancelled", createdAt: new Date(), total: 12.96, paymentStatus: 'Cancelled', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown" },
@@ -99,14 +99,23 @@ export const customers: Customer[] = [
 ];
 
 export const inventory: InventoryItem[] = [
-  { id: "INV-01", name: "Burger Buns", stock: 80, capacity: 200, unit: "units" },
-  { id: "INV-02", name: "Beef Patties", stock: 50, capacity: 150, unit: "units" },
-  { id: "INV-03", name: "Veggie Patties", stock: 25, capacity: 100, unit: "units" },
-  { id: "INV-04", name: "Potatoes", stock: 30, capacity: 100, unit: "kg" },
-  { id: "INV-05", name: "Cola Syrup", stock: 15, capacity: 50, unit: "liters" },
-  { id: "INV-06", name: "Cheese Slices", stock: 120, capacity: 400, unit: "units" },
-  { id: "INV-07", name: "Lettuce", stock: 10, capacity: 20, unit: "kg" },
+  { id: "INV-01", name: "Pizza Dough", stock: 50, capacity: 100, unit: "units" },
+  { id: "INV-02", name: "Tomato Sauce", stock: 40, capacity: 80, unit: "liters" },
+  { id: "INV-03", name: "Mozzarella Cheese", stock: 30, capacity: 60, unit: "kg" },
+  { id: "INV-04", name: "Pepperoni", stock: 20, capacity: 40, unit: "kg" },
+  { id: "INV-05", name: "Burger Buns", stock: 80, capacity: 200, unit: "units" },
+  { id: "INV-06", name: "Beef Patties", stock: 50, capacity: 150, unit: "units" },
+  { id: "INV-07", name: "Chicken Patties", stock: 60, capacity: 150, unit: "units" },
+  { id: "INV-08", name: "Lettuce", stock: 15, capacity: 30, unit: "kg" },
+  { id: "INV-09", name: "Tomatoes", stock: 25, capacity: 50, unit: "kg" },
+  { id: "INV-10", name: "Onions", stock: 20, capacity: 40, unit: "kg" },
+  { id: "INV-11", name: "Potatoes", stock: 80, capacity: 200, unit: "kg" },
+  { id: "INV-12", name: "Chicken Wings", stock: 100, capacity: 300, unit: "units" },
+  { id: "INV-13", name: "Cola Syrup", stock: 25, capacity: 50, unit: "liters" },
+  { id: "INV-14", name: "Diet Cola Syrup", stock: 20, capacity: 50, unit: "liters" },
+  { id: "INV-15", name: "Flour", stock: 50, capacity: 100, unit: "kg" },
 ];
+
 
 export const tables: Table[] = [
     { id: 'T-01', name: 'Table 1', area: 'Main Dining Room', capacity: 4, status: 'Available' },
@@ -130,7 +139,7 @@ export const salesData = {
     popularItems: [
         { name: 'Classic Burger', sales: 450, fill: "hsl(var(--chart-1))" },
         { name: 'French Fries', sales: 620, fill: "hsl(var(--chart-2))" },
-        { name: 'Bacon Cheeseburger', sales: 380, fill: "hsl(var(--chart-3))" },
+        { name: "Bacon Cheeseburger", sales: 380, fill: "hsl(var(--chart-3))" },
         { name: 'Cola', sales: 550, fill: "hsl(var(--chart-4))" },
         { name: 'Onion Rings', sales: 280, fill: "hsl(var(--chart-5))" },
     ]
