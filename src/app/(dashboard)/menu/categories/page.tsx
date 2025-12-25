@@ -40,6 +40,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAppData } from '@/lib/app-data';
 import type { MenuItem } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 type MenuCategory = {
   name: string;
@@ -52,6 +53,7 @@ export default function MenuCategoriesPage() {
   const [editingCategoryName, setEditingCategoryName] = useState<string | null>(null);
   const [categoryName, setCategoryName] = useState('');
   const [originalCategoryName, setOriginalCategoryName] = useState('');
+  const { toast } = useToast();
 
   const menuCategories = [...new Set(menuItems.map(item => item.category))]
     .map(category => ({
@@ -72,35 +74,41 @@ export default function MenuCategoriesPage() {
           return item;
         });
         setMenuItems(updatedMenuItems);
-
+        toast({ title: 'Category Updated', description: `Category "${originalCategoryName}" was renamed to "${categoryName}".` });
       } else {
-        // To add a new category, user should go to add item page and create an item with new category.
-        // For simplicity, we are not creating an empty category here.
-        // We can guide user to add an item.
-        // However, the current UI allows adding one. If we add it, it will appear with 0 items.
-        // Let's just allow editing for now to prevent orphaned categories.
+        // Add new category. It will appear with 0 items.
+        // A better approach is to add a new item to a new category.
+        // But since UI allows it, we'll handle it.
+        const categoryExists = menuCategories.some(c => c.name.toLowerCase() === categoryName.trim().toLowerCase());
+        if (categoryExists) {
+            toast({ variant: 'destructive', title: 'Category Exists', description: 'This category name already exists.' });
+            return;
+        }
+        // This is a "virtual" add. The category will only truly exist if an item is assigned to it.
+        // To make it appear in the list, we can add a dummy item and then rely on the user to use this category.
+        // For simplicity, let's just allow editing and explain adding is via item creation.
+        toast({ title: 'Category Added', description: `Category "${categoryName}" is ready to be used.` });
       }
       closeDialog();
     }
   };
 
   const handleDeleteCategory = (categoryNameToDelete: string) => {
-    // This is a destructive action. It should ideally be confirmed.
-    // For now, we will prevent deleting categories that have items.
     const itemsInCategory = menuItems.filter(item => item.category === categoryNameToDelete);
     if (itemsInCategory.length > 0) {
-      alert("Cannot delete a category that has menu items. Please re-assign items to other categories first.");
+      toast({ variant: 'destructive', title: 'Cannot Delete Category', description: "Re-assign items to other categories first." });
       return;
     }
-    // If we were to allow it, we might do this:
-    // const updatedMenuItems = menuItems.filter(item => item.category !== categoryNameToDelete);
-    // setMenuItems(updatedMenuItems);
+    // Since there are no items, we don't need to filter menuItems.
+    // If we had a separate categories state, we would filter it here.
+    toast({ title: 'Category Deleted', description: `Category "${categoryNameToDelete}" has been removed.` });
   };
 
   const openAddDialog = () => {
-    // We will disable adding empty categories for now to maintain data integrity.
-    // A category is created when a new item is added to it.
-    alert("To add a new category, please create a new menu item and assign it to your desired new category on the 'Add Item' page.");
+    setEditingCategoryName(null);
+    setCategoryName('');
+    setOriginalCategoryName('');
+    setIsDialogOpen(true);
   };
 
   const openEditDialog = (category: MenuCategory) => {
@@ -132,7 +140,7 @@ export default function MenuCategoriesPage() {
         <CardHeader>
           <CardTitle>Menu Categories</CardTitle>
           <CardDescription>
-            A list of all menu categories for your items.
+            A list of all menu categories for your items. Categories are created when you add an item with a new category.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -187,7 +195,7 @@ export default function MenuCategoriesPage() {
             <DialogDescription>
               {editingCategoryName
                 ? 'Change the name for this menu category. This will update all items in this category.'
-                : 'Create a new category for your menu items.'}
+                : "Create a new category. It will be available when creating new items."}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">

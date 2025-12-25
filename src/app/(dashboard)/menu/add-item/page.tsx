@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -30,10 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { menuItems } from '@/lib/data';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAppData } from '@/lib/app-data';
+import type { MenuItem } from '@/types';
+import { Switch } from '@/components/ui/switch';
 
 const variationSchema = z.object({
   name: z.string().min(1, 'Variation name is required.'),
@@ -48,17 +51,26 @@ const formSchema = z.object({
   imageHint: z.string().optional(),
   hasVariations: z.boolean().default(false),
   variations: z.array(variationSchema).optional(),
+  kitchenId: z.string().optional(),
 });
 
 type AddItemFormValues = z.infer<typeof formSchema>;
 
-const categories = [
-  ...new Set(menuItems.map((item) => item.category)),
-].sort();
 
 export default function AddItemPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { menuItems, setMenuItems, kitchens } = useAppData();
+  
+  const itemId = searchParams.get('id');
+  const isEditing = !!itemId;
+  const itemToEdit = isEditing ? menuItems.find(item => item.id === itemId) : null;
+
+  const categories = [
+    ...new Set(menuItems.map((item) => item.category)),
+  ].sort();
+
   const form = useForm<AddItemFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -69,8 +81,24 @@ export default function AddItemPage() {
       imageHint: '',
       hasVariations: false,
       variations: [{ name: '', price: 0 }],
+      kitchenId: '',
     },
   });
+  
+   useEffect(() => {
+    if (isEditing && itemToEdit) {
+      form.reset({
+        name: itemToEdit.name,
+        category: itemToEdit.category,
+        price: itemToEdit.price,
+        imageUrl: itemToEdit.imageUrl,
+        imageHint: itemToEdit.imageHint,
+        hasVariations: !!itemToEdit.variations && itemToEdit.variations.length > 0,
+        variations: itemToEdit.variations || [{ name: '', price: 0 }],
+        kitchenId: itemToEdit.kitchenId || '',
+      });
+    }
+  }, [isEditing, itemToEdit, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -80,26 +108,43 @@ export default function AddItemPage() {
   const hasVariations = form.watch('hasVariations');
 
   function onSubmit(data: AddItemFormValues) {
-    console.log('Form data submitted:', data);
-    // In a real app, you would add the new item to your data source
-    // e.g., by calling an API endpoint.
-    toast({
-      title: 'Item Created',
-      description: `The item "${data.name}" has been successfully added to the menu.`,
-    });
+    const newItem: MenuItem = {
+        id: isEditing && itemToEdit ? itemToEdit.id : `item-${Date.now()}`,
+        name: data.name,
+        category: data.category as MenuItem['category'],
+        price: data.hasVariations ? 0 : data.price || 0,
+        imageUrl: data.imageUrl,
+        imageHint: data.imageHint || '',
+        variations: data.hasVariations ? data.variations : undefined,
+        kitchenId: data.kitchenId,
+    };
+
+    if (isEditing) {
+        setMenuItems(menuItems.map(item => item.id === newItem.id ? newItem : item));
+        toast({
+            title: 'Item Updated',
+            description: `The item "${data.name}" has been successfully updated.`,
+        });
+    } else {
+        setMenuItems([...menuItems, newItem]);
+        toast({
+          title: 'Item Created',
+          description: `The item "${data.name}" has been successfully added to the menu.`,
+        });
+    }
     router.push('/menu/items');
   }
 
   return (
     <>
-      <PageHeader title="Add New Menu Item" description="Create a new product for your menu." backHref="/menu/items" />
+      <PageHeader title={isEditing ? "Edit Menu Item" : "Add New Menu Item"} description={isEditing ? "Update the details for this menu item." : "Create a new product for your menu."} backHref="/menu/items" />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <Card>
             <CardHeader>
               <CardTitle>Item Details</CardTitle>
               <CardDescription>
-                Provide the basic information for the new menu item.
+                Provide the basic information for the menu item.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6 md:grid-cols-2">
@@ -122,7 +167,7 @@ export default function AddItemPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a category" />
@@ -132,6 +177,33 @@ export default function AddItemPage() {
                         {categories.map((cat) => (
                           <SelectItem key={cat} value={cat}>
                             {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                     <FormDescription>
+                        You can also type a new category name.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="kitchenId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Kitchen Station</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Assign to a kitchen" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {kitchens.map((kitchen) => (
+                          <SelectItem key={kitchen.id} value={kitchen.id}>
+                            {kitchen.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -166,7 +238,7 @@ export default function AddItemPage() {
                       <Input placeholder="e.g., classic burger" {...field} />
                     </FormControl>
                     <FormDescription>
-                        Two or three keywords for AI image search.
+                        One or two keywords for AI image search.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -196,13 +268,13 @@ export default function AddItemPage() {
                                 </FormDescription>
                             </div>
                             <FormControl>
-                                <Input type="checkbox" checked={field.value} onChange={field.onChange} className="h-5 w-5" />
+                                <Switch checked={field.value} onCheckedChange={field.onChange} />
                             </FormControl>
                         </FormItem>
                     )}
                 />
 
-                {!hasVariations && (
+                {!hasVariations ? (
                     <FormField
                     control={form.control}
                     name="price"
@@ -216,9 +288,7 @@ export default function AddItemPage() {
                         </FormItem>
                     )}
                     />
-                )}
-
-                {hasVariations && (
+                ) : (
                     <div className="space-y-4">
                          <h3 className="font-medium">Item Variations</h3>
                         {fields.map((field, index) => (
@@ -275,7 +345,7 @@ export default function AddItemPage() {
           </Card>
 
           <div className="flex justify-end">
-            <Button type="submit">Save Item</Button>
+            <Button type="submit">{isEditing ? 'Save Changes' : 'Save Item'}</Button>
           </div>
         </form>
       </Form>

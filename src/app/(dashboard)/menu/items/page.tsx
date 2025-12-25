@@ -3,6 +3,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -31,9 +32,29 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { menuItems } from '@/lib/data';
+import { useAppData } from '@/lib/app-data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MenuItemsPage() {
+  const { menuItems, setMenuItems } = useAppData();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleEdit = (itemId: string) => {
+    router.push(`/menu/add-item?id=${itemId}`);
+  };
+
+  const handleDelete = (itemId: string) => {
+    const itemToDelete = menuItems.find(item => item.id === itemId);
+    if (itemToDelete) {
+        setMenuItems(menuItems.filter((item) => item.id !== itemId));
+        toast({
+            title: 'Item Deleted',
+            description: `"${itemToDelete.name}" has been removed from the menu.`,
+        });
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -108,8 +129,8 @@ export default function MenuItemsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Delete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEdit(item.id)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDelete(item.id)} className="text-destructive">Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
