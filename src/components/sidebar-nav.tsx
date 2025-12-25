@@ -132,26 +132,42 @@ export const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-
-  const getInitialOpenStates = () => {
-    const states: Record<string, boolean> = {};
-    navItems.forEach((item) => {
-      if (item.subItems) {
-        const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
-        states[item.href] = isActive;
-      }
-    });
-    return states;
-  };
-
   const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setOpenStates(getInitialOpenStates());
-  }, [pathname]);
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const getInitialOpenStates = () => {
+        const states: Record<string, boolean> = {};
+        navItems.forEach((item) => {
+          if (item.subItems) {
+            const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
+            states[item.href] = isActive;
+          }
+        });
+        return states;
+      };
+      setOpenStates(getInitialOpenStates());
+    }
+  }, [pathname, isClient]);
 
   const handleOpenChange = (href: string, isOpen: boolean) => {
     setOpenStates((prev) => ({ ...prev, [href]: isOpen }));
+  };
+
+  const isLinkActive = (href: string, isSubItem: boolean = false) => {
+    if (isSubItem) {
+        return pathname === href || pathname.startsWith(`${href}/`);
+    }
+    // For top-level items, only be active if it's the exact path, unless it's the root
+    if (href === '/') {
+        return pathname === '/';
+    }
+    return pathname.startsWith(`${href}/`);
   };
 
   return (
@@ -169,7 +185,7 @@ export function SidebarNav() {
                 <SidebarMenuButton
                   tooltip={item.label}
                   isActive={
-                    pathname.startsWith(`${item.href}/`) && item.href !== '/'
+                    isLinkActive(item.href) && item.href !== '/'
                   }
                   className="justify-between"
                 >
