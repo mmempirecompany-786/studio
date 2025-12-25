@@ -31,12 +31,6 @@ import { QrCode, ChefHat } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const kitchens = [
-    { id: 'k1', name: 'Main Kitchen' },
-    { id: 'k2', name: 'Bar Station' },
-    { id: 'k3', name: 'Grill Station' },
-];
-
 const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   <div className="flex justify-between items-center text-sm">
     <span className="truncate pr-2">{menuItem.name}</span>
@@ -111,7 +105,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
 };
 
 export default function KDSPage() {
-  const { orders, setOrders } = useAppData();
+  const { orders, setOrders, kitchens } = useAppData();
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
@@ -124,6 +118,25 @@ export default function KDSPage() {
   };
 
   const orderStatuses: Order["status"][] = ["New", "In Progress"];
+
+  if (kitchens.length === 0) {
+    return (
+        <>
+            <PageHeader
+                title="Kitchen Display System"
+                description="Live view of incoming orders for kitchen staff."
+            />
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm">
+                <div className="flex flex-col items-center gap-1 text-center">
+                    <h3 className="text-2xl font-bold tracking-tight">No Kitchens Found</h3>
+                    <p className="text-sm text-muted-foreground">
+                        Please add a kitchen station in the settings to use the KDS.
+                    </p>
+                </div>
+            </div>
+        </>
+    )
+  }
 
   return (
     <div className="flex flex-col h-[calc(100vh-60px)]">

@@ -12,7 +12,7 @@ export type MenuItem = {
   imageUrl: string;
   imageHint: string;
   variations?: MenuItemVariation[];
-  kitchenId?: 'k1' | 'k2' | 'k3';
+  kitchenId?: string;
 };
 
 export type OrderItem = {
@@ -95,4 +95,10 @@ export type InventoryUnit = {
 export type Floor = {
     id: string;
     name: string;
+};
+
+export type Kitchen = {
+  id: string;
+  name: string;
+  description: string;
 };

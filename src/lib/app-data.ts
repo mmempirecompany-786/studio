@@ -1,7 +1,7 @@
 
 'use client';
 import { useState, useEffect } from 'react';
-import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen } from "@/types";
 
 const APP_DATA_KEY = 'fastfood-admin-data';
 
@@ -67,6 +67,12 @@ const initialMockFloors: Floor[] = [
     { id: 'floor-3', name: 'Bar' },
 ];
 
+const initialMockKitchens: Kitchen[] = [
+    { id: 'k1', name: 'Main Kitchen', description: 'Primary kitchen for all main courses.' },
+    { id: 'k2', name: 'Bar Station', description: 'Handles all beverage orders.' },
+    { id: 'k3', name: 'Grill Station', description: 'Dedicated to grilled items.' },
+];
+
 const initialMockSalesData = {
     weeklySales: [
         { name: 'Mon', revenue: 2200 }, { name: 'Tue', revenue: 1900 }, { name: 'Wed', revenue: 2500 },
@@ -93,6 +99,7 @@ type AppData = {
     inventoryCategories: InventoryCategory[];
     inventoryUnits: InventoryUnit[];
     floors: Floor[];
+    kitchens: Kitchen[];
 };
 
 const getInitialData = (): AppData => {
@@ -108,6 +115,7 @@ const getInitialData = (): AppData => {
       inventoryCategories: initialMockInventoryCategories,
       inventoryUnits: initialMockInventoryUnits,
       floors: initialMockFloors,
+      kitchens: initialMockKitchens,
     };
   }
 
@@ -120,7 +128,23 @@ const getInitialData = (): AppData => {
       parsedData.employees.forEach((e: Employee) => e.hireDate = new Date(e.hireDate));
       parsedData.customers.forEach((c: Customer) => c.joinDate = new Date(c.joinDate));
       parsedData.transactions.forEach((t: Transaction) => t.date = new Date(t.date));
-      return parsedData;
+      // Ensure all keys from initial data are present
+      return {
+        ...{ // default mock data
+            menuItems: initialMockMenuItems,
+            orders: initialMockOrders,
+            employees: initialMockEmployees,
+            inventory: initialMockInventory,
+            tables: initialMockTables,
+            customers: initialMockCustomers,
+            transactions: initialMockTransactions,
+            inventoryCategories: initialMockInventoryCategories,
+            inventoryUnits: initialMockInventoryUnits,
+            floors: initialMockFloors,
+            kitchens: initialMockKitchens,
+        },
+        ...parsedData // saved data overrides defaults
+      };
     } catch (e) {
       console.error("Failed to parse data from localStorage", e);
       // Fallback to initial mock data if parsing fails
@@ -138,6 +162,7 @@ const getInitialData = (): AppData => {
     inventoryCategories: initialMockInventoryCategories,
     inventoryUnits: initialMockInventoryUnits,
     floors: initialMockFloors,
+    kitchens: initialMockKitchens,
   };
 };
 
@@ -171,6 +196,7 @@ export function useAppData() {
   const [inventoryCategories, setInventoryCategoriesState] = useState<InventoryCategory[]>(() => isClient ? getInitialData().inventoryCategories : initialMockInventoryCategories);
   const [inventoryUnits, setInventoryUnitsState] = useState<InventoryUnit[]>(() => isClient ? getInitialData().inventoryUnits : initialMockInventoryUnits);
   const [floors, setFloorsState] = useState<Floor[]>(() => isClient ? getInitialData().floors : initialMockFloors);
+  const [kitchens, setKitchensState] = useState<Kitchen[]>(() => isClient ? getInitialData().kitchens : initialMockKitchens);
 
   const saveData = (data: AppData) => {
     if (typeof window !== 'undefined') {
@@ -200,6 +226,7 @@ export function useAppData() {
         setInventoryCategoriesState(data.inventoryCategories);
         setInventoryUnitsState(data.inventoryUnits);
         setFloorsState(data.floors);
+        setKitchensState(data.kitchens);
     }
   }, [isClient]);
 
@@ -215,6 +242,7 @@ export function useAppData() {
     inventoryCategories, setInventoryCategories: createSetter(setInventoryCategoriesState, 'inventoryCategories'),
     inventoryUnits, setInventoryUnits: createSetter(setInventoryUnitsState, 'inventoryUnits'),
     floors, setFloors: createSetter(setFloorsState, 'floors'),
+    kitchens, setKitchens: createSetter(setKitchensState, 'kitchens'),
     salesData: initialMockSalesData
   };
 }
