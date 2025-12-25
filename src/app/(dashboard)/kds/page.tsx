@@ -13,6 +13,20 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { orders as initialOrders } from '@/lib/data';
 import type { Order, OrderItem as OrderItemType } from '@/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const kitchens = [
+    { id: 'all', name: 'All Kitchens' },
+    { id: 'k1', name: 'Main Kitchen' },
+    { id: 'k2', name: 'Bar Station' },
+    { id: 'k3', name: 'Grill Station' },
+];
 
 const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   <div className="flex justify-between items-center text-sm">
@@ -75,30 +89,55 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
 
 export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedKitchen, setSelectedKitchen] = useState('all');
 
   useEffect(() => {
     // Load orders on client-side to prevent hydration mismatch on dates and status changes
-    setOrders(initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress' || o.status === 'Ready'));
+    setOrders(initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress'));
   }, []);
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
-        if (newStatus === 'Ready' || newStatus === 'Cancelled') {
-            return prevOrders.filter(o => o.id !== orderId);
+        // Find the order being updated in the original `initialOrders` array
+        const orderToUpdate = initialOrders.find(o => o.id === orderId);
+        if (orderToUpdate) {
+            orderToUpdate.status = newStatus;
         }
-        return prevOrders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+
+        // Return the filtered list for the UI state
+        return prevOrders.filter(o => o.id !== orderId);
     });
   };
   
-  const newOrders = orders.filter(o => o.status === 'New');
-  const inProgressOrders = orders.filter(o => o.status === 'In Progress');
+  const filteredOrders = orders.filter(o => {
+      if (selectedKitchen === 'all') return true;
+      // This is a mock filter. In a real app, orders would have a kitchen ID.
+      if (selectedKitchen === 'k1') return o.items.some(i => ['Pizza', 'Burgers', 'Sandwich'].includes(i.menuItem.category));
+      if (selectedKitchen === 'k2') return o.items.some(i => ['Drinks', 'Shakes', 'Milk Shake'].includes(i.menuItem.category));
+      if (selectedKitchen === 'k3') return o.items.some(i => i.menuItem.name.includes('Grill'));
+      return true;
+  })
+
+  const newOrders = filteredOrders.filter(o => o.status === 'New');
+  const inProgressOrders = filteredOrders.filter(o => o.status === 'In Progress');
 
   return (
     <>
       <PageHeader
         title="Kitchen Display System"
         description="Live view of incoming orders for kitchen staff."
-      />
+      >
+        <Select value={selectedKitchen} onValueChange={setSelectedKitchen}>
+            <SelectTrigger className='w-[180px]'>
+                <SelectValue placeholder="Select Kitchen" />
+            </SelectTrigger>
+            <SelectContent>
+                {kitchens.map(kitchen => (
+                    <SelectItem key={kitchen.id} value={kitchen.id}>{kitchen.name}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+      </PageHeader>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         <div className="space-y-4">
             <h2 className="text-xl font-bold">New Orders</h2>

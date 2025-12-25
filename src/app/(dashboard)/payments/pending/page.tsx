@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -24,11 +24,23 @@ import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 
 export default function PendingPaymentsPage() {
-    const [orders, setOrders] = useState<Order[]>(allOrders);
+    const [orders, setOrders] = useState<Order[]>([]);
     const { toast } = useToast();
 
+    useEffect(() => {
+        // Load on client to get latest status from mock data
+        setOrders(allOrders);
+    }, []);
+
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
+        // Update the master data so other pages reflect the change.
+        const orderToUpdate = allOrders.find(o => o.id === orderId);
+        if (orderToUpdate) {
+            orderToUpdate.paymentStatus = newStatus;
+        }
+
         setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: newStatus } : o));
+        
         toast({
             title: 'Payment Status Updated',
             description: `Order #${orderId.split('-')[1]} marked as ${newStatus}.`,
@@ -36,7 +48,15 @@ export default function PendingPaymentsPage() {
     };
 
     const handleCancelOrder = (orderId: string) => {
-        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: 'Cancelled' } : o));
+        // Update the master data so other pages reflect the change.
+        const orderToUpdate = allOrders.find(o => o.id === orderId);
+        if (orderToUpdate) {
+            orderToUpdate.paymentStatus = 'Cancelled';
+            orderToUpdate.status = 'Cancelled';
+        }
+        
+        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: 'Cancelled', status: 'Cancelled' } : o));
+
         toast({
             variant: 'destructive',
             title: 'Order Cancelled',

@@ -34,7 +34,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -132,35 +132,32 @@ export const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  useEffect(() => {
-    if (!isClient) return;
-
-    const newOpenStates: Record<string, boolean> = {};
-    navItems.forEach((item) => {
-      if (item.subItems) {
-        const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
-        newOpenStates[item.href] = isActive;
-      }
-    });
-    setOpenStates(newOpenStates);
+  const activeParents = useMemo(() => {
+    const parents: Record<string, boolean> = {};
+    if (isClient) {
+      navItems.forEach((item) => {
+        if (item.subItems) {
+          const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
+          parents[item.href] = isActive;
+        }
+      });
+    }
+    return parents;
   }, [pathname, isClient]);
 
-  const handleOpenChange = (href: string, isOpen: boolean) => {
-    setOpenStates((prev) => ({ ...prev, [href]: isOpen }));
-  };
-  
-  const isLinkActive = (href: string) => {
-    if (href === '/') {
-        return pathname === '/';
+  const isLinkActive = (href: string, isParent = false) => {
+    if (!isClient) return false;
+    if (isParent) {
+       if (href === '/') return pathname === '/';
+       return pathname.startsWith(`${href}/`) || pathname === href;
     }
-    return pathname.startsWith(`${href}/`) || pathname === href;
+    return pathname === href;
   };
 
   if (!isClient) {
@@ -171,13 +168,13 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
-        const isParentActive = item.href !== '/' && isLinkActive(item.href);
+        const isParentActive = isLinkActive(item.href, true);
+        
         return item.subItems ? (
           <Collapsible
             key={`${item.href}-${index}`}
             asChild
-            open={openStates[item.href] || false}
-            onOpenChange={(isOpen) => handleOpenChange(item.href, isOpen)}
+            defaultOpen={activeParents[item.href]}
           >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>
@@ -199,7 +196,7 @@ export function SidebarNav() {
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={pathname === subItem.href}
+                        isActive={isLinkActive(subItem.href)}
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
@@ -215,7 +212,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={`${item.href}-${index}`}>
             <SidebarMenuButton
               asChild
-              isActive={pathname === item.href}
+              isActive={isLinkActive(item.href)}
               tooltip={item.label}
             >
               <Link href={item.href}>

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -206,6 +207,14 @@ export default function POSPage() {
   };
 
   const handlePlaceOrder = () => {
+    if (cart.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Empty Cart',
+        description: 'Please add items to the cart before placing an order.',
+      });
+      return;
+    }
     // In a real app, you'd send this to a backend.
     const newOrder: Order = {
         id: `ORD-${Date.now()}`,
@@ -289,70 +298,6 @@ export default function POSPage() {
       </PageHeader>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
-          <div className="flex flex-col gap-4">
-            <div className="items-center gap-2 flex">
-              {orderTypes.map((type) => (
-                <Button
-                  key={type}
-                  onClick={() => handleOrderTypeChange(type)}
-                  variant={activeOrderType === type ? 'default' : 'ghost'}
-                  size="sm"
-                  className="flex-1"
-                >
-                  {type}
-                </Button>
-              ))}
-            </div>
-             {activeOrderType === 'Dine In' && (
-                <div className="grid grid-cols-2 gap-2">
-                    <Select value={selectedArea} onValueChange={handleAreaChange}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Area" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableAreas.map(area => (
-                                <SelectItem key={area} value={area}>{area}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Table" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {tablesInSelectedArea.map(table => {
-                                const isOccupied = activeOrderTableIds.has(table.id);
-                                return (
-                                    <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                        <div className="flex items-center justify-between w-full">
-                                            <span>{table.name}</span>
-                                            {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                        </div>
-                                    </SelectItem>
-                                );
-                            })}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-            {activeOrderType === 'Take Away' && (
-                <Input
-                    id="customer-name"
-                    placeholder="Enter customer name"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                />
-            )}
-            {activeOrderType === 'Delivery' && (
-                <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-2">
-                        <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                        <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                    </div>
-                    <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                </div>
-            )}
-          </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <div className="border-b relative">
                 <Carousel
@@ -366,18 +311,18 @@ export default function POSPage() {
                     {sortedCategories.map((category, index) => {
                       const Icon = categoryIcons[category]?.icon;
                       const color = categoryIcons[category]?.color || 'text-muted-foreground';
-                      return Icon ? (
+                      return (
                         <CarouselItem key={index} className="basis-auto">
                            <Button
                               variant={activeCategory === category ? 'secondary' : 'ghost'}
                               onClick={() => setActiveCategory(category)}
                               className="justify-start gap-2"
                           >
-                              <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
+                              {Icon && <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />}
                               <span className="text-sm font-medium">{category}</span>
                           </Button>
                         </CarouselItem>
-                      ) : null;
+                      );
                     })}
                   </CarouselContent>
                   <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-background" />
@@ -439,6 +384,68 @@ export default function POSPage() {
                 </Button>
               </div>
             </CardHeader>
+            <div className="p-2 flex flex-col gap-2">
+                <div className="items-center gap-2 flex">
+                {orderTypes.map((type) => (
+                    <Button
+                    key={type}
+                    onClick={() => handleOrderTypeChange(type)}
+                    variant={activeOrderType === type ? 'default' : 'ghost'}
+                    size="sm"
+                    className="flex-1"
+                    >
+                    {type}
+                    </Button>
+                ))}
+                </div>
+                {activeOrderType === 'Dine In' && (
+                    <div className="grid grid-cols-2 gap-2">
+                        <Select value={selectedArea} onValueChange={handleAreaChange}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Area" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {availableAreas.map(area => (
+                                    <SelectItem key={area} value={area}>{area}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Table" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {tablesInSelectedArea.map(table => {
+                                    const isOccupied = activeOrderTableIds.has(table.id);
+                                    return (
+                                        <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                            <div className="flex items-center justify-between w-full">
+                                                <span>{table.name}</span>
+                                                {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                            </div>
+                                        </SelectItem>
+                                    );
+                                })}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
+                {activeOrderType === 'Take Away' && (
+                    <Input
+                        id="customer-name"
+                        placeholder="Enter customer name"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                    />
+                )}
+                {activeOrderType === 'Delivery' && (
+                    <div className="space-y-2">
+                        <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                        <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                        <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                    </div>
+                )}
+            </div>
             <ScrollArea className="flex-1">
                 <div className="p-2 space-y-2">
                     <div className="space-y-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -30,32 +30,44 @@ import { MoreHorizontal } from 'lucide-react';
 import { orders as allOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { OrderDate } from '../orders/pending/order-date';
 
 export default function CompletedPaymentsPage() {
-    const [orders, setOrders] = useState<Order[]>(allOrders);
+    const [orders, setOrders] = useState<Order[]>([]);
     const { toast } = useToast();
+
+    useEffect(() => {
+        setOrders(allOrders);
+    }, [])
 
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
         setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: newStatus } : o));
+        
+        // Also update the master data for other pages to reflect the change
+        const orderInData = allOrders.find(o => o.id === orderId);
+        if (orderInData) {
+            orderInData.paymentStatus = newStatus;
+        }
+
         toast({
             title: 'Payment Status Updated',
             description: `Order #${orderId.split('-')[1]} marked as ${newStatus}.`,
         });
     };
     
-    const paidOrders = orders.filter(o => o.paymentStatus === 'Paid');
+    const completedPayments = orders.filter(o => o.paymentStatus === 'Paid' || o.paymentStatus === 'Cancelled');
 
   return (
     <>
       <PageHeader
         title="Completed Payments"
-        description="View all completed payments."
+        description="View all completed and cancelled payments."
       />
       <Card>
         <CardHeader>
-          <CardTitle>Completed Payments</CardTitle>
+          <CardTitle>Transaction History</CardTitle>
           <CardDescription>
-            A list of all completed payments.
+            A list of all completed and cancelled payments.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -64,19 +76,21 @@ export default function CompletedPaymentsPage() {
                     <TableRow>
                         <TableHead>Order ID</TableHead>
                         <TableHead>Customer</TableHead>
+                        <TableHead>Date</TableHead>
                         <TableHead>Total Amount</TableHead>
                         <TableHead>Payment Status</TableHead>
-                        <TableHead>
+                        <TableHead className="text-right">
                             <span className="sr-only">Actions</span>
                         </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {paidOrders.length > 0 ? (
-                        paidOrders.map(order => (
+                    {completedPayments.length > 0 ? (
+                        completedPayments.map(order => (
                             <TableRow key={order.id}>
                                 <TableCell className="font-medium">{order.id.split('-')[1]}</TableCell>
                                 <TableCell>{order.customerName}</TableCell>
+                                <TableCell><OrderDate date={order.createdAt} /></TableCell>
                                 <TableCell>${order.total.toFixed(2)}</TableCell>
                                 <TableCell>
                                     <Badge variant={order.paymentStatus === 'Paid' ? 'default' : 'destructive'}>
@@ -84,26 +98,28 @@ export default function CompletedPaymentsPage() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className='text-right'>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button size="icon" variant="ghost">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Toggle menu</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'Unpaid')}>
-                                                Mark as Unpaid
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    {order.paymentStatus === 'Paid' && (
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button size="icon" variant="ghost">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                    <span className="sr-only">Toggle menu</span>
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'Unpaid')}>
+                                                    Mark as Unpaid
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))
                     ) : (
                          <TableRow>
-                            <TableCell colSpan={5} className="h-24 text-center">
+                            <TableCell colSpan={6} className="h-24 text-center">
                                 No completed payments yet.
                             </TableCell>
                         </TableRow>
