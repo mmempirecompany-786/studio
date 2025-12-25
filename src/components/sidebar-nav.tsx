@@ -154,25 +154,27 @@ export function SidebarNav() {
   };
 
   useEffect(() => {
-    if (isClient) {
-      const newOpenParents: Record<string, boolean> = {};
-      navItems.forEach((item) => {
-        if (item.subItems) {
-            const isActive = isLinkActive(item.href, true);
-            newOpenParents[item.href] = isActive;
-        }
-      });
-      setOpenParents(newOpenParents);
-    }
-  }, [pathname, isClient]);
+    const newOpenParents: Record<string, boolean> = {};
+    navItems.forEach((item) => {
+      if (item.subItems) {
+          const isActive = isLinkActive(item.href, true);
+          newOpenParents[item.href] = isActive;
+      }
+    });
+    setOpenParents(newOpenParents);
+  }, [pathname]);
 
   const handleCollapsibleChange = (href: string, isOpen: boolean) => {
     setOpenParents(prev => ({ ...prev, [href]: isOpen }));
   };
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <SidebarMenu>
-      {isClient ? navItems.map((item, index) => {
+      {navItems.map((item, index) => {
         const isParentActive = isLinkActive(item.href, true);
 
         return item.subItems ? (
@@ -228,7 +230,7 @@ export function SidebarNav() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         );
-      }) : null}
+      })}
     </SidebarMenu>
   );
 }
