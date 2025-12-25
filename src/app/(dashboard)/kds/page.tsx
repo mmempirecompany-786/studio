@@ -71,13 +71,13 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
              {table && (
                 <div className="flex items-center gap-2">
                     <Armchair className="h-4 w-4" />
-                    <span>Table: {table.name} ({table.area}) - {table.status}</span>
+                    <span>Table: {table.name} ({table.area})</span>
                 </div>
             )}
              {order.employeeName && (
                 <div className="flex items-center gap-2">
                     <User className="h-4 w-4" />
-                    <span className="capitalize">Staff: {order.employeeRole}: {order.employeeName}</span>
+                    <span className="capitalize">{order.employeeRole}: {order.employeeName}</span>
                 </div>
             )}
             <div className="flex items-center gap-2">
