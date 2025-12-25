@@ -32,6 +32,14 @@ export type Employee = {
   hireDate: Date;
 };
 
+export type Customer = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  joinDate: Date;
+};
+
 export type InventoryItem = {
   id: string;
   name: string;

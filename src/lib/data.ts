@@ -1,4 +1,4 @@
-import type { MenuItem, Order, Employee, InventoryItem, Table } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table, Customer } from "@/types";
 
 export const menuItems: MenuItem[] = [
   // Pizzas
@@ -149,7 +149,7 @@ export const menuItems: MenuItem[] = [
 export const orders: Order[] = [
   { id: "ORD-001", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02' },
   { id: "ORD-002", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98 },
-  { id: "ORD-003", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98 },
+  { id: "ORD-003", name: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98 },
   { id: "ORD-004", customerName: "Mary Johnson", items: [{ menuItem: menuItems[7], quantity: 1 }], status: "Delivered", createdAt: new Date(Date.now() - 1000 * 60 * 30), total: 5.99 },
   { id: "ORD-005", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98, tableId: 'T-06' },
   { id: "ORD-006", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "New", createdAt: new Date(), total: 12.96 },
@@ -161,6 +161,14 @@ export const employees: Employee[] = [
   { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10") },
   { id: "EMP-04", name: "Diana Miller", role: "Delivery", email: "diana@example.com", phone: "123-456-7893", hireDate: new Date("2023-08-01") },
   { id: "EMP-05", name: "Ethan Green", role: "Waiter", email: "ethan@example.com", phone: "123-456-7894", hireDate: new Date("2023-09-15") },
+];
+
+export const customers: Customer[] = [
+  { id: "CUST-01", name: "Liam Smith", email: "liam.smith@email.com", phone: "202-555-0182", joinDate: new Date("2023-01-15") },
+  { id: "CUST-02", name: "Olivia Johnson", email: "olivia.johnson@email.com", phone: "202-555-0147", joinDate: new Date("2023-02-20") },
+  { id: "CUST-03", name: "Noah Williams", email: "noah.williams@email.com", phone: "202-555-0123", joinDate: new Date("2023-03-10") },
+  { id: "CUST-04", name: "Emma Brown", email: "emma.brown@email.com", phone: "202-555-0199", joinDate: new Date("2023-04-05") },
+  { id: "CUST-05", name: "Oliver Jones", email: "oliver.jones@email.com", phone: "202-555-0111", joinDate: new Date("2023-05-21") },
 ];
 
 export const inventory: InventoryItem[] = [

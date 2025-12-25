@@ -89,6 +89,14 @@ export const navItems = [
       { href: '/employees/roles', label: 'Roles' },
     ],
   },
+  {
+    href: '/customers',
+    label: 'Customers',
+    icon: Users,
+    subItems: [
+      { href: '/customers/list', label: 'All Customers' },
+    ]
+  },
   { href: '/wallet', label: 'Wallet', icon: Wallet },
   {
     href: '/settings',
