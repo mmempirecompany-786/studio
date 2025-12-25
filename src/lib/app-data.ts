@@ -230,8 +230,19 @@ export function useAppData() {
   const createSetter = <T,>(setter: React.Dispatch<React.SetStateAction<T>>, key: keyof AppData) => (newValue: T | ((prev: T) => T)) => {
     setter(prev => {
         const valueToSet = typeof newValue === 'function' ? (newValue as (prev: T) => T)(prev) : newValue;
-        const currentData = getInitialData();
-        saveData({ ...currentData, [key]: valueToSet });
+        
+        if (typeof window !== 'undefined') {
+            const savedData = localStorage.getItem(APP_DATA_KEY);
+            let currentData = {};
+            if (savedData) {
+                try {
+                    currentData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error("Failed to parse data from localStorage for saving", e);
+                }
+            }
+            saveData({ ...(currentData as AppData), [key]: valueToSet });
+        }
         return valueToSet;
     });
   };
@@ -269,5 +280,3 @@ export function useAppData() {
     salesData: initialMockSalesData
   };
 }
-
-    
