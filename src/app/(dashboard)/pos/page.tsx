@@ -274,7 +274,63 @@ export default function POSPage() {
                 </Button>
               ))}
             </div>
-            
+             {activeOrderType === 'Dine In' && (
+                <div className="grid grid-cols-2 gap-2">
+                    <Select value={selectedArea} onValueChange={handleAreaChange}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select Area" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableAreas.map(area => (
+                                <SelectItem key={area} value={area}>{area}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select Table" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {tablesInSelectedArea.map(table => {
+                                const isOccupied = activeOrderTableIds.has(table.id);
+                                return (
+                                    <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                        <div className="flex items-center justify-between w-full">
+                                            <span>{table.name}</span>
+                                            {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                        </div>
+                                    </SelectItem>
+                                );
+                            })}
+                        </SelectContent>
+                    </Select>
+                </div>
+              )}
+               {activeOrderType === 'Take Away' && (
+                <div className="space-y-1">
+                  <Input 
+                    id="customer-name" 
+                    placeholder="Enter customer name" 
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                </div>
+              )}
+               {activeOrderType === 'Delivery' && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                    <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                  </div>
+                  <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                   <div className="relative">
+                      <Input id="delivery-location" placeholder="Location URL or Details" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} className="pr-10" />
+                      <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={handleAutoDetectLocation}>
+                          <MapPin className="h-4 w-4" />
+                      </Button>
+                  </div>
+                </div>
+              )}
           </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <div className="border-b">
@@ -354,74 +410,7 @@ export default function POSPage() {
               </div>
             </CardHeader>
             <CardContent className="flex-1 p-2 overflow-y-auto space-y-2">
-               {activeOrderType === 'Dine In' && (
-                <div className="grid grid-cols-2 gap-2 p-2">
-                    <Select value={selectedArea} onValueChange={handleAreaChange}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Area" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableAreas.map(area => (
-                                <SelectItem key={area} value={area}>{area}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Table" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {tablesInSelectedArea.map(table => {
-                                const isOccupied = activeOrderTableIds.has(table.id);
-                                return (
-                                    <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                        <div className="flex items-center justify-between w-full">
-                                            <span>{table.name}</span>
-                                            {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                        </div>
-                                    </SelectItem>
-                                );
-                            })}
-                        </SelectContent>
-                    </Select>
-                </div>
-              )}
-               {activeOrderType === 'Take Away' && (
-                <div className="space-y-1 p-2">
-                  <Label htmlFor="customer-name">Customer Name</Label>
-                  <Input 
-                    id="customer-name" 
-                    placeholder="Enter customer name" 
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                  />
-                </div>
-              )}
-               {activeOrderType === 'Delivery' && (
-                <div className="space-y-3 p-2">
-                  <div className="space-y-1">
-                    <Label htmlFor="delivery-name">Name</Label>
-                    <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="delivery-number">Number</Label>
-                    <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="delivery-address">Address</Label>
-                    <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="delivery-location">Location</Label>
-                     <div className="relative">
-                        <Input id="delivery-location" placeholder="Location URL or Details" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} className="pr-10" />
-                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={handleAutoDetectLocation}>
-                            <MapPin className="h-4 w-4" />
-                        </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
+               
               <ScrollArea className="h-full">
                 <div className="p-2 space-y-2">
                   {cart.length > 0 ? (
@@ -501,5 +490,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    
