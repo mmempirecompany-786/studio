@@ -77,7 +77,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
              {order.employeeName && (
                 <div className="flex items-center gap-2">
                     <User className="h-4 w-4" />
-                    <span>Staff: {order.employeeName} ({order.employeeRole})</span>
+                    <span>Staff: {order.employeeName} ({order.employeeRole} - {order.employeeId})</span>
                 </div>
             )}
             <div className="flex items-center gap-2">
