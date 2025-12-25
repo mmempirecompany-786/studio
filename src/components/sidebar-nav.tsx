@@ -137,7 +137,7 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isActive = pathname.startsWith(item.href === '/' ? `${item.href} ` : `${item.href}/`) || pathname === item.href;
+        const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
         states[item.href] = isActive;
       }
     });
@@ -148,8 +148,6 @@ export function SidebarNav() {
 
   useEffect(() => {
     setOpenStates(getInitialOpenStates());
-    // We only want to run this effect on path changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   const handleOpenChange = (href: string, isOpen: boolean) => {
@@ -159,7 +157,6 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
-        const isSettings = item.href === '/settings';
         return item.subItems ? (
           <Collapsible
             key={`${item.href}-${index}`}
@@ -172,8 +169,7 @@ export function SidebarNav() {
                 <SidebarMenuButton
                   tooltip={item.label}
                   isActive={
-                    pathname.startsWith(item.href) && item.href !== '/' &&
-                    !item.subItems.some((si) => si.href === pathname)
+                    pathname.startsWith(`${item.href}/`) && item.href !== '/'
                   }
                   className="justify-between"
                 >
@@ -190,7 +186,7 @@ export function SidebarNav() {
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={pathname === subItem.href || (isSettings && pathname.startsWith(subItem.href)) }
+                        isActive={pathname === subItem.href || pathname.startsWith(`${subItem.href}/`)}
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>

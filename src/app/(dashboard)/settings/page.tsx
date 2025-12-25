@@ -86,6 +86,12 @@ const settingsLinks = [
     description: 'Manage security preferences.',
     icon: Shield,
   },
+  {
+    href: '/settings/kds',
+    title: 'KDS Management',
+    description: 'Manage kitchen display systems.',
+    icon: CookingPot,
+  },
 ];
 
 export default function SettingsPage() {
