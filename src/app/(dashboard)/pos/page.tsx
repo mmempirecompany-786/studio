@@ -67,10 +67,11 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
 };
 
-const allCategories = Array.from(
+const allCategories = ['All', ...Array.from(
   new Set(initialMenuItems.map((item) => item.category))
-);
+)];
 const sortedCategories = [
+  'All',
   'Deals',
   'Pizza',
   'Wraps',
@@ -80,7 +81,7 @@ const sortedCategories = [
   'Milk Shake',
   ...allCategories.filter(
     (c) =>
-      ![
+      !['All',
         'Deals',
         'Pizza',
         'Wraps',
@@ -97,6 +98,7 @@ const currentUser = employees[0]; // Alice Johnson (Manager)
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [tax] = useState(10);
@@ -334,14 +336,12 @@ export default function POSPage() {
                 </div>
             )}
             {activeOrderType === 'Take Away' && (
-              <div className="space-y-2">
-                  <Input
-                      id="customer-name"
-                      placeholder="Enter customer name"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                  />
-              </div>
+                <Input
+                    id="customer-name"
+                    placeholder="Enter customer name"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                />
             )}
             {activeOrderType === 'Delivery' && (
                 <div className="space-y-4">
