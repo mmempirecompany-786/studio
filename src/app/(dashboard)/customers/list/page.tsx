@@ -1,3 +1,6 @@
+
+'use client';
+
 import Image from "next/image";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 
@@ -26,12 +29,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
-import { customers } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
+import { useAppData } from "@/lib/app-data";
 
 export default function AllCustomersPage() {
+  const { customers } = useAppData();
+
   const userAvatars = {
     "CUST-01": PlaceHolderImages.find((img) => img.id === "user1"),
     "CUST-02": PlaceHolderImages.find((img) => img.id === "user2"),
