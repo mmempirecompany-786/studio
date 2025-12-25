@@ -25,9 +25,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, QrCode } from 'lucide-react';
 import { orders as allOrders, tables } from '@/lib/data';
 import { OrderDate } from './order-date';
+import QRCode from "react-qr-code";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 const pendingOrders = allOrders.filter(
   (order) => order.status === 'New' || order.status === 'In Progress'
@@ -73,6 +81,7 @@ export default function PendingOrdersPage() {
                 <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
                 <TableHead>Order Date</TableHead>
+                <TableHead>QR Code</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -99,6 +108,23 @@ export default function PendingOrdersPage() {
                     <TableCell>
                         <OrderDate date={order.createdAt} />
                     </TableCell>
+                     <TableCell>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <QrCode className="h-5 w-5" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md">
+                            <DialogHeader>
+                              <DialogTitle>Order Token for #{order.orderId}</DialogTitle>
+                            </DialogHeader>
+                            <div className="flex items-center justify-center p-4 bg-white">
+                              <QRCode value={order.id} size={256} />
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                    </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -118,7 +144,7 @@ export default function PendingOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={10} className="h-24 text-center">
+                  <TableCell colSpan={11} className="h-24 text-center">
                     No pending orders right now.
                   </TableCell>
                 </TableRow>

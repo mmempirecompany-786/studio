@@ -25,9 +25,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, QrCode } from 'lucide-react';
 import { orders as allOrders, tables } from '@/lib/data';
 import { OrderDate } from '../pending/order-date';
+import QRCode from "react-qr-code";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 const completedOrders = allOrders.filter(
   (order) => order.status === 'Delivered' || order.status === 'Cancelled'
@@ -71,6 +79,7 @@ export default function CompleteOrdersPage() {
                 <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
                 <TableHead>Order Date</TableHead>
+                <TableHead>QR Code</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -102,6 +111,23 @@ export default function CompleteOrdersPage() {
                         <OrderDate date={order.createdAt} />
                     </TableCell>
                     <TableCell>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <QrCode className="h-5 w-5" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md">
+                            <DialogHeader>
+                              <DialogTitle>Order Token for #{order.orderId}</DialogTitle>
+                            </DialogHeader>
+                            <div className="flex items-center justify-center p-4 bg-white">
+                              <QRCode value={order.id} size={256} />
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                    </TableCell>
+                    <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button aria-haspopup="true" size="icon" variant="ghost">
@@ -119,7 +145,7 @@ export default function CompleteOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     No completed orders yet today.
                   </TableCell>
                 </TableRow>
