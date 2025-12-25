@@ -43,7 +43,16 @@ export default function PendingPaymentsPage() {
         });
     };
 
-    const unpaidOrders = orders.filter(o => o.paymentStatus === 'Unpaid');
+    const handleCancelOrder = (orderId: string) => {
+        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, status: 'Cancelled', paymentStatus: 'Cancelled' } : o));
+        toast({
+            variant: 'destructive',
+            title: 'Order Cancelled',
+            description: `Order #${orderId.split('-')[1]} has been cancelled.`,
+        });
+    };
+
+    const unpaidOrders = orders.filter(o => o.paymentStatus === 'Unpaid' && o.status !== 'Cancelled');
 
   return (
     <>
@@ -95,6 +104,9 @@ export default function PendingPaymentsPage() {
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'Paid')}>
                                                 Mark as Paid
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleCancelOrder(order.id)} className="text-destructive">
+                                                Cancel Order
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
