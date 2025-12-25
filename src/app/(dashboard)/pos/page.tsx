@@ -398,7 +398,7 @@ export default function POSPage() {
                     </Button>
                 ))}
                 </div>
-                {activeOrderType === 'Dine In' && (
+                 {activeOrderType === 'Dine In' && (
                     <div className="grid grid-cols-2 gap-2">
                         <Select value={selectedArea} onValueChange={handleAreaChange}>
                             <SelectTrigger>
@@ -431,12 +431,14 @@ export default function POSPage() {
                     </div>
                 )}
                 {activeOrderType === 'Take Away' && (
-                    <Input
-                        id="customer-name"
-                        placeholder="Enter customer name"
-                        value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
-                    />
+                     <div className="space-y-2">
+                        <Input
+                            id="customer-name"
+                            placeholder="Enter customer name"
+                            value={customerName}
+                            onChange={(e) => setCustomerName(e.target.value)}
+                        />
+                    </div>
                 )}
                 {activeOrderType === 'Delivery' && (
                     <div className="space-y-2">
@@ -528,3 +530,4 @@ export default function POSPage() {
     </div>
   );
 }
+
