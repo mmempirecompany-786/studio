@@ -8,6 +8,43 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { MoreHorizontal } from 'lucide-react';
+import { orders as allOrders, tables } from '@/lib/data';
+import { OrderDate } from '../pending/order-date';
+
+const completedOrders = allOrders.filter(
+  (order) => order.status === 'Delivered' || order.status === 'Cancelled'
+);
+
+const tableData = completedOrders.map(order => {
+    const tableInfo = tables.find(t => t.id === order.tableId);
+    return {
+        ...order,
+        orderId: order.id.split('-')[1],
+        type: tableInfo ? 'Dine In' : 'Take Away',
+        floor: tableInfo?.area ?? '-',
+        table: tableInfo?.name ?? '-',
+        customerPhone: '-', 
+    }
+})
+
 
 export default function CompleteOrdersPage() {
   return (
@@ -20,15 +57,69 @@ export default function CompleteOrdersPage() {
         <CardHeader>
           <CardTitle>Completed Orders</CardTitle>
           <CardDescription>
-            A list of all completed orders from today.
+            A list of all completed and cancelled orders from today.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              No completed orders yet today.
-            </p>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order ID</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Order Status</TableHead>
+                <TableHead>Total Amount</TableHead>
+                <TableHead>Order Date</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tableData.length > 0 ? (
+                tableData.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium">{order.orderId}</TableCell>
+                    <TableCell>{order.type}</TableCell>
+                    <TableCell>{order.customerName}</TableCell>
+                    <TableCell>
+                       <Badge
+                        variant={
+                          order.status === 'Cancelled' ? 'destructive' : 'default'
+                        }
+                      >
+                        {order.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>${order.total.toFixed(2)}</TableCell>
+                    <TableCell>
+                        <OrderDate date={order.createdAt} />
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem>View Details</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    No completed orders yet today.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </>
