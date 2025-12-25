@@ -171,6 +171,10 @@ export function SidebarNav() {
     setOpenParents(prev => ({ ...prev, [href]: isOpen }));
   };
 
+  if (!isClient) {
+      return null;
+  }
+
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
