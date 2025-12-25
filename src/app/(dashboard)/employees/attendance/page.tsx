@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -22,28 +23,24 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Camera, Fingerprint } from 'lucide-react';
-import { employees } from '@/lib/data';
-
-type AttendanceRecord = {
-  id: number;
-  employeeName: string;
-  time: Date;
-  status: 'Clocked In' | 'Clocked Out';
-  method: 'Biometric' | 'Fingerprint';
-};
+import { useAppData } from '@/lib/app-data';
+import type { AttendanceRecord } from '@/types';
 
 export default function AttendancePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
+  const { employees } = useAppData();
 
   const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([]);
   
   useEffect(() => {
     // Mock initial data fetching inside useEffect to avoid server/client mismatch
     setAttendanceLog([
-      { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
-      { id: 2, employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
+      { id: 1, employeeId: 'EMP-01', employeeName: 'Alice Johnson', time: new Date(Date.now() - 8 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
+      { id: 2, employeeId: 'EMP-01', employeeName: 'Alice Johnson', time: new Date(Date.now() - 1 * 60 * 60 * 1000), status: 'Clocked Out', method: 'Biometric' },
+      { id: 3, employeeId: 'EMP-02', employeeName: 'Bob Williams', time: new Date(Date.now() - 9 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
+      { id: 4, employeeId: 'EMP-02', employeeName: 'Bob Williams', time: new Date(Date.now() - 30 * 60 * 1000), status: 'Clocked Out', method: 'Fingerprint' },
     ]);
   }, []);
 
@@ -78,14 +75,12 @@ export default function AttendancePage() {
   }, [toast]);
 
   const recordAttendance = (action: 'Clocked In' | 'Clocked Out', method: AttendanceRecord['method']) => {
-    // Math.random() can cause hydration issues if used during server render.
-    // Since this is inside a click handler, it's safe.
     const randomEmployee = employees[Math.floor(Math.random() * employees.length)];
-    const name = randomEmployee.name;
     
     const newRecord: AttendanceRecord = {
       id: Date.now(),
-      employeeName: name,
+      employeeId: randomEmployee.id,
+      employeeName: randomEmployee.name,
       time: new Date(),
       status: action,
       method: method

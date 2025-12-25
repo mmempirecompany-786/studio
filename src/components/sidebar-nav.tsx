@@ -22,6 +22,7 @@ import {
   CookingPot,
   LayoutTemplate,
   FileText,
+  DollarSign,
 } from 'lucide-react';
 
 import {
@@ -93,7 +94,7 @@ export const navItems = [
       { href: '/invoice/create', label: 'Create Invoice' },
     ],
   },
-  { href: '/reports', label: 'Reports', icon: BarChart2 },
+  { href: '/reports', label: 'Summary Reports', icon: BarChart2 },
   {
     href: '/employees',
     label: 'Staff Management',
@@ -102,6 +103,7 @@ export const navItems = [
       { href: '/employees/list', label: 'All Staff' },
       { href: '/employees/attendance', label: 'Attendance' },
       { href: '/employees/roles', label: 'Roles' },
+      { href: '/employees/payroll', label: 'Payroll' },
     ],
   },
   {

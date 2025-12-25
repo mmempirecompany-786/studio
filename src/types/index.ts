@@ -55,6 +55,8 @@ export type Employee = {
   phone: string;
   hireDate: Date;
   walletBalance: number;
+  hourlyRate: number;
+  salary?: number;
 };
 
 export type Customer = {
@@ -123,4 +125,13 @@ export type ModifierGroup = {
   id: string;
   name: string;
   options: ModifierOption[];
+};
+
+export type AttendanceRecord = {
+  id: number;
+  employeeId: string;
+  employeeName: string;
+  time: Date;
+  status: 'Clocked In' | 'Clocked Out';
+  method: 'Biometric' | 'Fingerprint';
 };

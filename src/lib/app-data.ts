@@ -57,9 +57,11 @@ const initialMockMenuItems: MenuItem[] = [
 ];
 
 const initialMockEmployees: Employee[] = [
-  { id: "EMP-01", name: "Alice Johnson", role: "Manager", email: "alice@example.com", phone: "123-456-7890", hireDate: new Date("2022-01-15"), walletBalance: 150.75 },
-  { id: "EMP-02", name: "Bob Williams", role: "Chef", email: "bob@example.com", phone: "123-456-7891", hireDate: new Date("2022-03-20"), walletBalance: 200.00 },
-  { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10"), walletBalance: 50.25 },
+  { id: "EMP-01", name: "Alice Johnson", role: "Manager", email: "alice@example.com", phone: "123-456-7890", hireDate: new Date("2022-01-15"), walletBalance: 150.75, hourlyRate: 25 },
+  { id: "EMP-02", name: "Bob Williams", role: "Chef", email: "bob@example.com", phone: "123-456-7891", hireDate: new Date("2022-03-20"), walletBalance: 200.00, hourlyRate: 20 },
+  { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10"), walletBalance: 50.25, hourlyRate: 15 },
+  { id: 'EMP-04', name: 'David Miller', role: 'Waiter', email: 'david@example.com', phone: '123-456-7893', hireDate: new Date('2023-08-01'), walletBalance: 75.00, hourlyRate: 12 },
+  { id: 'EMP-05', name: 'Eve Davis', role: 'Delivery', email: 'eve@example.com', phone: '123-456-7894', hireDate: new Date('2023-09-15'), walletBalance: 60.50, hourlyRate: 14 },
 ];
 
 const initialMockOrders: Order[] = [
