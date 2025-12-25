@@ -33,12 +33,6 @@ const settingsLinks = [
     icon: Cog,
   },
   {
-    href: '/settings/kds',
-    title: 'KDS Management',
-    description: 'Manage kitchen display systems.',
-    icon: CookingPot,
-  },
-  {
     href: '/settings/email',
     title: 'Email',
     description: 'Manage email settings and templates.',

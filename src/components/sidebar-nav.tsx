@@ -48,6 +48,7 @@ export const navItems = [
       { href: '/tables/tables', label: 'Tables' },
     ],
   },
+  { href: '/kds', label: 'KDS', icon: CookingPot },
   {
     href: '/menu',
     label: 'Menu',
