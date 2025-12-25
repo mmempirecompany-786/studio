@@ -412,22 +412,6 @@ export default function POSPage() {
             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
                <div className="w-full p-2 space-y-2 text-sm">
-                <div className="flex justify-between font-medium">
-                    <span>Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
-                </div>
-                 <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Discount</span>
-                  <div className='flex items-center gap-2'>
-                    <span>$</span>
-                    <Input 
-                        type="number"
-                        value={discount}
-                        onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                        className="h-8 w-20"
-                    />
-                  </div>
-                </div>
                  <div className="flex justify-between text-muted-foreground">
                   <span>Tax ({tax}%)</span>
                   <span>${taxAmount.toFixed(2)}</span>
