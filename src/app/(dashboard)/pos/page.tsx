@@ -392,7 +392,7 @@ export default function POSPage() {
             <ScrollArea className="flex-1">
                 <div className="p-2 space-y-2">
                     {activeOrderType === 'Dine In' && (
-                        <div className="p-2 space-y-2">
+                        <div className="space-y-2">
                             <div className="grid grid-cols-2 gap-2">
                                 <Select value={selectedArea} onValueChange={handleAreaChange}>
                                     <SelectTrigger>
@@ -427,7 +427,7 @@ export default function POSPage() {
                         </div>
                     )}
                     {activeOrderType === 'Take Away' && cart.length > 0 && (
-                        <div className="p-2 space-y-2">
+                        <div className="space-y-2">
                             <Input
                                 id="customer-name"
                                 placeholder="Enter customer name"
@@ -438,7 +438,7 @@ export default function POSPage() {
                         </div>
                     )}
                     {activeOrderType === 'Delivery' && cart.length > 0 && (
-                        <div className="p-2 space-y-4">
+                        <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-2">
                                 <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
                                 <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
