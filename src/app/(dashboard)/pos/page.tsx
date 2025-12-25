@@ -106,6 +106,13 @@ export default function POSPage() {
       content: () => receiptRef.current,
   });
 
+  const subtotal = useMemo(() => cart.reduce(
+    (sum, item) => sum + item.menuItem.price * item.quantity,
+    0
+  ), [cart]);
+  const taxAmount = useMemo(() => subtotal * (tax / 100), [subtotal, tax]);
+  const grandTotal = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
+
   const allCategories = ['All', ...Array.from(
     new Set(initialMenuItems.map((item) => item.category))
   )];
@@ -228,13 +235,6 @@ export default function POSPage() {
     );
   };
 
-  const subtotal = useMemo(() => cart.reduce(
-    (sum, item) => sum + item.menuItem.price * item.quantity,
-    0
-  ), [cart]);
-  const taxAmount = useMemo(() => subtotal * (tax / 100), [subtotal, tax]);
-  const grandTotal = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
-  
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
       toast({
@@ -271,7 +271,7 @@ export default function POSPage() {
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -361,6 +361,21 @@ export default function POSPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
           <Card className="flex-1 flex flex-col overflow-hidden">
+             <div className="p-2 border-b">
+                 <div className="flex items-center gap-2">
+                    {orderTypes.map((type) => (
+                        <Button
+                        key={type}
+                        onClick={() => handleOrderTypeChange(type)}
+                        variant={activeOrderType === type ? 'default' : 'ghost'}
+                        size="sm"
+                        className="flex-1"
+                        >
+                        {type}
+                        </Button>
+                    ))}
+                </div>
+            </div>
             <div className="border-b relative">
                 <Carousel
                   opts={{
@@ -447,19 +462,6 @@ export default function POSPage() {
               </div>
             </CardHeader>
             <div className="p-2 flex flex-col gap-2">
-                <div className="items-center gap-2 flex">
-                {orderTypes.map((type) => (
-                    <Button
-                    key={type}
-                    onClick={() => handleOrderTypeChange(type)}
-                    variant={activeOrderType === type ? 'default' : 'ghost'}
-                    size="sm"
-                    className="flex-1"
-                    >
-                    {type}
-                    </Button>
-                ))}
-                </div>
                  {activeOrderType === 'Dine In' && (
                     <div className="grid grid-cols-2 gap-2">
                         <Select value={selectedArea} onValueChange={handleAreaChange}>
