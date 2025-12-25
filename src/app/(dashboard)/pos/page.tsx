@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -333,7 +332,7 @@ export default function POSPage() {
                 <div className="mt-2">
                   <Select value={selectedTable} onValueChange={setSelectedTable}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select area & table..." />
+                      <SelectValue placeholder="Select area &amp; table..." />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(tablesByArea).map(([area, areaTables]) => (
@@ -436,8 +435,8 @@ export default function POSPage() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="text-xs h-9">Save</Button>
-                <Button className="text-xs h-9">Order</Button>
+                <Button className="text-xs h-9">Order &amp; Print Bill</Button>
+                <Button className="text-xs h-9">Print Bill</Button>
               </div>
             </CardFooter>
           </Card>
@@ -446,3 +445,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
