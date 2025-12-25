@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -75,7 +75,7 @@ type AlertConfig = {
 }
 
 export const defaultSettings = {
-    voice: 'algenib',
+    voice: 'vindemiatrix',
     language: 'ur-PK',
     overdueMinutes: 1,
     order: {
@@ -160,6 +160,21 @@ export default function VoiceSettingsPage() {
     toast({
       title: "Settings Saved!",
       description: "Your voice notification preferences have been updated.",
+    });
+  };
+
+  useEffect(() => {
+    const storedSettings = localStorage.getItem('voiceSettings');
+    if (storedSettings) {
+      setSettings(JSON.parse(storedSettings));
+    }
+  }, []);
+
+  const handleSaveSettingsAndPersist = () => {
+    localStorage.setItem('voiceSettings', JSON.stringify(settings));
+    toast({
+      title: 'Settings Saved!',
+      description: 'Your voice notification preferences have been updated.',
     });
   };
 
@@ -327,7 +342,7 @@ export default function VoiceSettingsPage() {
           </div>
 
 
-          <Button onClick={handleSaveSettings}>Save Voice Settings</Button>
+          <Button onClick={handleSaveSettingsAndPersist}>Save Voice Settings</Button>
         </CardContent>
       </Card>
     </>
