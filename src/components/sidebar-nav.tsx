@@ -122,26 +122,17 @@ export function SidebarNav() {
     const states: Record<string, boolean> = {};
     navItems.forEach((item) => {
       if (item.subItems) {
-        const isActive = pathname.startsWith(item.href + '/');
+        const isActive = pathname.startsWith(item.href === '/' ? item.href : `${item.href}/`);
         states[item.href] = isActive;
       }
     });
     return states;
   };
 
-  const [openStates, setOpenStates] = useState<Record<string, boolean>>(
-    getInitialOpenStates()
-  );
+  const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const newStates: Record<string, boolean> = {};
-    navItems.forEach((item) => {
-      if (item.subItems) {
-        const isActive = pathname.startsWith(item.href + '/');
-        newStates[item.href] = openStates[item.href] || isActive;
-      }
-    });
-    setOpenStates(newStates);
+    setOpenStates(getInitialOpenStates());
     // We only want to run this effect on path changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
@@ -165,7 +156,7 @@ export function SidebarNav() {
                 <SidebarMenuButton
                   tooltip={item.label}
                   isActive={
-                    pathname.startsWith(item.href) &&
+                    pathname.startsWith(item.href) && item.href !== '/' &&
                     !item.subItems.some((si) => si.href === pathname)
                   }
                   className="justify-between"
