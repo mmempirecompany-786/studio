@@ -381,16 +381,9 @@ export default function POSPage() {
                 </div>
               </div>
               <Separator />
-              <div className="grid grid-cols-3 gap-2 w-full">
+              <div className="grid grid-cols-2 gap-2 w-full">
                 <Button className="text-xs h-9">Save</Button>
                 <Button className="text-xs h-9">Order</Button>
-                <Button className="text-xs h-9">Print Bill</Button>
-              </div>
-              <div className="grid grid-cols-1 gap-2 w-full">
-                <Button>Order & Print Bill</Button>
-                <Button className="bg-green-600 hover:bg-green-700 text-white text-lg font-bold h-12">
-                  Charge ${grandTotal.toFixed(2)}
-                </Button>
               </div>
             </CardFooter>
           </Card>
