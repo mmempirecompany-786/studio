@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -278,7 +279,7 @@ export default function POSPage() {
             <CardHeader className="p-2">
               <div className="grid grid-cols-3 gap-2">
                 <Button asChild variant="outline" className="text-xs h-9">
-                  <Link href="/orders/pending">Pending Orders</Link>
+                  <Link href="/orders/pending">Pending</Link>
                 </Button>
                 <Button
                   variant="outline"
