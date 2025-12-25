@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
 import { orders } from "@/lib/data";
+import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 
 export default function Dashboard() {
   const recentOrders = orders.slice(0, 5);
@@ -146,7 +147,7 @@ export default function Dashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      {order.createdAt.toLocaleDateString()}
+                      <OrderDate date={order.createdAt} options={{ year: 'numeric', month: 'long', day: 'numeric' }} />
                     </TableCell>
                     <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
                   </TableRow>

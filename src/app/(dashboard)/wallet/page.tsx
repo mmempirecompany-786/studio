@@ -51,6 +51,7 @@ import {
 } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import type { Transaction } from '@/types';
+import { OrderDate } from '../orders/pending/order-date';
 
 const initialTransactions: Transaction[] = [
   { id: 'txn_1', type: 'deposit', amount: 500.00, date: new Date('2023-10-26T10:00:00Z'), status: 'Completed' },
@@ -237,7 +238,7 @@ export default function WalletPage() {
                     <TableCell className={transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}>
                       {transaction.amount > 0 ? '+' : ''}${Math.abs(transaction.amount).toFixed(2)}
                     </TableCell>
-                    <TableCell>{transaction.date.toLocaleDateString()}</TableCell>
+                    <TableCell><OrderDate date={transaction.date} options={{ year: 'numeric', month: 'long', day: 'numeric' }} /></TableCell>
                     <TableCell>
                       <Badge
                         variant={

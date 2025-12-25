@@ -30,6 +30,7 @@ import { PageHeader } from "@/components/page-header";
 import { employees } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 
 export default function AllEmployeesPage() {
   const userAvatars = {
@@ -90,7 +91,7 @@ export default function AllEmployeesPage() {
                     {employee.email}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {employee.hireDate.toLocaleDateString()}
+                    <OrderDate date={employee.hireDate} options={{ year: 'numeric', month: 'long', day: 'numeric' }} />
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
