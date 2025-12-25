@@ -78,6 +78,8 @@ type AlertConfig = {
 export const defaultSettings = {
     voice: 'vindemiatrix',
     language: 'ur-PK',
+    autoPlay: true,
+    repeatCount: 1,
     overdueMinutes: 1,
     order: {
         newOrder: { enabled: false, message: 'نیا آرڈر, نمبر {orderId}' },
@@ -103,12 +105,12 @@ export default function VoiceSettingsPage() {
   const { toast } = useToast();
 
   const handleSettingChange = useCallback((
-    category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes',
+    category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes' | 'autoPlay' | 'repeatCount',
     key: string,
     field: 'enabled' | 'message' | 'value',
     value: boolean | string | number
 ) => {
-    if (category === 'voice' || category === 'language' || category === 'overdueMinutes') {
+    if (['voice', 'language', 'overdueMinutes', 'autoPlay', 'repeatCount'].includes(category)) {
         // @ts-ignore
         setSettings(prev => ({ ...prev, [category]: value }));
         return;
@@ -199,6 +201,42 @@ export default function VoiceSettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Playback Settings</h3>
+            <div className="rounded-lg border p-4 space-y-4">
+               <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="auto-play-voice" className="font-medium">
+                    Enable Auto-Play
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Automatically play voice alerts when they appear.
+                  </p>
+                </div>
+                <Switch
+                  id="auto-play-voice"
+                  checked={settings.autoPlay}
+                  onCheckedChange={(value) => handleSettingChange('autoPlay', '', 'value', value)}
+                />
+              </div>
+               <div className="space-y-2">
+                    <Label htmlFor="repeat-count">Repeat Count</Label>
+                    <Input
+                        id="repeat-count"
+                        type="number"
+                        value={settings.repeatCount}
+                        onChange={(e) => handleSettingChange('repeatCount', '', 'value', parseInt(e.target.value) || 1)}
+                        className="max-w-xs"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        Number of times to repeat the voice alert.
+                    </p>
+                </div>
+            </div>
+          </div>
+
+          <Separator />
+          
           <div className="space-y-4">
             <h3 className="text-md font-medium">Order Alerts</h3>
             <div className="rounded-lg border p-4 space-y-4">
@@ -352,3 +390,5 @@ export default function VoiceSettingsPage() {
     </>
   );
 }
+
+    

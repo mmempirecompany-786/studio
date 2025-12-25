@@ -26,6 +26,8 @@ export function VoiceNotificationManager() {
   const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const repeatCountRef = useRef(0);
 
   useEffect(() => {
     setIsClient(true);
@@ -50,9 +52,18 @@ export function VoiceNotificationManager() {
     setIsLoadingAudio(toastId);
     try {
         const { media } = await textToSpeech(text, voice);
-        if (media) {
-            const audio = new Audio(media);
-            audio.play();
+        if (media && audioRef.current) {
+            audioRef.current.src = media;
+            repeatCountRef.current = settings.repeatCount;
+
+            const playPromise = audioRef.current.play();
+            if (playPromise !== undefined) {
+              playPromise.catch(error => {
+                console.error("Audio play failed:", error);
+                // In some browsers, autoplay is blocked. The user might need to interact first.
+                // The manual play button in the toast serves as a fallback.
+              });
+            }
         }
     } catch (error) {
         console.error("Failed to play audio:", error);
@@ -60,9 +71,33 @@ export function VoiceNotificationManager() {
         setIsLoadingAudio(null);
     }
   };
+  
+  // Effect to handle audio repetition
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const handleAudioEnd = () => {
+      if (repeatCountRef.current > 1) {
+        repeatCountRef.current -= 1;
+        audio.play();
+      }
+    };
+
+    audio.addEventListener('ended', handleAudioEnd);
+    return () => {
+      audio.removeEventListener('ended', handleAudioEnd);
+    };
+  }, []);
 
   const triggerToast = (message: string) => {
     const toastId = `voice-toast-${Date.now()}`;
+    
+    // Auto-play if enabled
+    if (settings.autoPlay) {
+      playAudio(message, settings.voice, toastId);
+    }
+
     toast({
         id: toastId,
         title: "Voice Notification",
@@ -159,5 +194,7 @@ export function VoiceNotificationManager() {
   }, [orders, settings, isClient]);
 
 
-  return null;
+  return <audio ref={audioRef} />;
 }
+
+    
