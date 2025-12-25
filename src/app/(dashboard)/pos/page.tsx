@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { menuItems, tables, employees } from '@/lib/data';
-import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
+import { menuItems as initialMenuItems, tables, employees } from '@/lib/data';
+import type { MenuItem, OrderItem, Table as TableType, Order, MenuItemVariation } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -68,7 +68,7 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
 };
 
 const allCategories = Array.from(
-  new Set(menuItems.map((item) => item.category))
+  new Set(initialMenuItems.map((item) => item.category))
 );
 const sortedCategories = [
   'Deals',
@@ -107,6 +107,28 @@ export default function POSPage() {
   const [customerName, setCustomerName] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+
+  useEffect(() => {
+    // Flatten menu items with variations for POS display
+    const flattenedItems: MenuItem[] = [];
+    initialMenuItems.forEach(item => {
+      if (item.variations && item.variations.length > 0) {
+        item.variations.forEach(variation => {
+          flattenedItems.push({
+            ...item,
+            id: `${item.id}-${variation.name.toLowerCase()}`,
+            name: `${item.name} (${variation.name})`,
+            price: variation.price,
+            variations: undefined, // Remove variations from flattened item
+          });
+        });
+      } else {
+        flattenedItems.push(item);
+      }
+    });
+    setMenuItems(flattenedItems);
+  }, []);
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -364,7 +386,7 @@ export default function POSPage() {
                 </Button>
               </div>
             </CardHeader>
-            <div className="flex-1 overflow-y-auto">
+            <ScrollArea className="flex-1">
                 <div className="p-2 space-y-2">
                     {activeOrderType === 'Dine In' && cart.length > 0 && (
                         <div className="p-2 space-y-2">
@@ -473,7 +495,7 @@ export default function POSPage() {
                         )}
                     </div>
                 </div>
-            </div>
+            </ScrollArea>
             {cart.length > 0 && (
                 <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
                 <Separator />
@@ -503,3 +525,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
