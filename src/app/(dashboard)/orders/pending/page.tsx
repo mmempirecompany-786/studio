@@ -95,8 +95,7 @@ export default function PendingOrdersPage() {
                     <TableCell className="font-medium">{order.orderId}</TableCell>
                     <TableCell>{order.customerName}</TableCell>
                     <TableCell>
-                        <div className="font-medium">{order.employeeName}</div>
-                        <div className="text-xs text-muted-foreground capitalize">{order.employeeRole}</div>
+                        <div className="font-medium capitalize">{order.employeeRole}: {order.employeeName}</div>
                     </TableCell>
                     <TableCell>{order.type}</TableCell>
                     <TableCell>{order.floor}</TableCell>

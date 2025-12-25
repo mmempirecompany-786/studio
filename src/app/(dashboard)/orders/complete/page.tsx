@@ -78,7 +78,7 @@ export default function CompleteOrdersPage() {
                 <TableHead>Order Status</TableHead>
                 <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
-                <TableHead>Cashier</TableHead>
+                <TableHead>Staff</TableHead>
                 <TableHead>Order Date</TableHead>
                 <TableHead>QR Code</TableHead>
                 <TableHead>
@@ -109,8 +109,7 @@ export default function CompleteOrdersPage() {
                     </TableCell>
                     <TableCell>${order.total.toFixed(2)}</TableCell>
                     <TableCell>
-                        <div className="font-medium">{order.employeeName}</div>
-                        <div className="text-xs text-muted-foreground capitalize">{order.employeeRole}</div>
+                        <div className="font-medium capitalize">{order.employeeRole}: {order.employeeName}</div>
                     </TableCell>
                     <TableCell>
                         <OrderDate date={order.createdAt} />
