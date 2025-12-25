@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal } from 'lucide-react';
 import { orders as allOrders, tables } from '@/lib/data';
-import type { Order } from '@/types';
+import { OrderDate } from './order-date';
 
 const pendingOrders = allOrders.filter(
   (order) => order.status === 'New' || order.status === 'In Progress'
@@ -90,7 +90,9 @@ export default function PendingOrdersPage() {
                       <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
                     </TableCell>
                     <TableCell>${order.total.toFixed(2)}</TableCell>
-                    <TableCell>{order.createdAt.toLocaleString()}</TableCell>
+                    <TableCell>
+                        <OrderDate date={order.createdAt} />
+                    </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
