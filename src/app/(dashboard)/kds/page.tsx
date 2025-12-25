@@ -44,6 +44,7 @@ const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
 const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateStatus: (orderId: string, status: Order['status']) => void; tables: Table[] }) => {
   const [timeAgo, setTimeAgo] = useState('');
   const table = order.tableId ? tables.find(t => t.id === order.tableId) : null;
+  const shortOrderId = order.id.slice(-5);
 
   useEffect(() => {
     const updateTimer = () => {
@@ -59,7 +60,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
       <CardHeader>
         <CardTitle className="flex justify-between items-start text-lg">
           <div className="grid gap-1">
-             <span>Order {order.id.split('-')[1]} (Token: {order.token})</span>
+             <span className="text-base">Order {shortOrderId} (Token: {order.token})</span>
           </div>
            <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
         </CardTitle>
