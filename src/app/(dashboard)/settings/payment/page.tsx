@@ -210,6 +210,55 @@ export default function PaymentGatewayPage() {
             <Button>Save Crypto Settings</Button>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect SadaPay</CardTitle>
+            <CardDescription>
+              Integrate with SadaPay for modern digital payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="sadapay-api-key">API Key</Label>
+              <Input id="sadapay-api-key" placeholder="Your SadaPay API Key" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="sadapay-secret-key">Secret Key</Label>
+              <Input id="sadapay-secret-key" type="password" placeholder="Your SadaPay Secret Key" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-sadapay" />
+              <Label htmlFor="enable-sadapay">Enable SadaPay Payments</Label>
+            </div>
+            <Button>Save SadaPay Settings</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect NayaPay</CardTitle>
+            <CardDescription>
+              Integrate with NayaPay for seamless wallet transactions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="nayapay-merchant-id">NayaPay Merchant ID</Label>
+              <Input id="nayapay-merchant-id" placeholder="Your NayaPay Merchant ID" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nayapay-api-key">API Key</Label>
+              <Input id="nayapay-api-key" type="password" placeholder="Your NayaPay API Key" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-nayapay" />
+              <Label htmlFor="enable-nayapay">Enable NayaPay Payments</Label>
+            </div>
+            <Button>Save NayaPay Settings</Button>
+          </CardContent>
+        </Card>
+
       </div>
     </>
   );
