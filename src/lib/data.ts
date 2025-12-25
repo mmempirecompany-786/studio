@@ -147,28 +147,28 @@ export const menuItems: MenuItem[] = [
 ];
 
 export const orders: Order[] = [
-  { id: "ORD-001", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02', paymentStatus: 'Unpaid' },
-  { id: "ORD-002", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98, paymentStatus: 'Unpaid' },
-  { id: "ORD-003", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98, paymentStatus: 'Paid' },
-  { id: "ORD-004", customerName: "Mary Johnson", items: [{ menuItem: menuItems[7], quantity: 1 }], status: "Delivered", createdAt: new Date(Date.now() - 1000 * 60 * 30), total: 5.99, paymentStatus: 'Paid' },
-  { id: "ORD-005", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98, tableId: 'T-06', paymentStatus: 'Unpaid' },
-  { id: "ORD-006", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "Cancelled", createdAt: new Date(), total: 12.96, paymentStatus: 'Unpaid' },
+  { id: "ORD-001", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In' },
+  { id: "ORD-002", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98, paymentStatus: 'Unpaid', orderType: 'Take Away' },
+  { id: "ORD-003", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "Ready", createdAt: new Date(), total: 15.98, paymentStatus: 'Paid', orderType: 'Dine In' },
+  { id: "ORD-004", customerName: "Mary Johnson", items: [{ menuItem: menuItems[7], quantity: 1 }], status: "Delivered", createdAt: new Date(Date.now() - 1000 * 60 * 30), total: 5.99, paymentStatus: 'Paid', orderType: 'Delivery' },
+  { id: "ORD-005", customerName: "Chris Lee", items: [{ menuItem: menuItems[0], quantity: 1 }, { menuItem: menuItems[4], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 14.98, tableId: 'T-06', paymentStatus: 'Unpaid', orderType: 'Dine In' },
+  { id: "ORD-006", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "Cancelled", createdAt: new Date(), total: 12.96, paymentStatus: 'Cancelled', orderType: 'Take Away' },
 ];
 
 export const employees: Employee[] = [
-  { id: "EMP-01", name: "Alice Johnson", role: "Manager", email: "alice@example.com", phone: "123-456-7890", hireDate: new Date("2022-01-15") },
-  { id: "EMP-02", name: "Bob Williams", role: "Chef", email: "bob@example.com", phone: "123-456-7891", hireDate: new Date("2022-03-20") },
-  { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10") },
-  { id: "EMP-04", name: "Diana Miller", role: "Delivery", email: "diana@example.com", phone: "123-456-7893", hireDate: new Date("2023-08-01") },
-  { id: "EMP-05", name: "Ethan Green", role: "Waiter", email: "ethan@example.com", phone: "123-456-7894", hireDate: new Date("2023-09-15") },
+  { id: "EMP-01", name: "Alice Johnson", role: "Manager", email: "alice@example.com", phone: "123-456-7890", hireDate: new Date("2022-01-15"), walletBalance: 150.75 },
+  { id: "EMP-02", name: "Bob Williams", role: "Chef", email: "bob@example.com", phone: "123-456-7891", hireDate: new Date("2022-03-20"), walletBalance: 200.00 },
+  { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10"), walletBalance: 50.25 },
+  { id: "EMP-04", name: "Diana Miller", role: "Delivery", email: "diana@example.com", phone: "123-456-7893", hireDate: new Date("2023-08-01"), walletBalance: 75.50 },
+  { id: "EMP-05", name: "Ethan Green", role: "Waiter", email: "ethan@example.com", phone: "123-456-7894", hireDate: new Date("2023-09-15"), walletBalance: 120.00 },
 ];
 
 export const customers: Customer[] = [
-  { id: "CUST-01", name: "Liam Smith", email: "liam.smith@email.com", phone: "202-555-0182", joinDate: new Date("2023-01-15") },
-  { id: "CUST-02", name: "Olivia Johnson", email: "olivia.johnson@email.com", phone: "202-555-0147", joinDate: new Date("2023-02-20") },
-  { id: "CUST-03", name: "Noah Williams", email: "noah.williams@email.com", phone: "202-555-0123", joinDate: new Date("2023-03-10") },
-  { id: "CUST-04", name: "Emma Brown", email: "emma.brown@email.com", phone: "202-555-0199", joinDate: new Date("2023-04-05") },
-  { id: "CUST-05", name: "Oliver Jones", email: "oliver.jones@email.com", phone: "202-555-0111", joinDate: new Date("2023-05-21") },
+  { id: "CUST-01", name: "Liam Smith", email: "liam.smith@email.com", phone: "202-555-0182", joinDate: new Date("2023-01-15"), walletBalance: 50.00 },
+  { id: "CUST-02", name: "Olivia Johnson", email: "olivia.johnson@email.com", phone: "202-555-0147", joinDate: new Date("2023-02-20"), walletBalance: 25.50 },
+  { id: "CUST-03", name: "Noah Williams", email: "noah.williams@email.com", phone: "202-555-0123", joinDate: new Date("2023-03-10"), walletBalance: 100.00 },
+  { id: "CUST-04", name: "Emma Brown", email: "emma.brown@email.com", phone: "202-555-0199", joinDate: new Date("2023-04-05"), walletBalance: 0.00 },
+  { id: "CUST-05", name: "Oliver Jones", email: "oliver.jones@email.com", phone: "202-555-0111", joinDate: new Date("2023-05-21"), walletBalance: 75.25 },
 ];
 
 export const inventory: InventoryItem[] = [

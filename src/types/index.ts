@@ -1,4 +1,5 @@
 
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -22,6 +23,7 @@ export type Order = {
   createdAt: Date;
   total: number;
   tableId?: string;
+  orderType: 'Dine In' | 'Take Away' | 'Delivery';
 };
 
 export type Employee = {
@@ -31,6 +33,7 @@ export type Employee = {
   email: string;
   phone: string;
   hireDate: Date;
+  walletBalance: number;
 };
 
 export type Customer = {
@@ -39,6 +42,7 @@ export type Customer = {
   email: string;
   phone: string;
   joinDate: Date;
+  walletBalance: number;
 };
 
 export type InventoryItem = {
@@ -51,7 +55,7 @@ export type InventoryItem = {
 
 export type Table = {
     id: string;
-    name: string;
+    name:string;
     area: string;
     capacity: number;
     status: 'Available' | 'Occupied' | 'Reserved';

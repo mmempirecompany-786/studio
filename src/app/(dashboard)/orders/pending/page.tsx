@@ -38,7 +38,7 @@ const tableData = pendingOrders.map(order => {
     return {
         ...order,
         orderId: order.id.split('-')[1],
-        type: tableInfo ? 'Dine In' : 'Take Away', // simple logic for demo
+        type: order.orderType,
         floor: tableInfo?.area ?? '-',
         table: tableInfo?.name ?? '-',
         customerPhone: '-', // Not available in current data

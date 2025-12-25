@@ -38,7 +38,7 @@ const tableData = completedOrders.map(order => {
     return {
         ...order,
         orderId: order.id.split('-')[1],
-        type: tableInfo ? 'Dine In' : 'Take Away',
+        type: order.orderType,
         floor: tableInfo?.area ?? '-',
         table: tableInfo?.name ?? '-',
         customerPhone: '-', 
