@@ -35,6 +35,7 @@ export type Order = {
   orderType: 'Dine In' | 'Take Away' | 'Delivery';
   employeeId?: string;
   employeeName?: string;
+  employeeRole?: Employee['role'];
 };
 
 export type Employee = {

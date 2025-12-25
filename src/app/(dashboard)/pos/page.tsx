@@ -252,6 +252,7 @@ export default function POSPage() {
         tableId: selectedTable,
         employeeId: currentUser.id,
         employeeName: currentUser.name,
+        employeeRole: currentUser.role,
     };
 
     setOrders([newOrder, ...orders]);

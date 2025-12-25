@@ -48,8 +48,8 @@ const initialMockEmployees: Employee[] = [
 ];
 
 const initialMockOrders: Order[] = [
-  { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: initialMockMenuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: initialMockMenuItems[3], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 520, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown" },
-  { id: "ORD-002", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: initialMockMenuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 520, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown" },
+  { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: initialMockMenuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: initialMockMenuItems[3], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 520, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
+  { id: "ORD-002", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: initialMockMenuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 520, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
 ];
 
 const initialMockCustomers: Customer[] = [
