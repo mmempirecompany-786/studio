@@ -7,12 +7,18 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { PageHeader } from '@/components/page-header';
+import { useAppData } from '@/lib/app-data';
+import Image from 'next/image';
 
 export default function MenuDealsPage() {
+  const { menuItems } = useAppData();
+  const deals = menuItems.filter(item => item.category === 'Deals');
+
   return (
     <>
       <PageHeader
@@ -32,11 +38,37 @@ export default function MenuDealsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              Deal management coming soon.
-            </p>
-          </div>
+          {deals.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {deals.map(deal => (
+                <Card key={deal.id} className="overflow-hidden group">
+                   <div className="relative">
+                        <Image
+                            src={deal.imageUrl}
+                            alt={deal.name}
+                            width={300}
+                            height={200}
+                            className="w-full object-cover aspect-[4/3]"
+                            data-ai-hint={deal.imageHint}
+                        />
+                        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors" />
+                   </div>
+                  <CardHeader className="p-4">
+                    <CardTitle className="text-base truncate">{deal.name}</CardTitle>
+                  </CardHeader>
+                  <CardFooter className="p-4 pt-0">
+                    <p className="font-semibold text-lg">${deal.price.toFixed(2)}</p>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          ) : (
+             <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
+                <p className="text-muted-foreground">
+                    No deals have been created yet.
+                </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </>
