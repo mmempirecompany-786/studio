@@ -18,6 +18,7 @@ export type MenuItem = {
 export type OrderItem = {
   menuItem: MenuItem;
   quantity: number;
+  note?: string;
 };
 
 export type Order = {
@@ -30,8 +31,8 @@ export type Order = {
   total: number;
   tableId?: string;
   orderType: 'Dine In' | 'Take Away' | 'Delivery';
-  employeeName?: string;
   employeeId?: string;
+  employeeName?: string;
 };
 
 export type Employee = {
@@ -76,4 +77,3 @@ export type Transaction = {
     date: Date;
     status: 'Completed' | 'Pending' | 'Failed';
 };
-

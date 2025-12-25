@@ -206,6 +206,16 @@ export default function POSPage() {
     });
   };
 
+  const updateNote = (itemId: string, note: string) => {
+    setCart((prevCart) => 
+        prevCart.map((cartItem) =>
+            cartItem.menuItem.id === itemId
+                ? { ...cartItem, note: note }
+                : cartItem
+        )
+    );
+  };
+
   const handlePlaceOrder = () => {
     if (cart.length === 0) {
       toast({
@@ -453,7 +463,7 @@ export default function POSPage() {
                     <div className="space-y-2">
                         {cart.length > 0 ? (
                             cart.map((item) => (
-                            <Card key={item.menuItem.id} className="p-2">
+                            <Card key={item.menuItem.id} className="p-2 flex flex-col gap-2">
                                 <div className="flex items-center gap-2">
                                 <div className="flex-1">
                                     <p className="font-medium text-sm truncate">
@@ -491,6 +501,12 @@ export default function POSPage() {
                                     <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </div>
+                                <Input 
+                                    placeholder="Add a note..."
+                                    className="h-8 text-xs"
+                                    value={item.note || ''}
+                                    onChange={(e) => updateNote(item.menuItem.id, e.target.value)}
+                                />
                             </Card>
                             ))
                         ) : (
@@ -530,4 +546,3 @@ export default function POSPage() {
     </div>
   );
 }
-
