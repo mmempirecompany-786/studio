@@ -105,7 +105,7 @@ export default function VoiceSettingsPage() {
   const handleSettingChange = useCallback((
     category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes',
     key: string,
-    field: 'enabled' | 'message',
+    field: 'enabled' | 'message' | 'value',
     value: boolean | string | number
 ) => {
     if (category === 'voice' || category === 'language' || category === 'overdueMinutes') {
@@ -155,19 +155,16 @@ export default function VoiceSettingsPage() {
     }
   };
   
-  const handleSaveSettings = () => {
-    // In a real application, you would save these settings to a backend or localStorage.
-    console.log("Saving settings:", settings);
-    toast({
-      title: "Settings Saved!",
-      description: "Your voice notification preferences have been updated.",
-    });
-  };
-
   useEffect(() => {
     const storedSettings = localStorage.getItem('voiceSettings');
     if (storedSettings) {
-      setSettings(JSON.parse(storedSettings));
+      // Merge with default settings to ensure new fields are present
+      setSettings(prevSettings => ({
+          ...defaultSettings,
+          ...JSON.parse(storedSettings),
+          order: { ...defaultSettings.order, ...JSON.parse(storedSettings).order },
+          general: { ...defaultSettings.general, ...JSON.parse(storedSettings).general },
+      }));
     }
   }, []);
 
@@ -246,7 +243,7 @@ export default function VoiceSettingsPage() {
                 id="overdue-time"
                 type="number"
                 value={settings.overdueMinutes}
-                onChange={(e) => handleSettingChange('overdueMinutes', '', 'message', parseInt(e.target.value) || 1)}
+                onChange={(e) => handleSettingChange('overdueMinutes', '', 'value', parseInt(e.target.value) || 1)}
                 placeholder="e.g., 5"
                 className="max-w-xs"
               />
@@ -289,7 +286,7 @@ export default function VoiceSettingsPage() {
              <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="voice-select">Voice</Label>
-                    <Select value={settings.voice} onValueChange={(value) => handleSettingChange('voice', '', 'message', value)}>
+                    <Select value={settings.voice} onValueChange={(value) => handleSettingChange('voice', '', 'value', value)}>
                         <SelectTrigger id="voice-select">
                             <SelectValue placeholder="Select a voice" />
                         </SelectTrigger>
@@ -304,7 +301,7 @@ export default function VoiceSettingsPage() {
                  </div>
                  <div className="space-y-2">
                     <Label htmlFor="language-select">Language</Label>
-                    <Select value={settings.language} onValueChange={(value) => handleSettingChange('language', '', 'message', value)}>
+                    <Select value={settings.language} onValueChange={(value) => handleSettingChange('language', '', 'value', value)}>
                         <SelectTrigger id="language-select">
                             <SelectValue placeholder="Select a language" />
                         </SelectTrigger>

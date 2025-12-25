@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -15,7 +16,7 @@ import { PageHeader } from '@/components/page-header';
 import { orders as initialOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { Separator } from '@/components/ui/separator';
-import { Clock } from 'lucide-react';
+import { Clock, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 import { defaultSettings } from '../settings/voice/page';
@@ -69,7 +70,8 @@ export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
+  
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [voiceSettings, setVoiceSettings] = useState(defaultSettings);
   const [kdsSettings, setKdsSettings] = useState<KdsSettings>(defaultKdsSettings);
   const [selectedStation, setSelectedStation] = useState('all');
@@ -77,17 +79,22 @@ export default function KDSPage() {
   useEffect(() => {
     const storedVoiceSettings = localStorage.getItem('voiceSettings');
     if (storedVoiceSettings) {
-      setVoiceSettings(JSON.parse(storedVoiceSettings));
+      setVoiceSettings(prev => ({ ...prev, ...JSON.parse(storedVoiceSettings) }));
     }
     const storedKdsSettings = localStorage.getItem('kdsSettings');
     if (storedKdsSettings) {
-        setKdsSettings(JSON.parse(storedKdsSettings));
+        setKdsSettings(prev => ({ ...prev, ...JSON.parse(storedKdsSettings) }));
     }
+    setSettingsLoaded(true);
+  }, []);
 
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    
     const displayedStatuses = kdsSettings.displayStatuses;
     setOrders(initialOrders.filter(o => displayedStatuses.includes(o.status)).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
 
-  }, [kdsSettings.displayStatuses]);
+  }, [kdsSettings.displayStatuses, settingsLoaded]);
 
   const overdueMinutes = voiceSettings.overdueMinutes;
 
@@ -104,14 +111,16 @@ export default function KDSPage() {
   }, []);
 
 
-  const announceNewOrder = useCallback((orderId: string) => {
+  const announceNewOrder = useCallback((order: Order) => {
     if (voiceSettings.order.newOrder.enabled) {
-        const message = voiceSettings.order.newOrder.message.replace('{orderId}', orderId.split('-')[1]);
+        const message = voiceSettings.order.newOrder.message.replace('{orderId}', order.id.split('-')[1]);
         playAudio(message, voiceSettings.voice);
     }
   }, [voiceSettings, playAudio]);
 
   useEffect(() => {
+    if (!settingsLoaded) return;
+    
     const newOrderPool = initialOrders.filter(o => !orders.some(existing => existing.id === o.id));
     let orderIndex = 0;
 
@@ -119,8 +128,11 @@ export default function KDSPage() {
       if (orderIndex < newOrderPool.length) {
         const newOrder = { ...newOrderPool[orderIndex], createdAt: new Date() };
         if (kdsSettings.displayStatuses.includes(newOrder.status)) {
-            setOrders(prevOrders => [...prevOrders, newOrder].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
-            announceNewOrder(newOrder.id);
+            setOrders(prevOrders => {
+                const updatedOrders = [...prevOrders, newOrder].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+                announceNewOrder(newOrder);
+                return updatedOrders;
+            });
         }
         orderIndex++;
       } else {
@@ -129,7 +141,7 @@ export default function KDSPage() {
     }, 30000); 
 
     return () => clearInterval(interval);
-  }, [orders, announceNewOrder, kdsSettings.displayStatuses]);
+  }, [orders, announceNewOrder, kdsSettings.displayStatuses, settingsLoaded]);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
@@ -173,6 +185,15 @@ export default function KDSPage() {
         return null;
     }).filter((order): order is Order => order !== null);
   };
+
+  if (!settingsLoaded) {
+      return (
+          <div className="flex h-full flex-col items-center justify-center">
+              <Loader2 className="h-16 w-16 animate-spin" />
+              <p className="mt-4 text-muted-foreground">Loading KDS Settings...</p>
+          </div>
+      )
+  }
 
   const filteredOrders = getFilteredOrders();
 
