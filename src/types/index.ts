@@ -14,6 +14,7 @@ export type MenuItem = {
   imageHint: string;
   variations?: MenuItemVariation[];
   kitchenId?: string;
+  modifierGroupIds?: string[];
 };
 
 export type OrderItem = {
@@ -105,4 +106,13 @@ export type Kitchen = {
   description: string;
 };
 
-    
+export type ModifierOption = {
+  name: string;
+  price: number;
+};
+
+export type ModifierGroup = {
+  id: string;
+  name: string;
+  options: ModifierOption[];
+};

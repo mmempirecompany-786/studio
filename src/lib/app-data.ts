@@ -1,7 +1,7 @@
 
 'use client';
 import { useState, useEffect } from 'react';
-import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup } from "@/types";
 
 const APP_DATA_KEY = 'fastfood-admin-data';
 
@@ -12,11 +12,11 @@ const initialMockMenuItems: MenuItem[] = [
     { id: "sh-1", name: "Chicken Shawarma", category: "Shawarma", price: 200, imageUrl: "https://picsum.photos/seed/shawarma1/200/200", imageHint: "chicken shawarma", kitchenId: "k3" },
     { id: "sh-2", name: "Chicken Shawarma (L)", category: "Shawarma", price: 260, imageUrl: "https://picsum.photos/seed/shawarma2/200/200", imageHint: "large shawarma", kitchenId: "k3" },
     { id: "pa-1", name: "Chicken Paratha Roll", category: "Paratha", price: 290, imageUrl: "https://picsum.photos/seed/paratha1/200/200", imageHint: "paratha roll", kitchenId: "k1" },
-    { id: "bu-1", name: "Zinger Burger", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger1/200/200", imageHint: "zinger burger", kitchenId: "k3" },
-    { id: "bu-2", name: "Zinger Burger Cheese", category: "Burgers", price: 360, imageUrl: "https://picsum.photos/seed/burger2/200/200", imageHint: "zinger cheese burger", kitchenId: "k3" },
-    { id: "bu-3", name: "Chicken Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger3/200/200", imageHint: "chicken burger", kitchenId: "k3" },
-    { id: "bu-4", name: "Chicken Burger Cheese", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger4/200/200", imageHint: "chicken cheese burger", kitchenId: "k3" },
-    { id: "bu-5", name: "Tower Burger", category: "Burgers", price: 480, imageUrl: "https://picsum.photos/seed/burger5/200/200", imageHint: "tower burger", kitchenId: "k3" },
+    { id: "bu-1", name: "Zinger Burger", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger1/200/200", imageHint: "zinger burger", kitchenId: "k3", modifierGroupIds: ["mod-1"] },
+    { id: "bu-2", name: "Zinger Burger Cheese", category: "Burgers", price: 360, imageUrl: "https://picsum.photos/seed/burger2/200/200", imageHint: "zinger cheese burger", kitchenId: "k3", modifierGroupIds: ["mod-1"] },
+    { id: "bu-3", name: "Chicken Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger3/200/200", imageHint: "chicken burger", kitchenId: "k3", modifierGroupIds: ["mod-1"] },
+    { id: "bu-4", name: "Chicken Burger Cheese", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger4/200/200", imageHint: "chicken cheese burger", kitchenId: "k3", modifierGroupIds: ["mod-1"] },
+    { id: "bu-5", name: "Tower Burger", category: "Burgers", price: 480, imageUrl: "https://picsum.photos/seed/burger5/200/200", imageHint: "tower burger", kitchenId: "k3", modifierGroupIds: ["mod-1"] },
     { id: "bu-6", name: "Tikka Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger6/200/200", imageHint: "tikka burger", kitchenId: "k3" },
     { id: "bu-7", name: "Chapli Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger7/200/200", imageHint: "chapli burger", kitchenId: "k3" },
     { id: "cs-1", name: "Chicken Soup", category: "Soups", price: 120, imageUrl: "https://picsum.photos/seed/soup1/200/200", imageHint: "chicken soup", kitchenId: "k1" },
@@ -27,23 +27,23 @@ const initialMockMenuItems: MenuItem[] = [
     { id: "pasta-1", name: "Crispy Pasta", category: "Pasta", price: 0, imageUrl: "https://picsum.photos/seed/pasta1/200/200", imageHint: "crispy pasta", kitchenId: "k1", variations: [{ name: "Half", price: 490 }, { name: "Full", price: 640 }] },
 
     // From Image 2
-    { id: "deal-1", name: "Deal 1", category: "Deals", price: 3990, imageUrl: "https://picsum.photos/seed/deal1/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-2", name: "Deal 2", category: "Deals", price: 1190, imageUrl: "https://picsum.photos/seed/deal2/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-3", name: "Deal 3", category: "Deals", price: 1250, imageUrl: "https://picsum.photos/seed/deal3/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-4", name: "Deal 4", category: "Deals", price: 1590, imageUrl: "https://picsum.photos/seed/deal4/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-5", name: "Deal 5", category: "Deals", price: 1890, imageUrl: "https://picsum.photos/seed/deal5/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-6", name: "Deal 6", category: "Deals", price: 1990, imageUrl: "https://picsum.photos/seed/deal6/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-7", name: "Deal 7", category: "Deals", price: 2890, imageUrl: "https://picsum.photos/seed/deal7/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-8", name: "Deal 8", category: "Deals", price: 3200, imageUrl: "https://picsum.photos/seed/deal8/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-9", name: "Deal 9", category: "Deals", price: 2690, imageUrl: "https://picsum.photos/seed/deal9/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-10", name: "Deal 10", category: "Deals", price: 490, imageUrl: "https://picsum.photos/seed/deal10/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-11", name: "Deal 11", category: "Deals", price: 990, imageUrl: "https://picsum.photos/seed/deal11/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-12", name: "Deal 12", category: "Deals", price: 890, imageUrl: "https://picsum.photos/seed/deal12/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-13", name: "Deal 13", category: "Deals", price: 1350, imageUrl: "https://picsum.photos/seed/deal13/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-14", name: "Deal 14", category: "Deals", price: 1290, imageUrl: "https://picsum.photos/seed/deal14/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-15", name: "Deal 15", category: "Deals", price: 1390, imageUrl: "https://picsum.photos/seed/deal15/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-16", name: "Deal 16", category: "Deals", price: 2190, imageUrl: "https://picsum.photos/seed/deal16/200/200", imageHint: "food deal", kitchenId: "k1" },
-    { id: "deal-17", name: "Deal 17", category: "Deals", price: 2290, imageUrl: "https://picsum.photos/seed/deal17/200/200", imageHint: "food deal", kitchenId: "k1" },
+    { id: "deal-1", name: "Family Feast 1", category: "Deals", price: 3990, imageUrl: "https://picsum.photos/seed/deal1/200/200", imageHint: "family food deal", kitchenId: "k1" },
+    { id: "deal-2", name: "Family Feast 2", category: "Deals", price: 1190, imageUrl: "https://picsum.photos/seed/deal2/200/200", imageHint: "family food deal", kitchenId: "k1" },
+    { id: "deal-3", name: "Crispy Deal 1", category: "Deals", price: 1250, imageUrl: "https://picsum.photos/seed/deal3/200/200", imageHint: "crispy chicken deal", kitchenId: "k1" },
+    { id: "deal-4", name: "Crispy Deal 2", category: "Deals", price: 1590, imageUrl: "https://picsum.photos/seed/deal4/200/200", imageHint: "crispy chicken deal", kitchenId: "k1" },
+    { id: "deal-5", name: "Crispy Deal 3", category: "Deals", price: 1890, imageUrl: "https://picsum.photos/seed/deal5/200/200", imageHint: "crispy chicken deal", kitchenId: "k1" },
+    { id: "deal-6", name: "Wow Deal 1", category: "Deals", price: 1990, imageUrl: "https://picsum.photos/seed/deal6/200/200", imageHint: "burger deal", kitchenId: "k1" },
+    { id: "deal-7", name: "Wow Deal 2", category: "Deals", price: 2890, imageUrl: "https://picsum.photos/seed/deal7/200/200", imageHint: "burger deal", kitchenId: "k1" },
+    { id: "deal-8", name: "Platter Deal", category: "Deals", price: 3200, imageUrl: "https://picsum.photos/seed/deal8/200/200", imageHint: "platter deal", kitchenId: "k1" },
+    { id: "deal-9", name: "Pizza Deal 1", category: "Deals", price: 2690, imageUrl: "https://picsum.photos/seed/deal9/200/200", imageHint: "pizza deal", kitchenId: "k1" },
+    { id: "deal-10", name: "Twister Deal", category: "Deals", price: 490, imageUrl: "https://picsum.photos/seed/deal10/200/200", imageHint: "wrap deal", kitchenId: "k1" },
+    { id: "deal-11", name: "Zinger Deal", category: "Deals", price: 990, imageUrl: "https://picsum.photos/seed/deal11/200/200", imageHint: "zinger deal", kitchenId: "k1" },
+    { id: "deal-12", name: "Burger Deal", category: "Deals", price: 890, imageUrl: "https://picsum.photos/seed/deal12/200/200", imageHint: "burger deal", kitchenId: "k1" },
+    { id: "deal-13", name: "Pizza Deal 2", category: "Deals", price: 1350, imageUrl: "https://picsum.photos/seed/deal13/200/200", imageHint: "pizza deal", kitchenId: "k1" },
+    { id: "deal-14", name: "Pizza Deal 3", category: "Deals", price: 1290, imageUrl: "https://picsum.photos/seed/deal14/200/200", imageHint: "pizza deal", kitchenId: "k1" },
+    { id: "deal-15", name: "Pizza Deal 4", category: "Deals", price: 1390, imageUrl: "https://picsum.photos/seed/deal15/200/200", imageHint: "pizza deal", kitchenId: "k1" },
+    { id: "deal-16", name: "Pizza Deal 5", category: "Deals", price: 2190, imageUrl: "https://picsum.photos/seed/deal16/200/200", imageHint: "pizza deal", kitchenId: "k1" },
+    { id: "deal-17", name: "Student Deal", category: "Deals", price: 2290, imageUrl: "https://picsum.photos/seed/deal17/200/200", imageHint: "student deal", kitchenId: "k1" },
     { id: "piz-1", name: "Chicken Tikka Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza1/200/200", imageHint: "tikka pizza", kitchenId: "k2", variations: [{ name: "S", price: 520 }, { name: "M", price: 840 }, { name: "L", price: 1190 }, { name: "XL", price: 1790 }] },
     { id: "piz-2", name: "Chicken Fajita Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza2/200/200", imageHint: "fajita pizza", kitchenId: "k2", variations: [{ name: "S", price: 520 }, { name: "M", price: 840 }, { name: "L", price: 1190 }, { name: "XL", price: 1790 }] },
     { id: "piz-3", name: "Hot & Spicy Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza3/200/200", imageHint: "spicy pizza", kitchenId: "k2", variations: [{ name: "S", price: 520 }, { name: "M", price: 840 }, { name: "L", price: 1190 }, { name: "XL", price: 1790 }] },
@@ -111,6 +111,12 @@ const initialMockKitchens: Kitchen[] = [
     { id: 'k3', name: 'Grill & Fryer', description: 'Dedicated to grilled and fried items.' },
 ];
 
+const initialMockModifierGroups: ModifierGroup[] = [
+    { id: 'mod-1', name: 'Burger Extras', options: [{ name: 'Extra Cheese', price: 0.50 }, { name: 'Bacon', price: 1.00 }] },
+    { id: 'mod-2', name: 'Pizza Toppings', options: [{ name: 'Pepperoni', price: 1.50 }, { name: 'Mushrooms', price: 0.75 }] }
+];
+
+
 const initialMockSalesData = {
     weeklySales: [
         { name: 'Mon', revenue: 2200 }, { name: 'Tue', revenue: 1900 }, { name: 'Wed', revenue: 2500 },
@@ -138,6 +144,7 @@ type AppData = {
     inventoryUnits: InventoryUnit[];
     floors: Floor[];
     kitchens: Kitchen[];
+    modifierGroups: ModifierGroup[];
 };
 
 const getInitialData = (): AppData => {
@@ -154,6 +161,7 @@ const getInitialData = (): AppData => {
       inventoryUnits: initialMockInventoryUnits,
       floors: initialMockFloors,
       kitchens: initialMockKitchens,
+      modifierGroups: initialMockModifierGroups,
     };
   }
 
@@ -180,6 +188,7 @@ const getInitialData = (): AppData => {
             inventoryUnits: initialMockInventoryUnits,
             floors: initialMockFloors,
             kitchens: initialMockKitchens,
+            modifierGroups: initialMockModifierGroups,
         },
         ...parsedData // saved data overrides defaults
       };
@@ -201,6 +210,7 @@ const getInitialData = (): AppData => {
     inventoryUnits: initialMockInventoryUnits,
     floors: initialMockFloors,
     kitchens: initialMockKitchens,
+    modifierGroups: initialMockModifierGroups,
   };
 };
 
@@ -235,6 +245,8 @@ export function useAppData() {
   const [inventoryUnits, setInventoryUnitsState] = useState<InventoryUnit[]>(() => isClient ? getInitialData().inventoryUnits : initialMockInventoryUnits);
   const [floors, setFloorsState] = useState<Floor[]>(() => isClient ? getInitialData().floors : initialMockFloors);
   const [kitchens, setKitchensState] = useState<Kitchen[]>(() => isClient ? getInitialData().kitchens : initialMockKitchens);
+  const [modifierGroups, setModifierGroupsState] = useState<ModifierGroup[]>(() => isClient ? getInitialData().modifierGroups : initialMockModifierGroups);
+
 
   const saveData = (data: AppData) => {
     if (typeof window !== 'undefined') {
@@ -276,6 +288,7 @@ export function useAppData() {
         setInventoryUnitsState(data.inventoryUnits);
         setFloorsState(data.floors);
         setKitchensState(data.kitchens);
+        setModifierGroupsState(data.modifierGroups);
     }
   }, [isClient]);
 
@@ -292,6 +305,7 @@ export function useAppData() {
     inventoryUnits, setInventoryUnits: createSetter(setInventoryUnitsState, 'inventoryUnits'),
     floors, setFloors: createSetter(setFloorsState, 'floors'),
     kitchens, setKitchens: createSetter(setKitchensState, 'kitchens'),
+    modifierGroups, setModifierGroups: createSetter(setModifierGroupsState, 'modifierGroups'),
     salesData: initialMockSalesData
   };
 }
