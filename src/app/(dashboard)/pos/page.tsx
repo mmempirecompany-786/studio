@@ -93,7 +93,7 @@ const sortedCategories = [
 ];
 
 // Simulate a logged-in user
-const currentUser = employees[2]; // Charlie Brown (Cashier)
+const currentUser = employees[0]; // Alice Johnson (Manager)
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -391,7 +391,7 @@ export default function POSPage() {
             </CardHeader>
             <ScrollArea className="flex-1">
                 <div className="p-2 space-y-2">
-                    {activeOrderType === 'Dine In' && cart.length > 0 && (
+                    {activeOrderType === 'Dine In' && (
                         <div className="p-2 space-y-2">
                             <div className="grid grid-cols-2 gap-2">
                                 <Select value={selectedArea} onValueChange={handleAreaChange}>
@@ -528,6 +528,8 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
 
     
 
