@@ -1,8 +1,14 @@
 
 
+export type RecipeItem = {
+  inventoryItemId: string; // Corresponds to InventoryItem['id']
+  quantity: number; // Quantity of the inventory item used
+};
+
 export type MenuItemVariation = {
   name: string;
   price: number;
+  recipe?: RecipeItem[];
 };
 
 export type MenuItem = {
@@ -15,6 +21,7 @@ export type MenuItem = {
   variations?: MenuItemVariation[];
   kitchenId?: string;
   modifierGroupIds?: string[];
+  recipe?: RecipeItem[];
 };
 
 export type OrderItem = {
