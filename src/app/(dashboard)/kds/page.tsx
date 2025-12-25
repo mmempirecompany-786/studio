@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -27,9 +27,10 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import QRCode from "react-qr-code";
-import { QrCode, ChefHat } from 'lucide-react';
+import { QrCode, ChefHat, Clock } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { formatDistanceToNow } from 'date-fns';
 
 const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   <div className="flex justify-between items-center text-sm">
@@ -38,32 +39,26 @@ const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   </div>
 );
 
-const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (id: string, status: Order['status']) => void; }) => {
-  const getNextStatus = (currentStatus: Order['status']): Order['status'] | null => {
-    switch (currentStatus) {
-      case 'New': return 'In Progress';
-      case 'In Progress': return 'Ready';
-      default: return null;
-    }
-  };
+const OrderCard = ({ order }: { order: Order; }) => {
+  const [timeAgo, setTimeAgo] = useState('');
 
-  const nextStatus = getNextStatus(order.status);
+  useEffect(() => {
+    const updateTimer = () => {
+        setTimeAgo(formatDistanceToNow(new Date(order.createdAt), { addSuffix: true }));
+    };
+    updateTimer();
+    const intervalId = setInterval(updateTimer, 60000); // Update every minute
+    return () => clearInterval(intervalId);
+  }, [order.createdAt]);
   
-  const handleUpdateClick = () => {
-    if (nextStatus) {
-      onUpdateStatus(order.id, nextStatus);
-    }
-  };
-
-  const handleCancelClick = () => {
-    onUpdateStatus(order.id, 'Cancelled');
-  };
-
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex justify-between items-center text-lg">
-          <span>Order #{order.token}</span>
+        <CardTitle className="flex justify-between items-start text-lg">
+          <div className="grid gap-1">
+             <span>Order #{order.token}</span>
+             <span className="font-normal text-xs text-muted-foreground -mt-1">{order.id}</span>
+          </div>
            <Dialog>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -82,7 +77,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
         </CardTitle>
         <div className="flex justify-between text-sm">
           <CardDescription>{order.customerName}</CardDescription>
-          {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+          {order.employeeName && <CardDescription>By: {order.employeeName} ({order.employeeId})</CardDescription>}
         </div>
       </CardHeader>
       <CardContent>
@@ -92,13 +87,9 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
           ))}
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2">
-         {nextStatus && (
-            <Button size="sm" className="w-full" onClick={handleUpdateClick}>
-                Update to {nextStatus}
-            </Button>
-         )}
-         <Button size="sm" variant="outline" className="w-full" onClick={handleCancelClick}>Cancel</Button>
+      <CardFooter className="flex text-xs text-muted-foreground items-center justify-end">
+        <Clock className="h-3 w-3 mr-1" />
+        <span>{timeAgo}</span>
       </CardFooter>
     </Card>
   );
@@ -174,7 +165,7 @@ export default function KDSPage() {
                                         {filteredOrders.length > 0 ? (
                                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-4">
                                                 {filteredOrders.map(order => (
-                                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
+                                                    <OrderCard key={order.id} order={order} />
                                                 ))}
                                             </div>
                                         ) : (
