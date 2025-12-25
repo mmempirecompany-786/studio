@@ -227,6 +227,13 @@ export default function POSPage() {
         )
     );
   };
+
+  const subtotal = useMemo(() => cart.reduce(
+    (sum, item) => sum + item.menuItem.price * item.quantity,
+    0
+  ), [cart]);
+  const taxAmount = useMemo(() => subtotal * (tax / 100), [subtotal, tax]);
+  const grandTotal = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
   
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
@@ -338,13 +345,6 @@ export default function POSPage() {
     setSelectedArea(area);
     setSelectedTable(undefined);
   }
-
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.menuItem.price * item.quantity,
-    0
-  );
-  const taxAmount = (subtotal) * (tax / 100);
-  const grandTotal = subtotal + taxAmount;
 
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col">
