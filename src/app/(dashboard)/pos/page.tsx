@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -423,7 +424,7 @@ export default function POSPage() {
             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
                <div className="w-full p-2 space-y-2 text-sm">
-                 <div className="flex justify-between text-muted-foreground">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Tax ({tax}%)</span>
                   <span>${taxAmount.toFixed(2)}</span>
                 </div>
@@ -435,6 +436,8 @@ export default function POSPage() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
+                <Button className="text-xs h-9">Save</Button>
+                <Button className="text-xs h-9">Place Order</Button>
                 <Button className="text-xs h-9">Order &amp; Print Bill</Button>
                 <Button className="text-xs h-9">Print Bill</Button>
               </div>
@@ -447,3 +450,4 @@ export default function POSPage() {
 }
 
     
+
