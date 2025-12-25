@@ -8,14 +8,37 @@ const APP_DATA_KEY = 'fastfood-admin-data';
 // --- INITIAL MOCK DATA ---
 
 const initialMockMenuItems: MenuItem[] = [
+    // From Image 1
     { id: "sh-1", name: "Chicken Shawarma", category: "Shawarma", price: 200, imageUrl: "https://picsum.photos/seed/shawarma1/200/200", imageHint: "chicken shawarma", kitchenId: "k3" },
     { id: "sh-2", name: "Chicken Shawarma (L)", category: "Shawarma", price: 260, imageUrl: "https://picsum.photos/seed/shawarma2/200/200", imageHint: "large shawarma", kitchenId: "k3" },
     { id: "pa-1", name: "Chicken Paratha Roll", category: "Paratha", price: 290, imageUrl: "https://picsum.photos/seed/paratha1/200/200", imageHint: "paratha roll", kitchenId: "k1" },
     { id: "bu-1", name: "Zinger Burger", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger1/200/200", imageHint: "zinger burger", kitchenId: "k3" },
+    { id: "bu-2", name: "Zinger Burger Cheese", category: "Burgers", price: 360, imageUrl: "https://picsum.photos/seed/burger2/200/200", imageHint: "zinger cheese burger", kitchenId: "k3" },
+    { id: "bu-3", name: "Chicken Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger3/200/200", imageHint: "chicken burger", kitchenId: "k3" },
+    { id: "bu-4", name: "Chicken Burger Cheese", category: "Burgers", price: 320, imageUrl: "https://picsum.photos/seed/burger4/200/200", imageHint: "chicken cheese burger", kitchenId: "k3" },
+    { id: "bu-5", name: "Tower Burger", category: "Burgers", price: 480, imageUrl: "https://picsum.photos/seed/burger5/200/200", imageHint: "tower burger", kitchenId: "k3" },
+    { id: "bu-6", name: "Tikka Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger6/200/200", imageHint: "tikka burger", kitchenId: "k3" },
+    { id: "bu-7", name: "Chapli Burger", category: "Burgers", price: 280, imageUrl: "https://picsum.photos/seed/burger7/200/200", imageHint: "chapli burger", kitchenId: "k3" },
     { id: "cs-1", name: "Chicken Soup", category: "Soups", price: 120, imageUrl: "https://picsum.photos/seed/soup1/200/200", imageHint: "chicken soup", kitchenId: "k1" },
-    { id: "cf-3", name: "5 Piece Hot Wings", category: "Fried Chicken", price: 380, imageUrl: "https://picsum.photos/seed/wings1/200/200", imageHint: "hot wings", kitchenId: "k3" },
-    { id: "pl-1", name: "Shawarma Platter (Half)", category: "Platters", price: 400, imageUrl: "https://picsum.photos/seed/platter1/200/200", imageHint: "shawarma platter", kitchenId: "k1" },
+    { id: "cf-1", name: "1 Piece Chicken", category: "Fried Chicken", price: 220, imageUrl: "https://picsum.photos/seed/chicken1/200/200", imageHint: "fried chicken", kitchenId: "k3" },
+    { id: "cf-2", name: "5 Piece Hot Wings", category: "Fried Chicken", price: 380, imageUrl: "https://picsum.photos/seed/wings1/200/200", imageHint: "hot wings", kitchenId: "k3" },
+    { id: "cf-3", name: "10 Piece Hot Wings", category: "Fried Chicken", price: 750, imageUrl: "https://picsum.photos/seed/wings2/200/200", imageHint: "hot wings bucket", kitchenId: "k3" },
+    { id: "pl-1", name: "Shawarma Platter", category: "Platters", price: 0, imageUrl: "https://picsum.photos/seed/platter1/200/200", imageHint: "shawarma platter", kitchenId: "k1", variations: [{ name: "Half", price: 400 }, { name: "Full", price: 600 }] },
     { id: "pasta-1", name: "Crispy Pasta", category: "Pasta", price: 0, imageUrl: "https://picsum.photos/seed/pasta1/200/200", imageHint: "crispy pasta", kitchenId: "k1", variations: [{ name: "Half", price: 490 }, { name: "Full", price: 640 }] },
+
+    // From Image 2
+    { id: "deal-1", name: "Deal 1 (Zinger, Fries, Drink)", category: "Deals", price: 480, imageUrl: "https://picsum.photos/seed/deal1/200/200", imageHint: "burger meal", kitchenId: "k3" },
+    { id: "deal-2", name: "Deal 2 (Chicken Burger, Fries, Drink)", category: "Deals", price: 450, imageUrl: "https://picsum.photos/seed/deal2/200/200", imageHint: "burger meal", kitchenId: "k3" },
+    { id: "piz-1", name: "Chicken Tikka Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza1/200/200", imageHint: "tikka pizza", kitchenId: "k2", variations: [{ name: "S", price: 500 }, { name: "M", price: 1000 }, { name: "L", price: 1400 }] },
+    { id: "piz-2", name: "Chicken Fajita Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza2/200/200", imageHint: "fajita pizza", kitchenId: "k2", variations: [{ name: "S", price: 500 }, { name: "M", price: 1000 }, { name: "L", price: 1400 }] },
+    { id: "piz-3", name: "Hot & Spicy Pizza", category: "Pizza", price: 0, imageUrl: "https://picsum.photos/seed/pizza3/200/200", imageHint: "spicy pizza", kitchenId: "k2", variations: [{ name: "S", price: 500 }, { name: "M", price: 1000 }, { name: "L", price: 1400 }] },
+    { id: "wrap-1", name: "Crispy Twister", category: "Wraps", price: 350, imageUrl: "https://picsum.photos/seed/wrap1/200/200", imageHint: "crispy wrap", kitchenId: "k3" },
+    { id: "san-1", name: "Club Sandwich", category: "Sandwich", price: 380, imageUrl: "https://picsum.photos/seed/sandwich1/200/200", imageHint: "club sandwich", kitchenId: "k1" },
+    { id: "san-2", name: "Chicken Sandwich", category: "Sandwich", price: 340, imageUrl: "https://picsum.photos/seed/sandwich2/200/200", imageHint: "chicken sandwich", kitchenId: "k1" },
+    { id: "fr-1", name: "Fries", category: "Fries", price: 0, imageUrl: "https://picsum.photos/seed/fries1/200/200", imageHint: "french fries", kitchenId: "k3", variations: [{ name: "S", price: 150 }, { name: "M", price: 200 }, { name: "L", price: 250 }] },
+    { id: "des-1", name: "Brownie", category: "Desserts", price: 150, imageUrl: "https://picsum.photos/seed/dessert1/200/200", imageHint: "chocolate brownie", kitchenId: "k2" },
+    { id: "ms-1", name: "Oreo Shake", category: "Milk Shake", price: 280, imageUrl: "https://picsum.photos/seed/shake1/200/200", imageHint: "oreo milkshake", kitchenId: "k2" },
+    { id: "ms-2", name: "Strawberry Shake", category: "Milk Shake", price: 280, imageUrl: "https://picsum.photos/seed/shake2/200/200", imageHint: "strawberry milkshake", kitchenId: "k2" },
 ];
 
 const initialMockEmployees: Employee[] = [
@@ -69,8 +92,8 @@ const initialMockFloors: Floor[] = [
 
 const initialMockKitchens: Kitchen[] = [
     { id: 'k1', name: 'Main Kitchen', description: 'Primary kitchen for all main courses.' },
-    { id: 'k2', name: 'Bar Station', description: 'Handles all beverage orders.' },
-    { id: 'k3', name: 'Grill Station', description: 'Dedicated to grilled items.' },
+    { id: 'k2', name: 'Pizza Oven', description: 'Handles all pizza orders.' },
+    { id: 'k3', name: 'Grill & Fryer', description: 'Dedicated to grilled and fried items.' },
 ];
 
 const initialMockSalesData = {
@@ -246,3 +269,5 @@ export function useAppData() {
     salesData: initialMockSalesData
   };
 }
+
+    
