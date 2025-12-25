@@ -247,16 +247,17 @@ export default function POSPage() {
 
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col">
-      <PageHeader title="Point of Sale" />
+      <PageHeader title="Point of Sale">
+        <Input
+          placeholder="Search menu..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full md:w-64"
+        />
+      </PageHeader>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
           <div className="flex flex-col gap-4">
-            <Input
-              placeholder="Search menu..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1"
-            />
             <div className="items-center gap-2 flex">
               {orderTypes.map((type) => (
                 <Button
