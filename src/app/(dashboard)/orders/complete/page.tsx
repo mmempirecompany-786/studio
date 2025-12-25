@@ -75,6 +75,7 @@ export default function CompleteOrdersPage() {
                 <TableHead>Order ID</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Customer</TableHead>
+                <TableHead>Staff</TableHead>
                 <TableHead>Order Status</TableHead>
                 <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
@@ -92,6 +93,7 @@ export default function CompleteOrdersPage() {
                     <TableCell className="font-medium">{order.orderId}</TableCell>
                     <TableCell>{order.type}</TableCell>
                     <TableCell>{order.customerName}</TableCell>
+                    <TableCell>{order.employeeName}</TableCell>
                     <TableCell>
                        <Badge
                         variant={
@@ -145,7 +147,7 @@ export default function CompleteOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-24 text-center">
+                  <TableCell colSpan={10} className="h-24 text-center">
                     No completed orders yet today.
                   </TableCell>
                 </TableRow>

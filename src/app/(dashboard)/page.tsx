@@ -118,6 +118,9 @@ export default function Dashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer</TableHead>
+                   <TableHead className="hidden xl:table-cell">
+                    Staff
+                  </TableHead>
                   <TableHead className="hidden xl:table-cell">
                     Status
                   </TableHead>
@@ -133,6 +136,9 @@ export default function Dashboard() {
                       <div className="hidden text-sm text-muted-foreground md:inline truncate max-w-xs">
                         {order.items.map(i => i.menuItem.name).join(', ')}
                       </div>
+                    </TableCell>
+                    <TableCell className="hidden xl:table-cell">
+                      {order.employeeName}
                     </TableCell>
                     <TableCell className="hidden xl:table-cell">
                       <Badge className="text-xs" variant={order.status === "Delivered" ? "default" : "secondary"}>

@@ -81,7 +81,10 @@ const OrderCard = ({ order, onStatusChange }: { order: Order, onStatusChange: (o
           <span>{orderTitle}</span>
           <span className="text-base font-mono text-muted-foreground">{elapsedTime}</span>
         </CardTitle>
-        <CardDescription>{order.customerName}</CardDescription>
+        <div className="flex justify-between text-sm">
+            <CardDescription>{order.customerName}</CardDescription>
+            {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+        </div>
       </CardHeader>
       <Separator />
       <CardContent className="p-4 space-y-3 flex-1 overflow-y-auto">

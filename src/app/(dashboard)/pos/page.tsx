@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { menuItems, tables } from '@/lib/data';
+import { menuItems, tables, employees } from '@/lib/data';
 import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -91,6 +91,9 @@ const sortedCategories = [
       ].includes(c)
   ),
 ];
+
+// Simulate a logged-in user
+const currentUser = employees[2]; // Charlie Brown (Cashier)
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -176,6 +179,41 @@ export default function POSPage() {
     });
   };
 
+  const handlePlaceOrder = () => {
+    // In a real app, you'd send this to a backend.
+    const newOrder: Order = {
+        id: `ORD-${Date.now()}`,
+        customerName: customerName || 'N/A',
+        items: cart,
+        status: 'New',
+        paymentStatus: 'Unpaid',
+        createdAt: new Date(),
+        total: grandTotal,
+        orderType: activeOrderType as any,
+        tableId: selectedTable,
+        employeeId: currentUser.id,
+        employeeName: currentUser.name,
+    };
+
+    console.log('New Order:', newOrder);
+
+    // Add to mock data for demonstration
+    orders.unshift(newOrder);
+
+    toast({
+        title: 'Order Placed!',
+        description: `Order #${newOrder.id.split('-')[1]} has been sent to the kitchen.`,
+    });
+    
+    // Reset state
+    setCart([]);
+    setSelectedArea(undefined);
+    setSelectedTable(undefined);
+    setCustomerName('');
+    setCustomerNumber('');
+    setCustomerAddress('');
+  };
+
   const handleNewOrder = () => {
     setCart([]);
     setSelectedArea(undefined);
@@ -214,12 +252,14 @@ export default function POSPage() {
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col">
       <PageHeader title="Point of Sale">
-        <Input
-          placeholder="Search menu..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full md:w-64"
-        />
+        <div className="relative w-full md:w-64">
+             <Input
+                placeholder="Search menu..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full"
+            />
+        </div>
       </PageHeader>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
@@ -503,7 +543,7 @@ export default function POSPage() {
                 <Separator />
                 <div className="grid grid-cols-2 gap-2 w-full">
                     <Button className="text-xs h-9">Save</Button>
-                    <Button className="text-xs h-9">Place Order</Button>
+                    <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
                     <Button className="text-xs h-9">Order &amp; Print Bill</Button>
                     <Button className="text-xs h-9">Print Bill</Button>
                 </div>

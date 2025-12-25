@@ -73,15 +73,16 @@ export default function PendingOrdersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Staff</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Floor</TableHead>
                 <TableHead>Table</TableHead>
-                <TableHead>Customer Phone</TableHead>
                 <TableHead>Order Status</TableHead>
                 <TableHead>Payment Status</TableHead>
-                <TableHead>Total Amount</TableHead>
-                <TableHead>Order Date</TableHead>
-                <TableHead>QR Code</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>QR</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -92,10 +93,11 @@ export default function PendingOrdersPage() {
                 tableData.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="font-medium">{order.orderId}</TableCell>
+                    <TableCell>{order.customerName}</TableCell>
+                    <TableCell>{order.employeeName}</TableCell>
                     <TableCell>{order.type}</TableCell>
                     <TableCell>{order.floor}</TableCell>
                     <TableCell>{order.table}</TableCell>
-                    <TableCell>{order.customerPhone}</TableCell>
                     <TableCell>
                       <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
                     </TableCell>
@@ -144,7 +146,7 @@ export default function PendingOrdersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={11} className="h-24 text-center">
+                  <TableCell colSpan={12} className="h-24 text-center">
                     No pending orders right now.
                   </TableCell>
                 </TableRow>

@@ -24,6 +24,10 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { employees } from "@/lib/data";
+
+// Simulate a logged-in user
+const currentUser = employees[2]; // Charlie Brown (Cashier)
 
 export default function DashboardLayout({
   children,

@@ -24,7 +24,10 @@ const OrderCard = ({ order }: { order: Order }) => (
         <span>Order #{order.id.split('-')[1]}</span>
         <span className="text-base font-medium text-muted-foreground">${order.total.toFixed(2)}</span>
       </CardTitle>
-      <CardDescription>{order.customerName}</CardDescription>
+       <div className="flex justify-between text-sm">
+            <CardDescription>{order.customerName}</CardDescription>
+            {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+        </div>
     </CardHeader>
     <CardContent>
       <div className="space-y-2">

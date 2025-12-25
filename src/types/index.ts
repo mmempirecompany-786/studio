@@ -24,6 +24,8 @@ export type Order = {
   total: number;
   tableId?: string;
   orderType: 'Dine In' | 'Take Away' | 'Delivery';
+  employeeName?: string;
+  employeeId?: string;
 };
 
 export type Employee = {
