@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { ChevronDown, MoreHorizontal, PlusCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -50,7 +51,9 @@ export default function MenuItemsPage() {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Add to menu</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Add Item</DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/menu/add-item">Add Item</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>Add Category</DropdownMenuItem>
             <DropdownMenuItem>Add Deal</DropdownMenuItem>
             <DropdownMenuItem>Add Modifier Group</DropdownMenuItem>
@@ -99,7 +102,10 @@ export default function MenuItemsPage() {
                     <Badge variant="outline">{item.category}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    ${item.price.toFixed(2)}
+                    {item.variations && item.variations.length > 0
+                        ? `${item.variations.length} variations`
+                        : `$${item.price.toFixed(2)}`
+                    }
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

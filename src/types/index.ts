@@ -1,5 +1,10 @@
 
 
+export type MenuItemVariation = {
+  name: string;
+  price: number;
+};
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -7,6 +12,7 @@ export type MenuItem = {
   price: number;
   imageUrl: string;
   imageHint: string;
+  variations?: MenuItemVariation[];
 };
 
 export type OrderItem = {

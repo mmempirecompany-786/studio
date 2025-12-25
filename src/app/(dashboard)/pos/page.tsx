@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { menuItems as initialMenuItems, tables, employees } from '@/lib/data';
-import type { MenuItem, OrderItem, Table as TableType, Order, MenuItemVariation } from '@/types';
+import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -108,6 +108,7 @@ export default function POSPage() {
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [activeOrderTableIds, setActiveOrderTableIds] = useState(new Set<string>());
 
   useEffect(() => {
     // Flatten menu items with variations for POS display
@@ -130,6 +131,14 @@ export default function POSPage() {
     setMenuItems(flattenedItems);
   }, []);
 
+  useEffect(() => {
+    setActiveOrderTableIds(new Set(
+      orders
+        .filter((order: Order) => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
+        .map((order: Order) => order.tableId!)
+    ));
+  }, []);
+
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
       activeCategory === 'All' || item.category === activeCategory;
@@ -138,12 +147,6 @@ export default function POSPage() {
       .includes(searchQuery.toLowerCase());
     return categoryMatch && searchMatch;
   });
-
-  const activeOrderTableIds = useMemo(() => new Set(
-    orders
-      .filter((order: Order) => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
-      .map((order: Order) => order.tableId)
-  ), []);
   
   const tablesByArea = useMemo(() => {
     return tables.reduce((acc, table) => {
