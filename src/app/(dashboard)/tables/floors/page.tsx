@@ -39,11 +39,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAppData } from '@/lib/app-data';
-
-type Floor = {
-  id: string;
-  name: string;
-};
+import type { Floor } from '@/types';
 
 export default function FloorsPage() {
   const { floors, setFloors } = useAppData();
