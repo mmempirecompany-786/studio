@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -271,6 +269,38 @@ export default function POSPage() {
                 </Button>
               ))}
             </div>
+            {activeOrderType === 'Dine In' && (
+              <div className="grid grid-cols-2 gap-2">
+                  <Select value={selectedArea} onValueChange={handleAreaChange}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Select Area" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {availableAreas.map(area => (
+                              <SelectItem key={area} value={area}>{area}</SelectItem>
+                          ))}
+                      </SelectContent>
+                  </Select>
+                  <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Select Table" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {tablesInSelectedArea.map(table => {
+                              const isOccupied = activeOrderTableIds.has(table.id);
+                              return (
+                                  <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                      <div className="flex items-center justify-between w-full">
+                                          <span>{table.name}</span>
+                                          {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                      </div>
+                                  </SelectItem>
+                              );
+                          })}
+                      </SelectContent>
+                  </Select>
+              </div>
+            )}
           </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <div className="border-b">
@@ -388,38 +418,6 @@ export default function POSPage() {
             <CardContent className="flex-1 p-0 overflow-y-auto">
               <ScrollArea className="h-full">
                 <div className="p-2 space-y-2">
-                 {activeOrderType === 'Dine In' && (
-                    <div className="p-2 grid grid-cols-2 gap-2 border-b mb-2">
-                        <Select value={selectedArea} onValueChange={handleAreaChange}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select Area" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {availableAreas.map(area => (
-                                    <SelectItem key={area} value={area}>{area}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select Table" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {tablesInSelectedArea.map(table => {
-                                    const isOccupied = activeOrderTableIds.has(table.id);
-                                    return (
-                                        <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                            <div className="flex items-center justify-between w-full">
-                                                <span>{table.name}</span>
-                                                {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                            </div>
-                                        </SelectItem>
-                                    );
-                                })}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    )}
                   {cart.length > 0 ? (
                     cart.map((item) => (
                       <Card key={item.menuItem.id} className="p-2">
