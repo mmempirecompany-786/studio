@@ -140,39 +140,38 @@ export function SidebarNav() {
   }, []);
 
   useEffect(() => {
-    if (isClient) {
-      const getInitialOpenStates = () => {
-        const states: Record<string, boolean> = {};
-        navItems.forEach((item) => {
-          if (item.subItems) {
-            const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
-            states[item.href] = isActive;
-          }
-        });
-        return states;
-      };
-      setOpenStates(getInitialOpenStates());
-    }
+    if (!isClient) return;
+
+    const newOpenStates: Record<string, boolean> = {};
+    navItems.forEach((item) => {
+      if (item.subItems) {
+        const isActive = pathname.startsWith(`${item.href}/`) || pathname === item.href;
+        newOpenStates[item.href] = isActive;
+      }
+    });
+    setOpenStates(newOpenStates);
   }, [pathname, isClient]);
 
   const handleOpenChange = (href: string, isOpen: boolean) => {
     setOpenStates((prev) => ({ ...prev, [href]: isOpen }));
   };
-
-  const isLinkActive = (href: string, isSubItem: boolean = false) => {
-    if (isSubItem) {
-        return pathname === href || pathname.startsWith(`${href}/`);
-    }
-    // For top-level items, only be active if it's the exact path, unless it's the root
+  
+  const isLinkActive = (href: string) => {
     if (href === '/') {
         return pathname === '/';
     }
-    return pathname.startsWith(`${href}/`);
+    return pathname.startsWith(`${href}/`) || pathname === href;
   };
+
+  if (!isClient) {
+    // Render a skeleton or null on the server to avoid hydration mismatch
+    return null;
+  }
 
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
+        const isParentActive = item.href !== '/' && isLinkActive(item.href);
         return item.subItems ? (
           <Collapsible
             key={`${item.href}-${index}`}
@@ -184,9 +183,7 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   tooltip={item.label}
-                  isActive={
-                    isLinkActive(item.href) && item.href !== '/'
-                  }
+                  isActive={isParentActive}
                   className="justify-between"
                 >
                   <div className="flex items-center gap-2">
@@ -202,7 +199,7 @@ export function SidebarNav() {
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={pathname === subItem.href || pathname.startsWith(`${subItem.href}/`)}
+                        isActive={pathname === subItem.href}
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
