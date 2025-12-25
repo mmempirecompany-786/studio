@@ -85,7 +85,7 @@ export default function CompletedPaymentsPage() {
                     {completedPayments.length > 0 ? (
                         completedPayments.map(order => (
                             <TableRow key={order.id}>
-                                <TableCell className="font-medium">{order.id.split('-')[1]}</TableCell>
+                                <TableCell className="font-medium">{order.orderId}</TableCell>
                                 <TableCell>{order.customerName}</TableCell>
                                 <TableCell>
                                     <div className="font-medium capitalize">{order.employeeRole}: {order.employeeName}</div>
@@ -110,6 +110,9 @@ export default function CompletedPaymentsPage() {
                                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                                 <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'Unpaid')}>
                                                     Mark as Unpaid
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem>
+                                                    Refund
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
