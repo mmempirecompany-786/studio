@@ -64,6 +64,7 @@ export default function AddItemPage() {
   const { menuItems, setMenuItems, kitchens } = useAppData();
   
   const itemId = searchParams.get('id');
+  const categoryParam = searchParams.get('category');
   const isEditing = !!itemId;
   const itemToEdit = isEditing ? menuItems.find(item => item.id === itemId) : null;
 
@@ -75,7 +76,7 @@ export default function AddItemPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      category: '',
+      category: categoryParam || '',
       price: 0,
       imageUrl: 'https://picsum.photos/seed/newItem/200/200',
       imageHint: '',
@@ -132,7 +133,8 @@ export default function AddItemPage() {
           description: `The item "${data.name}" has been successfully added to the menu.`,
         });
     }
-    router.push('/menu/items');
+    const redirectUrl = data.category === 'Deals' ? '/menu/deals' : '/menu/items';
+    router.push(redirectUrl);
   }
 
   return (

@@ -14,6 +14,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { useAppData } from '@/lib/app-data';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function MenuDealsPage() {
   const { menuItems } = useAppData();
@@ -25,9 +26,11 @@ export default function MenuDealsPage() {
         title="Deals"
         description="Create and manage special deals."
       >
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Deal
+        <Button asChild>
+            <Link href="/menu/add-item?category=Deals">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Deal
+            </Link>
         </Button>
       </PageHeader>
       <Card>
