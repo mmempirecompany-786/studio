@@ -97,7 +97,6 @@ const currentUser = employees[0]; // Alice Johnson (Manager)
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
-  const [activeCategory, setActiveCategory] = useState('Deals');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [tax] = useState(10);
@@ -334,6 +333,25 @@ export default function POSPage() {
                     </Select>
                 </div>
             )}
+            {activeOrderType === 'Take Away' && (
+              <div className="space-y-2">
+                  <Input
+                      id="customer-name"
+                      placeholder="Enter customer name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                  />
+              </div>
+            )}
+            {activeOrderType === 'Delivery' && (
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-2">
+                        <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                        <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                    </div>
+                    <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                </div>
+            )}
           </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
             <div className="border-b relative">
@@ -423,28 +441,6 @@ export default function POSPage() {
             </CardHeader>
             <ScrollArea className="flex-1">
                 <div className="p-2 space-y-2">
-                    {activeOrderType === 'Take Away' && cart.length > 0 && (
-                        <div className="space-y-2">
-                            <Input
-                                id="customer-name"
-                                placeholder="Enter customer name"
-                                value={customerName}
-                                onChange={(e) => setCustomerName(e.target.value)}
-                            />
-                            <Separator />
-                        </div>
-                    )}
-                    {activeOrderType === 'Delivery' && cart.length > 0 && (
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-2">
-                                <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                                <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                            </div>
-                            <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                            <Separator />
-                        </div>
-                    )}
-
                     <div className="space-y-2">
                         {cart.length > 0 ? (
                             cart.map((item) => (
