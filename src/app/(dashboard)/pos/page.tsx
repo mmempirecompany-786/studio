@@ -97,6 +97,16 @@ const sortedCategories = [
 // Simulate a logged-in user
 const currentUser = employees[0]; // Alice Johnson (Manager)
 
+// Function to generate a short, random token
+const generateOrderToken = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let token = '';
+    for (let i = 0; i < 6; i++) {
+        token += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return token;
+};
+
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -228,6 +238,7 @@ export default function POSPage() {
     // In a real app, you'd send this to a backend.
     const newOrder: Order = {
         id: `ORD-${Date.now()}`,
+        token: generateOrderToken(),
         customerName: customerName || 'N/A',
         items: cart,
         status: 'New',
@@ -247,7 +258,7 @@ export default function POSPage() {
 
     toast({
         title: 'Order Placed!',
-        description: `Order #${newOrder.id.split('-')[1]} has been sent to the kitchen.`,
+        description: `Order #${newOrder.token} has been sent to the kitchen.`,
     });
     
     // Reset state

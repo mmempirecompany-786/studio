@@ -13,6 +13,7 @@ export type MenuItem = {
   imageUrl: string;
   imageHint: string;
   variations?: MenuItemVariation[];
+  kitchenId?: 'k1' | 'k2' | 'k3';
 };
 
 export type OrderItem = {
@@ -23,6 +24,7 @@ export type OrderItem = {
 
 export type Order = {
   id: string;
+  token: string;
   customerName: string;
   items: OrderItem[];
   status: "New" | "In Progress" | "Ready" | "Served" | "Delivered" | "Cancelled";

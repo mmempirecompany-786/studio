@@ -20,6 +20,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import QRCode from "react-qr-code";
+import { QrCode } from 'lucide-react';
 
 const kitchens = [
     { id: 'all', name: 'All Kitchens' },
@@ -60,8 +69,22 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
     <Card>
       <CardHeader>
         <CardTitle className="flex justify-between items-center text-lg">
-          <span>Order #{order.id.split('-')[1]}</span>
-          <span className="text-base font-medium text-muted-foreground">${order.total.toFixed(2)}</span>
+          <span>Order #{order.token}</span>
+           <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <QrCode className="h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Order Token for #{order.token}</DialogTitle>
+                </DialogHeader>
+                <div className="flex items-center justify-center p-4 bg-white">
+                  <QRCode value={order.id} size={256} />
+                </div>
+              </DialogContent>
+            </Dialog>
         </CardTitle>
         <div className="flex justify-between text-sm">
           <CardDescription>{order.customerName}</CardDescription>
@@ -111,11 +134,7 @@ export default function KDSPage() {
   
   const filteredOrders = orders.filter(o => {
       if (selectedKitchen === 'all') return true;
-      // This is a mock filter. In a real app, orders would have a kitchen ID.
-      if (selectedKitchen === 'k1') return o.items.some(i => ['Pizza', 'Burgers', 'Sandwich'].includes(i.menuItem.category));
-      if (selectedKitchen === 'k2') return o.items.some(i => ['Drinks', 'Shakes', 'Milk Shake'].includes(i.menuItem.category));
-      if (selectedKitchen === 'k3') return o.items.some(i => i.menuItem.name.includes('Grill'));
-      return true;
+      return o.items.some(i => i.menuItem.kitchenId === selectedKitchen);
   })
 
   const newOrders = filteredOrders.filter(o => o.status === 'New');
