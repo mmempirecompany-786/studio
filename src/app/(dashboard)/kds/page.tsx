@@ -15,16 +15,9 @@ import { PageHeader } from '@/components/page-header';
 import { orders as initialOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { Separator } from '@/components/ui/separator';
-import { Clock, ChefHat, Flame, IceCream } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { defaultSettings } from '../settings/voice/page';
 
 function OrderTimer({
@@ -64,17 +57,12 @@ function OrderTimer({
   return <span>{elapsedTime}</span>;
 }
 
-const kitchens = [
-    { name: 'Main Kitchen', categories: ['Pizza', 'Wraps', 'Sandwich', 'Sides', 'Deals'], icon: ChefHat },
-    { name: 'Grill Station', categories: ['Burgers'], icon: Flame },
-    { name: 'Desserts & Drinks', categories: ['Desserts', 'Milk Shake', 'Shakes', 'Drinks', 'Fries'], icon: IceCream },
-];
-
 export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>(
-    initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress')
+    initialOrders
+      .filter((o) => o.status === 'New' || o.status === 'In Progress')
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
   );
-  const [selectedKitchen, setSelectedKitchen] = useState(kitchens[0].name);
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -109,7 +97,7 @@ export default function KDSPage() {
     const interval = setInterval(() => {
       if (orderIndex < newOrderPool.length) {
         const newOrder = { ...newOrderPool[orderIndex], createdAt: new Date() };
-        setOrders(prevOrders => [...prevOrders, newOrder]);
+        setOrders(prevOrders => [...prevOrders, newOrder].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
         announceNewOrder(newOrder.id);
         orderIndex++;
       } else {
@@ -142,20 +130,6 @@ export default function KDSPage() {
         playAudio(message, voiceSettings.voice);
     }
   }, [voiceSettings, overdueMinutes, playAudio]);
-  
-  const activeKitchenCategories = kitchens.find(k => k.name === selectedKitchen)?.categories || [];
-
-  const kitchenOrders = orders
-    .map(order => {
-        const relevantItems = order.items.filter(item => activeKitchenCategories.includes(item.menuItem.category));
-        if (relevantItems.length === 0) {
-            return null;
-        }
-        return { ...order, items: relevantItems };
-    })
-    .filter((order): order is Order => order !== null)
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-
 
   return (
     <div className="flex h-full flex-col">
@@ -163,34 +137,12 @@ export default function KDSPage() {
       <PageHeader
         title="KDS Display"
         description="Live orders for the kitchen staff."
-      >
-        <Select value={selectedKitchen} onValueChange={setSelectedKitchen}>
-            <SelectTrigger className="w-[280px]">
-                <SelectValue placeholder="Select a kitchen" />
-            </SelectTrigger>
-            <SelectContent>
-                {kitchens.map(kitchen => {
-                    const Icon = kitchen.icon;
-                    return (
-                        <SelectItem key={kitchen.name} value={kitchen.name}>
-                            <div className="flex items-center gap-3">
-                                <Icon className="h-5 w-5 text-muted-foreground" />
-                                <div className="grid">
-                                    <span className="font-medium">{kitchen.name}</span>
-                                    <span className="text-xs text-muted-foreground">{kitchen.categories.join(', ')}</span>
-                                </div>
-                            </div>
-                        </SelectItem>
-                    )
-                })}
-            </SelectContent>
-        </Select>
-      </PageHeader>
+      />
       
-      {kitchenOrders.length > 0 ? (
+      {orders.length > 0 ? (
         <div className="flex-1 overflow-y-auto pt-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {kitchenOrders.map(order => (
+            {orders.map(order => (
                 <Card key={order.id} className="flex flex-col">
                 <CardHeader>
                     <CardTitle className="flex items-center justify-between">
@@ -257,7 +209,7 @@ export default function KDSPage() {
           <div className="text-center">
             <h2 className="text-2xl font-bold tracking-tight">No Active Orders</h2>
             <p className="text-muted-foreground">
-              New orders for {selectedKitchen} will appear here.
+              New orders will appear here.
             </p>
           </div>
         </div>
