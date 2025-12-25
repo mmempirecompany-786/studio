@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -48,6 +48,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { useAppData } from '@/lib/app-data';
+import { OrderReceipt } from './order-receipt';
+import { useReactToPrint } from 'react-to-print';
 
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -64,6 +66,12 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Sides: { icon: Donut, color: 'text-indigo-500' },
   Drinks: { icon: CupSoda, color: 'text-purple-500' },
   Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
+  Shawarma: { icon: Pizza, color: 'text-orange-500' },
+  Paratha: { icon: Donut, color: 'text-indigo-500' },
+  Soups: { icon: CupSoda, color: 'text-purple-500' },
+  'Fried Chicken': { icon: Beef, color: 'text-sky-500' },
+  Platters: { icon: Sandwich, color: 'text-lime-500' },
+  Pasta: { icon: Cookie, color: 'text-green-500' },
 };
 
 // Function to generate a short, random token
@@ -92,6 +100,11 @@ export default function POSPage() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   
   const currentUser = employees[0];
+
+  const receiptRef = useRef(null);
+  const handlePrint = useReactToPrint({
+      content: () => receiptRef.current,
+  });
 
   const allCategories = ['All', ...Array.from(
     new Set(initialMenuItems.map((item) => item.category))
@@ -214,15 +227,15 @@ export default function POSPage() {
         )
     );
   };
-
-  const handlePlaceOrder = () => {
+  
+  const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
       toast({
         variant: 'destructive',
         title: 'Empty Cart',
         description: 'Please add items to the cart before placing an order.',
       });
-      return;
+      return null;
     }
     const newOrder: Order = {
         id: `ORD-${Date.now()}`,
@@ -240,20 +253,63 @@ export default function POSPage() {
     };
 
     setOrders([newOrder, ...orders]);
-
-    toast({
-        title: 'Order Placed!',
-        description: `Order #${newOrder.token} has been sent to the kitchen.`,
-    });
     
-    // Reset state
-    setCart([]);
-    setSelectedArea(undefined);
-    setSelectedTable(undefined);
-    setCustomerName('');
-    setCustomerNumber('');
-    setCustomerAddress('');
+    if (clearCart) {
+        setCart([]);
+        setSelectedArea(undefined);
+        setSelectedTable(undefined);
+        setCustomerName('');
+        setCustomerNumber('');
+        setCustomerAddress('');
+    }
+
+    return newOrder;
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName]);
+
+  const handleSaveOrder = () => {
+    const newOrder = placeOrder(false); // don't clear cart
+    if (newOrder) {
+        toast({
+            title: 'Order Saved!',
+            description: `Order #${newOrder.token} has been saved but not finalized.`,
+        });
+    }
+  }
+
+  const handlePlaceOrder = () => {
+    const newOrder = placeOrder(true);
+    if (newOrder) {
+        toast({
+            title: 'Order Placed!',
+            description: `Order #${newOrder.token} has been sent to the kitchen.`,
+        });
+    }
   };
+
+  const handleOrderAndPrint = () => {
+      const newOrder = placeOrder(true);
+      if (newOrder) {
+          toast({
+              title: 'Order Placed & Printing!',
+              description: `Order #${newOrder.token} has been sent to the kitchen.`,
+          });
+          // Wait for state to update before printing
+          setTimeout(handlePrint, 100);
+      }
+  };
+
+  const handlePrintBill = () => {
+    if (cart.length === 0) {
+        toast({
+            variant: 'destructive',
+            title: 'Empty Cart',
+            description: 'Cannot print a bill for an empty cart.',
+        });
+        return;
+    }
+    handlePrint();
+  }
+
 
   const handleNewOrder = () => {
     setCart([]);
@@ -525,15 +581,18 @@ export default function POSPage() {
                 </div>
                 <Separator />
                 <div className="grid grid-cols-2 gap-2 w-full">
-                    <Button className="text-xs h-9">Save</Button>
+                    <Button className="text-xs h-9" onClick={handleSaveOrder}>Save</Button>
                     <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
-                    <Button className="text-xs h-9">Order &amp; Print Bill</Button>
-                    <Button className="text-xs h-9">Print Bill</Button>
+                    <Button className="text-xs h-9" onClick={handleOrderAndPrint}>Order &amp; Print Bill</Button>
+                    <Button className="text-xs h-9" onClick={handlePrintBill}>Print Bill</Button>
                 </div>
                 </CardFooter>
             )}
-          </Card>
+          </Card>>
         </div>
+      </div>
+      <div className="hidden">
+        <OrderReceipt ref={receiptRef} cart={cart} tax={tax} total={grandTotal} subtotal={subtotal} />
       </div>
     </div>
   );
