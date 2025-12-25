@@ -333,7 +333,7 @@ export default function POSPage() {
                 <div className="mt-2">
                   <Select value={selectedTable} onValueChange={setSelectedTable}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select area &amp; table..." />
+                      <SelectValue placeholder="Select area & table..." />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(tablesByArea).map(([area, areaTables]) => (
@@ -451,3 +451,6 @@ export default function POSPage() {
 
     
 
+
+
+    
