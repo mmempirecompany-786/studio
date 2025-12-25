@@ -17,7 +17,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { salesData } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon, Download, Printer } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
@@ -36,6 +36,16 @@ import { useState } from 'react';
 import { DateRange } from 'react-day-picker';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function ReportsPage() {
   const chartConfig = {
@@ -56,9 +66,20 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader
-        title="Sales Reports"
+        title="Summary Reports"
         description="View reports on sales, items, and revenue."
-      />
+      >
+        <div className="flex gap-2">
+          <Button variant="outline">
+            <Printer className="mr-2 h-4 w-4" />
+            Print
+          </Button>
+          <Button variant="outline">
+            <Download className="mr-2 h-4 w-4" />
+            Download
+          </Button>
+        </div>
+      </PageHeader>
 
       <Card className="mb-8">
         <CardHeader>
@@ -217,6 +238,35 @@ export default function ReportsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle>Sales by Item</CardTitle>
+          <CardDescription>
+            Detailed report of sales per item.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Item</TableHead>
+                <TableHead>Quantity Sold</TableHead>
+                <TableHead>Revenue</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {salesData.salesByItem.map((item) => (
+                <TableRow key={item.name}>
+                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell>{item.quantity}</TableCell>
+                  <TableCell>${item.revenue.toFixed(2)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </>
   );
 }
