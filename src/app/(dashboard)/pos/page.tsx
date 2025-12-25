@@ -588,7 +588,7 @@ export default function POSPage() {
                 </div>
                 </CardFooter>
             )}
-          </Card>>
+          </Card>
         </div>
       </div>
       <div className="hidden">
