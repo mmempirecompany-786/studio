@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -67,10 +67,14 @@ const TransactionSchema = z.object({
 type TransactionFormData = z.infer<typeof TransactionSchema>;
 
 export default function WalletPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setTransactions(initialTransactions);
+  }, []);
 
   const form = useForm<TransactionFormData>({
     resolver: zodResolver(TransactionSchema),

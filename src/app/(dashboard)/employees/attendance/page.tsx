@@ -37,10 +37,14 @@ export default function AttendancePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
-  const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([
-    { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
-    { id: 2, employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
-  ]);
+  const [attendanceLog, setAttendanceLog] = useState<AttendanceRecord[]>([]);
+  
+  useEffect(() => {
+    setAttendanceLog([
+      { id: 1, employeeName: 'Alice Johnson', time: new Date(Date.now() - 3 * 60 * 60 * 1000), status: 'Clocked In', method: 'Biometric' },
+      { id: 2, employeeName: 'Bob Williams', time: new Date(Date.now() - 2 * 60 * 60 * 1000), status: 'Clocked In', method: 'Fingerprint' },
+    ]);
+  }, []);
 
   useEffect(() => {
     const getCameraPermission = async () => {
