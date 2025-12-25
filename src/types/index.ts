@@ -8,7 +8,7 @@ export type MenuItemVariation = {
 export type MenuItem = {
   id: string;
   name: string;
-  category: "Burgers" | "Sides" | "Drinks" | "Desserts" | "Pizza" | "Wraps" | "Sandwich" | "Shakes" | "Deals" | "Fries" | "Milk Shake";
+  category: "Burgers" | "Sides" | "Drinks" | "Desserts" | "Pizza" | "Wraps" | "Sandwich" | "Shakes" | "Deals" | "Fries" | "Milk Shake" | "Shawarma" | "Paratha" | "Soups" | "Fried Chicken" | "Platters" | "Pasta";
   price: number;
   imageUrl: string;
   imageHint: string;
