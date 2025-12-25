@@ -247,30 +247,17 @@ export default function POSPage() {
 
   return (
     <div className="h-[calc(100vh-60px)] flex flex-col">
-      <PageHeader title="Point of Sale">
-        <div className="items-center gap-2 hidden md:flex">
-          {orderTypes.map((type) => (
-            <Button
-              key={type}
-              onClick={() => handleOrderTypeChange(type)}
-              variant={activeOrderType === type ? 'default' : 'ghost'}
-              size="sm"
-            >
-              {type}
-            </Button>
-          ))}
-        </div>
-      </PageHeader>
+      <PageHeader title="Point of Sale" />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-4">
             <Input
               placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="flex-1"
             />
-            <div className="items-center gap-2 flex md:hidden">
+            <div className="items-center gap-2 flex">
               {orderTypes.map((type) => (
                 <Button
                   key={type}
