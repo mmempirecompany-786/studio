@@ -140,6 +140,15 @@ export function SidebarNav() {
   useEffect(() => {
     setIsClient(true);
   }, []);
+  
+  const isLinkActive = (href: string, isParent = false) => {
+    if (!isClient) return false;
+    if (isParent) {
+       if (href === '/') return pathname === '/';
+       return pathname.startsWith(`${href}/`) || pathname === href;
+    }
+    return pathname === href;
+  };
 
   useEffect(() => {
     if (isClient) {
@@ -154,15 +163,6 @@ export function SidebarNav() {
     }
   }, [pathname, isClient]);
 
-  const isLinkActive = (href: string, isParent = false) => {
-    if (!isClient) return false; // Prevent mismatch on server
-    if (isParent) {
-       if (href === '/') return pathname === '/';
-       return pathname.startsWith(`${href}/`) || pathname === href;
-    }
-    return pathname === href;
-  };
-
   const handleCollapsibleChange = (href: string, isOpen: boolean) => {
     setOpenParents(prev => ({ ...prev, [href]: isOpen }));
   };
@@ -170,7 +170,7 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
-        const isParentActive = isLinkActive(item.href, true);
+        const isParentActive = isClient ? isLinkActive(item.href, true) : false;
 
         return item.subItems ? (
           <Collapsible
@@ -199,7 +199,7 @@ export function SidebarNav() {
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={isLinkActive(subItem.href)}
+                        isActive={isClient ? isLinkActive(subItem.href) : false}
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
@@ -215,7 +215,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={`${item.href}-${index}`}>
             <SidebarMenuButton
               asChild
-              isActive={isLinkActive(item.href)}
+              isActive={isClient ? isLinkActive(item.href) : false}
               tooltip={item.label}
             >
               <Link href={item.href}>
