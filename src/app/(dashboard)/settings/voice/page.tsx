@@ -77,13 +77,13 @@ type AlertConfig = {
 
 export const defaultSettings = {
     voice: 'vindemiatrix',
-    language: 'ur-PK',
+    language: 'en-US',
     autoPlay: true,
     repeatCount: 1,
     overdueMinutes: 1,
     order: {
-        newOrder: { enabled: false, message: 'نیا آرڈر, نمبر {orderId}' },
-        overdueOrder: { enabled: false, message: 'انتباہ: آرڈر نمبر {orderId} کو {minutes} منٹ سے زیادہ ہو گیا ہے۔' },
+        newOrder: { enabled: true, message: 'New order, number {orderId}' },
+        overdueOrder: { enabled: true, message: 'Warning: Order number {orderId} is overdue by {minutes} minutes.' },
     },
     general: {
         orderReady: { enabled: false, message: 'Order {orderId} is ready.' },
@@ -390,5 +390,3 @@ export default function VoiceSettingsPage() {
     </>
   );
 }
-
-    
