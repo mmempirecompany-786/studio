@@ -16,9 +16,15 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ImageIcon } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function GeneralSettingsPage() {
   const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/restaurantlogo/100/100');
+  const [restaurantName, setRestaurantName] = useState('FastFood Admin');
+  const [address, setAddress] = useState('123 Main St, Anytown, USA');
+  const [phone, setPhone] = useState('(123) 456-7890');
+  const [onlineOrdering, setOnlineOrdering] = useState(true);
+  const { toast } = useToast();
   
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -29,6 +35,13 @@ export default function GeneralSettingsPage() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleSaveChanges = () => {
+    toast({
+        title: "Settings Saved",
+        description: "Your general settings have been successfully updated.",
+    });
   };
 
   return (
@@ -66,21 +79,21 @@ export default function GeneralSettingsPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="restaurant-name">Restaurant Name</Label>
-            <Input id="restaurant-name" placeholder="Your restaurant's name" defaultValue="FastFood Admin" />
+            <Input id="restaurant-name" placeholder="Your restaurant's name" value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="restaurant-address">Address</Label>
-            <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" />
+            <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="restaurant-phone">Phone Number</Label>
-            <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" />
+            <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="flex items-center space-x-2">
-            <Switch id="online-ordering" defaultChecked />
+            <Switch id="online-ordering" checked={onlineOrdering} onCheckedChange={setOnlineOrdering} />
             <Label htmlFor="online-ordering">Accept Online Orders</Label>
           </div>
-          <Button>Save Changes</Button>
+          <Button onClick={handleSaveChanges}>Save Changes</Button>
         </CardContent>
       </Card>
     </>
