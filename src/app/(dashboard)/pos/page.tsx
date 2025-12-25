@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { menuItems } from '@/lib/data';
 import type { MenuItem, OrderItem } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ import {
   GlassWater,
   Grape,
   CakeSlice,
-  Donut
+  Donut,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -60,8 +60,30 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Shakes: { icon: IceCream, color: 'bg-fuchsia-500' },
 };
 
-const allCategories = Array.from(new Set(menuItems.map((item) => item.category)));
-const sortedCategories = ['Deals', 'Pizza', 'Wraps', 'Sandwich', 'Fries', 'Desserts', 'Milk Shake', ...allCategories.filter(c => !['Deals', 'Pizza', 'Wraps', 'Sandwich', 'Fries', 'Desserts', 'Milk Shake'].includes(c))];
+const allCategories = Array.from(
+  new Set(menuItems.map((item) => item.category))
+);
+const sortedCategories = [
+  'Deals',
+  'Pizza',
+  'Wraps',
+  'Sandwich',
+  'Fries',
+  'Desserts',
+  'Milk Shake',
+  ...allCategories.filter(
+    (c) =>
+      ![
+        'Deals',
+        'Pizza',
+        'Wraps',
+        'Sandwich',
+        'Fries',
+        'Desserts',
+        'Milk Shake',
+      ].includes(c)
+  ),
+];
 
 export default function POSPage() {
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -73,14 +95,19 @@ export default function POSPage() {
   const { toast } = useToast();
 
   const filteredMenuItems = menuItems.filter((item) => {
-    const categoryMatch = activeCategory === 'All' || item.category === activeCategory;
-    const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const categoryMatch =
+      activeCategory === 'All' || item.category === activeCategory;
+    const searchMatch = item.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
     return categoryMatch && searchMatch;
   });
 
   const addToCart = (item: MenuItem) => {
     setCart((prevCart) => {
-      const existingItem = prevCart.find((cartItem) => cartItem.menuItem.id === item.id);
+      const existingItem = prevCart.find(
+        (cartItem) => cartItem.menuItem.id === item.id
+      );
       if (existingItem) {
         return prevCart.map((cartItem) =>
           cartItem.menuItem.id === item.id
@@ -99,31 +126,38 @@ export default function POSPage() {
     );
   };
 
-  const updateQuantity = (itemId: string, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      removeFromCart(itemId);
-    } else {
-      setCart((prevCart) =>
-        prevCart.map((cartItem) =>
-          cartItem.menuItem.id === itemId
-            ? { ...cartItem, quantity: newQuantity }
-            : cartItem
-        )
-      );
-    }
+  const updateQuantity = (itemId: string, change: number) => {
+    setCart((prevCart) => {
+      const newCart = prevCart
+        .map((cartItem) => {
+          if (cartItem.menuItem.id === itemId) {
+            const newQuantity = cartItem.quantity + change;
+            return newQuantity > 0
+              ? { ...cartItem, quantity: newQuantity }
+              : null;
+          }
+          return cartItem;
+        })
+        .filter((item): item is OrderItem => item !== null);
+
+      return newCart;
+    });
   };
-  
+
   const handleNewOrder = () => {
     setCart([]);
     setDiscount(0);
     toast({
-        title: 'New Order Started',
-        description: 'The cart has been cleared.',
+      title: 'New Order Started',
+      description: 'The cart has been cleared.',
     });
   };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.menuItem.price * item.quantity, 0);
+  const subtotal = cart.reduce(
+    (sum, item) => sum + item.menuItem.price * item.quantity,
+    0
+  );
   const taxAmount = (subtotal - discount) * (tax / 100);
   const grandTotal = subtotal - discount + taxAmount;
 
@@ -172,21 +206,31 @@ export default function POSPage() {
                 <div className="flex space-x-2 pb-2">
                   {sortedCategories.map((category) => {
                     const Icon = categoryIcons[category]?.icon;
-                    const color = categoryIcons[category]?.color || 'bg-gray-500';
+                    const color =
+                      categoryIcons[category]?.color || 'bg-gray-500';
                     return Icon ? (
                       <Button
                         key={category}
-                        variant={activeCategory === category ? 'default' : 'secondary'}
+                        variant={
+                          activeCategory === category ? 'default' : 'secondary'
+                        }
                         onClick={() => setActiveCategory(category)}
                         className={cn(
-                          "flex flex-col h-auto p-3 gap-1 aspect-square justify-center items-center shrink-0 w-24",
-                           activeCategory !== category && 'shadow-inner'
+                          'flex flex-col h-auto p-3 gap-1 aspect-square justify-center items-center shrink-0 w-24',
+                          activeCategory !== category && 'shadow-inner'
                         )}
                       >
-                        <div className={cn("w-12 h-12 rounded-lg flex items-center justify-center text-white", color)}>
+                        <div
+                          className={cn(
+                            'w-12 h-12 rounded-lg flex items-center justify-center text-white',
+                            color
+                          )}
+                        >
                           <Icon className="h-7 w-7" />
                         </div>
-                        <span className="text-xs mt-1 font-medium">{category}</span>
+                        <span className="text-xs mt-1 font-medium">
+                          {category}
+                        </span>
                       </Button>
                     ) : null;
                   })}
@@ -197,7 +241,11 @@ export default function POSPage() {
               <ScrollArea className="h-full">
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                   {filteredMenuItems.map((item) => (
-                    <Card key={item.id} className="overflow-hidden cursor-pointer group" onClick={() => addToCart(item)}>
+                    <Card
+                      key={item.id}
+                      className="overflow-hidden cursor-pointer group"
+                      onClick={() => addToCart(item)}
+                    >
                       <CardHeader className="p-0 relative">
                         <Image
                           src={item.imageUrl}
@@ -210,8 +258,12 @@ export default function POSPage() {
                         <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
                       </CardHeader>
                       <CardContent className="p-2 text-center">
-                        <h3 className="text-sm font-medium truncate">{item.name}</h3>
-                        <p className="text-xs text-muted-foreground">${item.price.toFixed(2)}</p>
+                        <h3 className="text-sm font-medium truncate">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          ${item.price.toFixed(2)}
+                        </p>
                       </CardContent>
                     </Card>
                   ))}
@@ -228,87 +280,103 @@ export default function POSPage() {
                 <Button asChild variant="outline" className="text-xs h-9">
                   <Link href="/orders/pending">Pending Orders</Link>
                 </Button>
-                <Button variant="outline" className="text-xs h-9" onClick={handleNewOrder}>New Order</Button>
+                <Button
+                  variant="outline"
+                  className="text-xs h-9"
+                  onClick={handleNewOrder}
+                >
+                  New Order
+                </Button>
                 <Button asChild variant="outline" className="text-xs h-9">
                   <Link href="/orders/complete">Completed</Link>
                 </Button>
               </div>
-              <Button className="w-full mt-2" onClick={() => window.location.reload()}>Reload Screen</Button>
+              <Button
+                className="w-full mt-2"
+                onClick={() => window.location.reload()}
+              >
+                Reload Screen
+              </Button>
             </CardHeader>
             <CardContent className="flex-1 p-0 overflow-y-auto">
               <ScrollArea className="h-full">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="px-2 py-1">Item</TableHead>
-                      <TableHead className="px-2 py-1 w-16">Qty</TableHead>
-                      <TableHead className="px-2 py-1">Price</TableHead>
-                      <TableHead className="px-2 py-1 text-right">Del</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {cart.length > 0 ? (
-                      cart.map((item) => (
-                        <TableRow key={item.menuItem.id}>
-                          <TableCell className="font-medium truncate max-w-24 px-2 py-1">{item.menuItem.name}</TableCell>
-                          <TableCell className="px-2 py-1">
-                            <Input
-                              type="number"
-                              min="1"
-                              value={item.quantity}
-                              onChange={(e) => updateQuantity(item.menuItem.id, parseInt(e.target.value) || 1)}
-                              className="h-8 w-14"
-                            />
-                          </TableCell>
-                          <TableCell className="px-2 py-1">{item.menuItem.price.toFixed(2)}</TableCell>
-                          <TableCell className="text-right px-2 py-1">
+                <div className="p-2 space-y-2">
+                  {cart.length > 0 ? (
+                    cart.map((item) => (
+                      <Card key={item.menuItem.id} className="p-2">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <p className="font-medium text-sm truncate">
+                              {item.menuItem.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              ${item.menuItem.price.toFixed(2)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
                             <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => updateQuantity(item.menuItem.id, -1)}
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </Button>
+                            <span className="font-bold text-sm w-4 text-center">{item.quantity}</span>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => updateQuantity(item.menuItem.id, 1)}
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                           <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
                               onClick={() => removeFromCart(item.menuItem.id)}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">Your cart is empty.</TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
+                        </div>
+                      </Card>
+                    ))
+                  ) : (
+                    <div className="text-center h-24 flex items-center justify-center">
+                      <p>Your cart is empty.</p>
+                    </div>
+                  )}
+                </div>
               </ScrollArea>
             </CardContent>
             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
-              <div className="w-full p-2 space-y-1 text-sm">
-                <div className="flex justify-between">
-                  <span>Total Items & Qty:</span>
-                  <span>{cart.length} ({totalQuantity})</span>
+               <div className="w-full p-2 space-y-2 text-sm">
+                <div className="flex justify-between font-medium">
+                    <span>Subtotal</span>
+                    <span>${subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Sub Total:</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                 <div className="flex justify-between items-center text-muted-foreground">
+                  <span>Discount</span>
+                  <div className='flex items-center gap-2'>
+                    <span>$</span>
+                    <Input 
+                        type="number"
+                        value={discount}
+                        onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                        className="h-8 w-20"
+                    />
+                  </div>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span>Discount:</span>
-                  <Input 
-                    type="number"
-                    value={discount}
-                    onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                    className="h-8 w-20 text-right"
-                  />
-                </div>
-                <div className="flex justify-between">
-                  <span>Tax ({tax}%):</span>
+                 <div className="flex justify-between text-muted-foreground">
+                  <span>Tax ({tax}%)</span>
                   <span>${taxAmount.toFixed(2)}</span>
                 </div>
                 <Separator className="my-2" />
                 <div className="flex justify-between font-bold text-lg">
-                  <span>Grand Total:</span>
+                  <span>Total</span>
                   <span>${grandTotal.toFixed(2)}</span>
                 </div>
               </div>
@@ -319,8 +387,10 @@ export default function POSPage() {
                 <Button className="text-xs h-9">Print Bill</Button>
               </div>
               <div className="grid grid-cols-1 gap-2 w-full">
-                <Button className="col-span-1">Order & Print Bill</Button>
-                <Button className="bg-blue-500 hover:bg-blue-600 text-white text-lg font-bold h-12">Paid Bill</Button>
+                <Button>Order & Print Bill</Button>
+                <Button className="bg-green-600 hover:bg-green-700 text-white text-lg font-bold h-12">
+                  Charge ${grandTotal.toFixed(2)}
+                </Button>
               </div>
             </CardFooter>
           </Card>
