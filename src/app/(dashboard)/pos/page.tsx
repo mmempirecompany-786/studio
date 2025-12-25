@@ -207,6 +207,36 @@ export default function POSPage() {
     setSelectedTable(undefined);
   }
 
+  const handleAutoDetectLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          const mapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+          setCustomerLocation(mapsUrl);
+          toast({
+            title: 'Location Detected',
+            description: 'Customer location has been set.',
+          });
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          toast({
+            variant: "destructive",
+            title: "Location Error",
+            description: "Could not detect location. Please enter manually.",
+          });
+        }
+      );
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Geolocation Not Supported",
+        description: "Your browser does not support geolocation.",
+      });
+    }
+  };
+
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce(
     (sum, item) => sum + item.menuItem.price * item.quantity,
@@ -391,7 +421,7 @@ export default function POSPage() {
                     <Label htmlFor="delivery-location">Location</Label>
                      <div className="relative">
                         <Input id="delivery-location" placeholder="Location URL or Details" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} className="pr-10" />
-                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7">
+                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={handleAutoDetectLocation}>
                             <MapPin className="h-4 w-4" />
                         </Button>
                     </div>
