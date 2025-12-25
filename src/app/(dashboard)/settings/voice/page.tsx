@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -79,8 +80,8 @@ export const defaultSettings = {
     language: 'ur-PK',
     overdueMinutes: 1,
     order: {
-        newOrder: { enabled: true, message: 'نیا آرڈر, نمبر {orderId}' },
-        overdueOrder: { enabled: true, message: 'انتباہ: آرڈر نمبر {orderId} کو {minutes} منٹ سے زیادہ ہو گیا ہے۔' },
+        newOrder: { enabled: false, message: 'نیا آرڈر, نمبر {orderId}' },
+        overdueOrder: { enabled: false, message: 'انتباہ: آرڈر نمبر {orderId} کو {minutes} منٹ سے زیادہ ہو گیا ہے۔' },
     },
     general: {
         orderReady: { enabled: false, message: 'Order {orderId} is ready.' },
