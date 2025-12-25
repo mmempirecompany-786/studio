@@ -32,6 +32,7 @@ import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   <div className="flex justify-between items-center text-sm">
@@ -61,21 +62,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
              <span>Order #{order.token}</span>
              <span className="font-normal text-xs text-muted-foreground -mt-1">{order.id}</span>
           </div>
-           <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon">
-                    <QrCode className="h-5 w-5" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Order Token for #{order.token}</DialogTitle>
-                </DialogHeader>
-                <div className="flex items-center justify-center p-4 bg-white">
-                  <QRCode value={order.id} size={256} />
-                </div>
-              </DialogContent>
-            </Dialog>
+           <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
         </CardTitle>
         <div className="flex justify-between text-sm">
           <CardDescription>
