@@ -72,6 +72,7 @@ export default function CompletedPaymentsPage() {
                     <TableRow>
                         <TableHead>Order ID</TableHead>
                         <TableHead>Customer</TableHead>
+                        <TableHead>Staff</TableHead>
                         <TableHead>Date</TableHead>
                         <TableHead>Total Amount</TableHead>
                         <TableHead>Payment Status</TableHead>
@@ -86,6 +87,9 @@ export default function CompletedPaymentsPage() {
                             <TableRow key={order.id}>
                                 <TableCell className="font-medium">{order.id.split('-')[1]}</TableCell>
                                 <TableCell>{order.customerName}</TableCell>
+                                <TableCell>
+                                    <div className="font-medium capitalize">{order.employeeRole}: {order.employeeName}</div>
+                                </TableCell>
                                 <TableCell><OrderDate date={order.createdAt} /></TableCell>
                                 <TableCell>${order.total.toFixed(2)}</TableCell>
                                 <TableCell>
@@ -115,7 +119,7 @@ export default function CompletedPaymentsPage() {
                         ))
                     ) : (
                          <TableRow>
-                            <TableCell colSpan={6} className="h-24 text-center">
+                            <TableCell colSpan={7} className="h-24 text-center">
                                 No completed payments yet.
                             </TableCell>
                         </TableRow>
