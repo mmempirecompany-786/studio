@@ -19,6 +19,7 @@ import {
   ClipboardList,
   Wallet,
   CreditCard,
+  CookingPot,
 } from 'lucide-react';
 
 import {

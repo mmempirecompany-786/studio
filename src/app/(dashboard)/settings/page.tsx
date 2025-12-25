@@ -15,6 +15,7 @@ import {
   Shield,
   Speaker,
   ClipboardList,
+  CookingPot,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -30,6 +31,12 @@ const settingsLinks = [
     title: 'General',
     description: "Manage general application settings.",
     icon: Cog,
+  },
+  {
+    href: '/settings/kds',
+    title: 'KDS Management',
+    description: 'Manage kitchen display systems.',
+    icon: CookingPot,
   },
   {
     href: '/settings/email',
