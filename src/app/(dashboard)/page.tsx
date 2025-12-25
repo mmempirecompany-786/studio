@@ -44,7 +44,12 @@ import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 import type { Order } from "@/types";
 
 export default function Dashboard() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    // Set initial data on the client to avoid hydration mismatch
+    setOrders(initialOrders);
+  }, []);
 
   const recentOrders = orders.slice(0, 5);
 
