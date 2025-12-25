@@ -27,7 +27,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import QRCode from "react-qr-code";
-import { QrCode, ChefHat, Clock, Utensils, CheckCircle } from 'lucide-react';
+import { QrCode, ChefHat, Clock, Utensils, CheckCircle, User, Armchair, Map } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
@@ -61,15 +61,27 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
         <CardTitle className="flex justify-between items-start text-lg">
           <div className="grid gap-1">
              <span className="text-base">Order {order.token}</span>
+             <span className="text-xs font-mono text-muted-foreground">ID: {order.id}</span>
           </div>
            <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
         </CardTitle>
-        <div className="flex justify-between text-sm">
-          <CardDescription>
-            {order.customerName}
-             {table && ` (${table.area} - ${table.name})`}
-          </CardDescription>
-          {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+        <div className="grid gap-2 text-sm text-muted-foreground">
+             {table && (
+                <div className="flex items-center gap-2">
+                    <Armchair className="h-4 w-4" />
+                    <span>{table.name} ({table.area})</span>
+                </div>
+            )}
+             {order.employeeName && (
+                <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    <span>{order.employeeName}</span>
+                </div>
+            )}
+            <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4" />
+                <span>{timeAgo}</span>
+            </div>
         </div>
       </CardHeader>
       <CardContent className="flex-1">
@@ -80,10 +92,6 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-2">
-         <div className="flex text-xs text-muted-foreground items-center justify-end w-full">
-            <Clock className="h-3 w-3 mr-1" />
-            <span>{timeAgo}</span>
-        </div>
         {order.status === 'New' && (
             <Button className="w-full" onClick={() => onUpdateStatus(order.id, 'In Progress')}>
                 <Utensils className="mr-2 h-4 w-4" /> Start Cooking
