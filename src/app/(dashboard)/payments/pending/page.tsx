@@ -17,16 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MoreHorizontal } from 'lucide-react';
 import { orders as allOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
@@ -75,9 +67,7 @@ export default function PendingPaymentsPage() {
                         <TableHead>Customer</TableHead>
                         <TableHead>Total Amount</TableHead>
                         <TableHead>Payment Status</TableHead>
-                        <TableHead>
-                            <span className="sr-only">Actions</span>
-                        </TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -92,24 +82,13 @@ export default function PendingPaymentsPage() {
                                         {order.paymentStatus}
                                     </Badge>
                                 </TableCell>
-                                <TableCell className='text-right'>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button size="icon" variant="ghost">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Toggle menu</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'Paid')}>
-                                                Mark as Paid
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleCancelOrder(order.id)} className="text-destructive">
-                                                Cancel Order
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                <TableCell className='text-right space-x-2'>
+                                    <Button size="sm" onClick={() => handleStatusChange(order.id, 'Paid')}>
+                                        Paid
+                                    </Button>
+                                    <Button size="sm" variant="destructive" onClick={() => handleCancelOrder(order.id)}>
+                                        Cancel
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))
