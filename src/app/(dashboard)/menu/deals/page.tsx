@@ -60,7 +60,12 @@ export default function MenuDealsPage() {
                     <CardTitle className="text-base truncate">{deal.name}</CardTitle>
                   </CardHeader>
                   <CardFooter className="p-4 pt-0">
-                    <p className="font-semibold text-lg">${deal.price.toFixed(2)}</p>
+                    <p className="font-semibold text-lg">
+                        {deal.variations && deal.variations.length > 0
+                          ? `From $${Math.min(...deal.variations.map(v => v.price)).toFixed(2)}`
+                          : `$${deal.price.toFixed(2)}`
+                        }
+                    </p>
                   </CardFooter>
                 </Card>
               ))}
