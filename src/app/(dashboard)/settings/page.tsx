@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -29,6 +30,12 @@ const settingsLinks = [
     title: 'General',
     description: "Manage general application settings.",
     icon: Cog,
+  },
+  {
+    href: '/settings/kds',
+    title: 'KDS',
+    description: 'Manage Kitchen Display System.',
+    icon: ClipboardList,
   },
   {
     href: '/settings/email',
