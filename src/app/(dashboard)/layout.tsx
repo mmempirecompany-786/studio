@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { CircleUser, Search } from "lucide-react";
@@ -25,6 +26,7 @@ import { Icons } from "@/components/icons";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { employees } from "@/lib/data";
+import { VoiceNotificationManager } from "@/components/voice-notification-manager";
 
 // Simulate a logged-in user
 const currentUser = employees[2]; // Charlie Brown (Cashier)
@@ -102,6 +104,7 @@ export default function DashboardLayout({
           {children}
         </main>
       </SidebarInset>
+      <VoiceNotificationManager />
     </SidebarProvider>
   );
 }

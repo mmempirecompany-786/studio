@@ -61,7 +61,7 @@ export const voices = [
 
 export const generalAlerts: { id: keyof typeof defaultSettings.general, label: string }[] = [
     { id: 'orderReady', label: 'Order Ready' },
-    { id: 'orderServe', label: 'Order Serve' },
+    { id: 'orderServed', label: 'Order Served' },
     { id: 'orderComplete', label: 'Order Complete' },
     { id: 'stockSend', label: 'Stock Send' },
     { id: 'stockReceive', label: 'Stock Receive' },
@@ -85,7 +85,7 @@ export const defaultSettings = {
     },
     general: {
         orderReady: { enabled: false, message: 'Order {orderId} is ready.' },
-        orderServe: { enabled: false, message: 'Order {orderId} is being served.' },
+        orderServed: { enabled: false, message: 'Order {orderId} has been served.' },
         orderComplete: { enabled: false, message: 'Order {orderId} is complete.' },
         stockSend: { enabled: false, message: 'Stock has been sent.' },
         stockReceive: { enabled: false, message: 'Stock has been received.' },
@@ -159,12 +159,18 @@ export default function VoiceSettingsPage() {
     const storedSettings = localStorage.getItem('voiceSettings');
     if (storedSettings) {
       // Merge with default settings to ensure new fields are present
-      setSettings(prevSettings => ({
+      try {
+        const parsed = JSON.parse(storedSettings);
+         setSettings(prevSettings => ({
           ...defaultSettings,
-          ...JSON.parse(storedSettings),
-          order: { ...defaultSettings.order, ...JSON.parse(storedSettings).order },
-          general: { ...defaultSettings.general, ...JSON.parse(storedSettings).general },
+          ...parsed,
+          order: { ...defaultSettings.order, ...parsed.order },
+          general: { ...defaultSettings.general, ...parsed.general },
       }));
+      } catch(e) {
+        console.error("Failed to parse voice settings, using defaults.", e);
+        setSettings(defaultSettings);
+      }
     }
   }, []);
 
@@ -266,13 +272,13 @@ export default function VoiceSettingsPage() {
                             </div>
                             <Switch
                                 id={alert.id}
-                                checked={settings.general[alert.id].enabled}
+                                checked={settings.general[alert.id]?.enabled || false}
                                 onCheckedChange={(value) => handleSettingChange('general', alert.id, 'enabled', value)}
                             />
                         </div>
                         <div className='space-y-2'>
                             <Label htmlFor={`${alert.id}-message`}>{alert.label} Message</Label>
-                            <Input id={`${alert.id}-message`} value={settings.general[alert.id].message} onChange={(e) => handleSettingChange('general', alert.id, 'message', e.target.value)} />
+                            <Input id={`${alert.id}-message`} value={settings.general[alert.id]?.message || ''} onChange={(e) => handleSettingChange('general', alert.id, 'message', e.target.value)} />
                         </div>
                     </div>
                 ))}
