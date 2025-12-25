@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -21,9 +21,10 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import QRCode from "react-qr-code";
-import { QrCode } from 'lucide-react';
+import { QrCode, ChefHat } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 const kitchens = [
     { id: 'k1', name: 'Main Kitchen' },
@@ -106,6 +107,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
 
 export default function KDSPage() {
   const { orders, setOrders } = useAppData();
+  const [selectedKitchen, setSelectedKitchen] = useState(kitchens[0].id);
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
@@ -117,65 +119,76 @@ export default function KDSPage() {
     });
   };
 
+  const kitchenOrders = orders.filter(o => 
+    (o.status === 'New' || o.status === 'In Progress') &&
+    o.items.some(i => i.menuItem.kitchenId === selectedKitchen)
+  );
+  const newOrders = kitchenOrders.filter(o => o.status === 'New');
+  const inProgressOrders = kitchenOrders.filter(o => o.status === 'In Progress');
+
   return (
     <div className="flex flex-col h-[calc(100vh-60px)]">
       <PageHeader
         title="Kitchen Display System"
         description="Live view of incoming orders for kitchen staff."
       />
-      <ScrollArea className="flex-1 -mt-8">
-        <div className="flex gap-8 items-start p-4">
-          {kitchens.map(kitchen => {
-            const kitchenOrders = orders.filter(o => 
-              (o.status === 'New' || o.status === 'In Progress') &&
-              o.items.some(i => i.menuItem.kitchenId === kitchen.id)
-            );
-            const newOrders = kitchenOrders.filter(o => o.status === 'New');
-            const inProgressOrders = kitchenOrders.filter(o => o.status === 'In Progress');
-
-            return (
-              <div key={kitchen.id} className="flex-shrink-0 w-[600px] space-y-4">
-                <h2 className="text-xl font-bold text-center">{kitchen.name}</h2>
-                <div className="grid grid-cols-2 gap-4 items-start">
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-center">New</h3>
-                         {newOrders.length > 0 ? (
-                            <div className="grid gap-4">
-                                {newOrders.map(order => (
-                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
-                                ))}
-                            </div>
-                        ) : (
-                            <Card className="flex flex-col items-center justify-center h-48 border-dashed">
-                                <CardContent className="text-center p-6">
-                                    <p className="text-muted-foreground">No new orders.</p>
-                                </CardContent>
-                            </Card>
-                        )}
-                    </div>
-                     <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-center">In Progress</h3>
-                         {inProgressOrders.length > 0 ? (
-                            <div className="grid gap-4">
-                                {inProgressOrders.map(order => (
-                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
-                                ))}
-                            </div>
-                        ) : (
-                             <Card className="flex flex-col items-center justify-center h-48 border-dashed">
-                                <CardContent className="text-center p-6">
-                                    <p className="text-muted-foreground">No orders in progress.</p>
-                                </CardContent>
-                            </Card>
-                        )}
-                    </div>
+      <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-8 flex-1 -mt-8 overflow-hidden">
+        <aside className="hidden md:flex flex-col gap-4 border-r pr-4">
+            <h2 className="text-lg font-semibold tracking-tight">Kitchens</h2>
+            <div className="flex flex-col gap-2">
+                {kitchens.map(kitchen => (
+                    <Button 
+                        key={kitchen.id}
+                        variant={selectedKitchen === kitchen.id ? 'secondary' : 'ghost'}
+                        className="justify-start"
+                        onClick={() => setSelectedKitchen(kitchen.id)}
+                    >
+                       <ChefHat className="mr-2 h-4 w-4" />
+                       {kitchen.name}
+                    </Button>
+                ))}
+            </div>
+        </aside>
+        
+        <main className="overflow-hidden">
+           <ScrollArea className="h-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 pr-0">
+                <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-center">New</h3>
+                     {newOrders.length > 0 ? (
+                        <div className="grid gap-4">
+                            {newOrders.map(order => (
+                                <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
+                            ))}
+                        </div>
+                    ) : (
+                        <Card className="flex flex-col items-center justify-center h-48 border-dashed">
+                            <CardContent className="text-center p-6">
+                                <p className="text-muted-foreground">No new orders.</p>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+                 <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-center">In Progress</h3>
+                     {inProgressOrders.length > 0 ? (
+                        <div className="grid gap-4">
+                            {inProgressOrders.map(order => (
+                                <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
+                            ))}
+                        </div>
+                    ) : (
+                         <Card className="flex flex-col items-center justify-center h-48 border-dashed">
+                            <CardContent className="text-center p-6">
+                                <p className="text-muted-foreground">No orders in progress.</p>
+                            </CardContent>
+                        </Card>
+                    )}
+                </div>
+            </div>
+           </ScrollArea>
+        </main>
+      </div>
     </div>
   );
 }
