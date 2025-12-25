@@ -144,28 +144,30 @@ export function SidebarNav() {
   useEffect(() => {
     setIsClient(true);
   }, []);
-  
+
   const isLinkActive = (href: string, isParent = false) => {
     if (isParent) {
-       if (href === '/') return pathname === '/';
-       return pathname.startsWith(`${href}/`) || pathname === href;
+      if (href === '/') return pathname === '/';
+      return pathname.startsWith(`${href}/`) || pathname === href;
     }
     return pathname === href;
   };
 
   useEffect(() => {
-    const newOpenParents: Record<string, boolean> = {};
-    navItems.forEach((item) => {
-      if (item.subItems) {
+    if (isClient) {
+      const newOpenParents: Record<string, boolean> = {};
+      navItems.forEach((item) => {
+        if (item.subItems) {
           const isActive = isLinkActive(item.href, true);
           newOpenParents[item.href] = isActive;
-      }
-    });
-    setOpenParents(newOpenParents);
-  }, [pathname]);
+        }
+      });
+      setOpenParents(newOpenParents);
+    }
+  }, [pathname, isClient]);
 
   const handleCollapsibleChange = (href: string, isOpen: boolean) => {
-    setOpenParents(prev => ({ ...prev, [href]: isOpen }));
+    setOpenParents((prev) => ({ ...prev, [href]: isOpen }));
   };
   
   if (!isClient) {
