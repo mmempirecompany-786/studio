@@ -39,15 +39,6 @@ import { useEffect, useState } from 'react';
 export const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pos', label: 'POS', icon: Grid },
-  {
-    href: '/tables',
-    label: 'Area/Table',
-    icon: Tablet,
-    subItems: [
-      { href: '/tables/floors', label: 'Floors' },
-      { href: '/tables/tables', label: 'Tables' },
-    ],
-  },
   { href: '/kds', label: 'KDS', icon: CookingPot },
   {
     href: '/menu',
@@ -58,6 +49,15 @@ export const navItems = [
       { href: '/menu/categories', label: 'Categories' },
       { href: '/menu/deals', label: 'Deals' },
       { href: '/menu/modifiers', label: 'Modifier Groups' },
+    ],
+  },
+  {
+    href: '/tables',
+    label: 'Area/Table',
+    icon: Tablet,
+    subItems: [
+      { href: '/tables/floors', label: 'Floors' },
+      { href: '/tables/tables', label: 'Tables' },
     ],
   },
   {
@@ -114,6 +114,19 @@ export const navItems = [
     href: '/settings',
     label: 'Settings',
     icon: Settings,
+    subItems: [
+        { href: '/settings/general', label: 'General' },
+        { href: '/settings/email', label: 'Email' },
+        { href: '/settings/printer', label: 'Printer' },
+        { href: '/settings/notifications', label: 'Notifications' },
+        { href: '/settings/voice', label: 'Voice' },
+        { href: '/settings/order-types', label: 'Order Types' },
+        { href: '/settings/invoice', label: 'Invoice' },
+        { href: '/settings/payment', label: 'Payment Gateway' },
+        { href: '/settings/popups', label: 'Popups' },
+        { href: '/settings/security', label: 'Security' },
+        { href: '/settings/kds', label: 'KDS Management'},
+    ]
   },
 ];
 
@@ -146,6 +159,7 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
+        const isSettings = item.href === '/settings';
         return item.subItems ? (
           <Collapsible
             key={`${item.href}-${index}`}
@@ -171,12 +185,12 @@ export function SidebarNav() {
                 </SidebarMenuButton>
               </CollapsibleTrigger>
               <CollapsibleContent>
-                <SidebarMenuSub>
+                 <SidebarMenuSub>
                   {item.subItems.map((subItem) => (
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={pathname === subItem.href}
+                        isActive={pathname === subItem.href || (isSettings && pathname.startsWith(subItem.href)) }
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
