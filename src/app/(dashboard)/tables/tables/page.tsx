@@ -53,7 +53,7 @@ import { cn } from '@/lib/utils';
 import { useAppData } from '@/lib/app-data';
 
 export default function TablesPage() {
-  const { tables, setTables, orders, floors } = useAppData();
+  const { tables, setTables, floors } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTable, setEditingTable] = useState<TableType | null>(null);
 
@@ -61,12 +61,6 @@ export default function TablesPage() {
   const [tableArea, setTableArea] = useState('');
   const [tableCapacity, setTableCapacity] = useState(0);
   const [tableStatus, setTableStatus] = useState<TableType['status']>('Available');
-
-  const activeOrderTableIds = new Set(
-    orders
-      .filter(order => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
-      .map(order => order.tableId)
-  );
 
   const handleSaveTable = () => {
     if (tableName.trim() && tableArea && tableCapacity > 0) {
@@ -153,8 +147,7 @@ export default function TablesPage() {
                 </TableHeader>
                 <TableBody>
                     {tables.map(table => {
-                        const isOccupied = activeOrderTableIds.has(table.id);
-                        const status = isOccupied ? 'Occupied' : table.status;
+                        const status: TableType['status'] = 'Available';
                         
                         return (
                         <TableRow key={table.id}>
@@ -163,13 +156,9 @@ export default function TablesPage() {
                             <TableCell>{table.capacity}</TableCell>
                             <TableCell>
                                 <Badge 
-                                    variant={
-                                        status === 'Available' ? 'default' : 
-                                        status === 'Occupied' ? 'destructive' : 
-                                        'secondary'
-                                    }
+                                    variant='default'
                                     className={cn(
-                                        status === 'Available' && 'bg-green-500 hover:bg-green-600',
+                                        'bg-green-500 hover:bg-green-600',
                                         'capitalize'
                                     )}
                                 >

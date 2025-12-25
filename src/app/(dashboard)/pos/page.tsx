@@ -90,8 +90,7 @@ export default function POSPage() {
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [activeOrderTableIds, setActiveOrderTableIds] = useState(new Set<string>());
-
+  
   const currentUser = employees[0];
 
   const allCategories = ['All', ...Array.from(
@@ -140,14 +139,6 @@ export default function POSPage() {
     });
     setMenuItems(flattenedItems);
   }, [initialMenuItems]);
-
-  useEffect(() => {
-    setActiveOrderTableIds(new Set(
-      orders
-        .filter((order: Order) => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
-        .map((order: Order) => order.tableId!)
-    ));
-  }, [orders]);
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -430,17 +421,13 @@ export default function POSPage() {
                                 <SelectValue placeholder="Select Table" />
                             </SelectTrigger>
                             <SelectContent>
-                                {tablesInSelectedArea.map(table => {
-                                    const isOccupied = activeOrderTableIds.has(table.id);
-                                    return (
-                                        <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
-                                            <div className="flex items-center justify-between w-full">
-                                                <span>{table.name}</span>
-                                                {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
-                                            </div>
-                                        </SelectItem>
-                                    );
-                                })}
+                                {tablesInSelectedArea.map(table => (
+                                    <SelectItem key={table.id} value={table.id}>
+                                        <div className="flex items-center justify-between w-full">
+                                            <span>{table.name}</span>
+                                        </div>
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
