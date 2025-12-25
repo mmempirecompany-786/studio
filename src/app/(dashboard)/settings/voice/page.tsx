@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -101,7 +101,7 @@ export default function VoiceSettingsPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
-  const handleSettingChange = (
+  const handleSettingChange = useCallback((
     category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes',
     key: string,
     field: 'enabled' | 'message',
@@ -124,7 +124,7 @@ export default function VoiceSettingsPage() {
             }
         }
     }));
-};
+}, []);
 
   const handleTestVoice = async () => {
     if (!testMessage) {

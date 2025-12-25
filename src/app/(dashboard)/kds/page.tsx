@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { defaultSettings, voices } from '../settings/voice/page';
+import { defaultSettings } from '../settings/voice/page';
 
 function OrderTimer({
   createdAt,
@@ -80,9 +80,9 @@ export default function KDSPage() {
 
   // NOTE: In a real app, these settings would be fetched from a persistent store.
   const [voiceSettings, setVoiceSettings] = useState(defaultSettings);
-  const [overdueMinutes, setOverdueMinutes] = useState(1);
+  const overdueMinutes = voiceSettings.overdueMinutes;
 
-  const playAudio = async (text: string, voice: string) => {
+  const playAudio = useCallback(async (text: string, voice: string) => {
     try {
         const { media } = await textToSpeech(text, voice);
         if (media && audioRef.current) {
@@ -92,15 +92,15 @@ export default function KDSPage() {
     } catch (error) {
         console.error("Failed to generate or play voice notification", error);
     }
-  };
+  }, []);
 
 
-  const announceNewOrder = (orderId: string) => {
+  const announceNewOrder = useCallback((orderId: string) => {
     if (voiceSettings.order.newOrder.enabled) {
         const message = voiceSettings.order.newOrder.message.replace('{orderId}', orderId.split('-')[1]);
         playAudio(message, voiceSettings.voice);
     }
-  };
+  }, [voiceSettings, playAudio]);
 
   useEffect(() => {
     const newOrderPool = initialOrders.filter(o => !orders.some(existing => existing.id === o.id));
@@ -118,8 +118,7 @@ export default function KDSPage() {
     }, 30000); 
 
     return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voiceSettings]);
+  }, [orders, announceNewOrder]);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
@@ -135,14 +134,14 @@ export default function KDSPage() {
     });
   };
 
-  const handleOverdueOrder = (orderId: string) => {
+  const handleOverdueOrder = useCallback((orderId: string) => {
      if (voiceSettings.order.overdueOrder.enabled) {
         const message = voiceSettings.order.overdueOrder.message
             .replace('{orderId}', orderId.split('-')[1])
             .replace('{minutes}', overdueMinutes.toString());
         playAudio(message, voiceSettings.voice);
     }
-  };
+  }, [voiceSettings, overdueMinutes, playAudio]);
   
   const activeKitchenCategories = kitchens.find(k => k.name === selectedKitchen)?.categories || [];
 
