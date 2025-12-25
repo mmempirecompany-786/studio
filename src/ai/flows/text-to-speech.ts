@@ -54,7 +54,7 @@ const textToSpeechFlow = ai.defineFlow(
     if (!process.env.GEMINI_API_KEY) {
       console.warn("Skipping TTS: GEMINI_API_KEY is not set.");
       // Return empty media to avoid breaking the audio player.
-      return { media: '' };
+      return { media: 'data:audio/wav;base64,' };
     }
 
     const { media } = await ai.generate({

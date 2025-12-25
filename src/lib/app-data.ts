@@ -1,6 +1,6 @@
 
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup } from "@/types";
 
 const APP_DATA_KEY = 'fastfood-admin-data';
@@ -172,26 +172,24 @@ const getInitialData = (): AppData => {
     try {
       const parsedData = JSON.parse(savedData);
       // Dates need to be re-hydrated
-      parsedData.orders.forEach((o: Order) => o.createdAt = new Date(o.createdAt));
-      parsedData.employees.forEach((e: Employee) => e.hireDate = new Date(e.hireDate));
-      parsedData.customers.forEach((c: Customer) => c.joinDate = new Date(c.joinDate));
-      parsedData.transactions.forEach((t: Transaction) => t.date = new Date(t.date));
+      if (parsedData.orders) parsedData.orders.forEach((o: Order) => o.createdAt = new Date(o.createdAt));
+      if (parsedData.employees) parsedData.employees.forEach((e: Employee) => e.hireDate = new Date(e.hireDate));
+      if (parsedData.customers) parsedData.customers.forEach((c: Customer) => c.joinDate = new Date(c.joinDate));
+      if (parsedData.transactions) parsedData.transactions.forEach((t: Transaction) => t.date = new Date(t.date));
       // Ensure all keys from initial data are present
       return {
-        ...{ // default mock data
-            menuItems: initialMockMenuItems,
-            orders: initialMockOrders,
-            employees: initialMockEmployees,
-            inventory: initialMockInventory,
-            tables: initialMockTables,
-            customers: initialMockCustomers,
-            transactions: initialMockTransactions,
-            inventoryCategories: initialMockInventoryCategories,
-            inventoryUnits: initialMockInventoryUnits,
-            floors: initialMockFloors,
-            kitchens: initialMockKitchens,
-            modifierGroups: initialMockModifierGroups,
-        },
+        menuItems: initialMockMenuItems,
+        orders: initialMockOrders,
+        employees: initialMockEmployees,
+        inventory: initialMockInventory,
+        tables: initialMockTables,
+        customers: initialMockCustomers,
+        transactions: initialMockTransactions,
+        inventoryCategories: initialMockInventoryCategories,
+        inventoryUnits: initialMockInventoryUnits,
+        floors: initialMockFloors,
+        kitchens: initialMockKitchens,
+        modifierGroups: initialMockModifierGroups,
         ...parsedData // saved data overrides defaults
       };
     } catch (e) {
@@ -250,31 +248,29 @@ export function useAppData() {
   const [modifierGroups, setModifierGroupsState] = useState<ModifierGroup[]>(() => isClient ? getInitialData().modifierGroups : initialMockModifierGroups);
 
 
-  const saveData = (data: AppData) => {
+  const saveData = useCallback((data: AppData) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(APP_DATA_KEY, JSON.stringify(data));
     }
-  };
+  }, []);
 
-  const createSetter = <T,>(setter: React.Dispatch<React.SetStateAction<T>>, key: keyof AppData) => (newValue: T | ((prev: T) => T)) => {
-    setter(prev => {
-        const valueToSet = typeof newValue === 'function' ? (newValue as (prev: T) => T)(prev) : newValue;
-        
-        if (typeof window !== 'undefined') {
-            const savedData = localStorage.getItem(APP_DATA_KEY);
-            let currentData = {};
-            if (savedData) {
-                try {
-                    currentData = JSON.parse(savedData);
-                } catch (e) {
-                    console.error("Failed to parse data from localStorage for saving", e);
-                }
-            }
-            saveData({ ...(currentData as AppData), [key]: valueToSet });
-        }
-        return valueToSet;
-    });
-  };
+  const createSetter = <T,>(
+      setState: React.Dispatch<React.SetStateAction<T>>,
+      key: keyof AppData
+  ) => useCallback((newValue: T | ((prev: T) => T)) => {
+      setState(prev => {
+          const valueToSet = typeof newValue === 'function' 
+              ? (newValue as (prev: T) => T)(prev) 
+              : newValue;
+          
+          if (isClient) {
+              const fullData = getInitialData();
+              const updatedData = { ...fullData, [key]: valueToSet };
+              saveData(updatedData);
+          }
+          return valueToSet;
+      });
+  }, [isClient, saveData]);
 
   useEffect(() => {
     if(isClient) {
