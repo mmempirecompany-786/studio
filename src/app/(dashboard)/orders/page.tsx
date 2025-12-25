@@ -19,37 +19,87 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import type { Order } from "@/types";
 import { useAppData } from "@/lib/app-data";
+import { useToast } from "@/hooks/use-toast";
+import { Utensils, CheckCircle, Ship, BellRing, Check } from "lucide-react";
 
-const OrderCard = ({ order }: { order: Order }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="flex justify-between items-center text-lg">
-        <span>Order #{order.id.split('-')[1]}</span>
-        <span className="text-base font-medium text-muted-foreground">${order.total.toFixed(2)}</span>
-      </CardTitle>
-       <div className="flex justify-between text-sm">
-            <CardDescription>{order.customerName}</CardDescription>
-            {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
-        </div>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-2">
-        {order.items.map(item => (
-          <div key={item.menuItem.id} className="flex justify-between text-sm">
-            <span className="truncate pr-2">{item.menuItem.name}</span>
-            <span className="text-muted-foreground">x{item.quantity}</span>
-          </div>
-        ))}
-      </div>
-    </CardContent>
-    <CardFooter>
-        <Button size="sm" className="w-full">Update Status</Button>
-    </CardFooter>
-  </Card>
-);
 
 export default function OrdersPage() {
-  const { orders } = useAppData();
+  const { orders, setOrders } = useAppData();
+  const { toast } = useToast();
+
+  const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
+    setOrders(prevOrders => 
+        prevOrders.map(o => 
+            o.id === orderId ? { ...o, status: newStatus } : o
+        )
+    );
+    toast({
+        title: "Order Status Updated",
+        description: `Order #${orderId.split('-')[1]} moved to ${newStatus}.`,
+    });
+  };
+
+  const OrderCard = ({ order }: { order: Order }) => {
+    const nextActions: Partial<Record<Order['status'], JSX.Element>> = {
+      'New': (
+        <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'In Progress')}>
+          <Utensils className="mr-2 h-4 w-4" /> Start Cooking
+        </Button>
+      ),
+      'In Progress': (
+        <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'Ready')}>
+          <CheckCircle className="mr-2 h-4 w-4" /> Mark as Ready
+        </Button>
+      ),
+      'Ready': (
+        order.orderType === 'Dine In' ? (
+          <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'Served')}>
+            <BellRing className="mr-2 h-4 w-4" /> Serve
+          </Button>
+        ) : (
+          <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'Delivered')}>
+            <Ship className="mr-2 h-4 w-4" /> Mark as Delivered
+          </Button>
+        )
+      ),
+      'Served': (
+         <Button size="sm" className="w-full" onClick={() => handleUpdateStatus(order.id, 'Delivered')}>
+            <Check className="mr-2 h-4 w-4" /> Mark as Delivered
+          </Button>
+      )
+    };
+
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex justify-between items-center text-lg">
+            <span>Order #{order.id.split('-')[1]}</span>
+            <span className="text-base font-medium text-muted-foreground">${order.total.toFixed(2)}</span>
+          </CardTitle>
+          <div className="flex justify-between text-sm">
+                <CardDescription>{order.customerName}</CardDescription>
+                {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+            </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            {order.items.map(item => (
+              <div key={item.menuItem.id} className="flex justify-between text-sm">
+                <span className="truncate pr-2">{item.menuItem.name}</span>
+                <span className="text-muted-foreground">x{item.quantity}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+        {nextActions[order.status] && (
+            <CardFooter>
+                {nextActions[order.status]}
+            </CardFooter>
+        )}
+      </Card>
+    );
+  };
+
 
   const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "Served", "Delivered", "Cancelled"];
 
