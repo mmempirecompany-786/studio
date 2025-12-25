@@ -94,6 +94,34 @@ export default function PaymentGatewayPage() {
             <Button>Save EasyPaisa Settings</Button>
           </CardContent>
         </Card>
+
+         <Card>
+          <CardHeader>
+            <CardTitle>Bank Alfalah Integration</CardTitle>
+            <CardDescription>
+              Configure direct bank account payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="bank-account-number">Account Number</Label>
+              <Input id="bank-account-number" placeholder="Your bank account number" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="bank-iban">IBAN</Label>
+              <Input id="bank-iban" placeholder="Your International Bank Account Number" />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="bank-branch-code">Branch Code</Label>
+              <Input id="bank-branch-code" placeholder="Your bank branch code" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-bank" />
+              <Label htmlFor="enable-bank">Enable Bank Payments</Label>
+            </div>
+            <Button>Save Bank Settings</Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
