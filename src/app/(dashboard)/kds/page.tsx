@@ -19,9 +19,9 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
-const OrderItemView = ({ item, quantity }: OrderItem) => (
+const OrderItemView = ({ menuItem, quantity }: OrderItem) => (
   <div className="flex justify-between items-center text-sm">
-    <span className="truncate pr-2">{item.name}</span>
+    <span className="truncate pr-2">{menuItem.name}</span>
     <span className="font-bold">x{quantity}</span>
   </div>
 );

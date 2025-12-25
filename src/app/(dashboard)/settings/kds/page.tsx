@@ -22,14 +22,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { orders as initialOrders, tables } from "@/lib/data";
-import type { Order } from "@/types";
+import type { Order, OrderItem } from "@/types";
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
-const OrderItemView = ({ item, quantity }: { item: Order['items'][0]['menuItem'], quantity: number }) => (
+const OrderItemView = ({ menuItem, quantity }: OrderItem) => (
   <div className="flex justify-between items-center text-sm">
-    <span className="truncate pr-2">{item.name}</span>
+    <span className="truncate pr-2">{menuItem.name}</span>
     <span className="font-bold">x{quantity}</span>
   </div>
 );
@@ -100,7 +100,7 @@ const OrderCard = ({ order, onStatusChange }: { order: Order, onStatusChange: (o
       <Separator />
       <CardContent className="p-4 space-y-3 flex-1 overflow-y-auto">
         {order.items.map(item => (
-          <OrderItemView key={item.menuItem.id} item={item.menuItem} quantity={item.quantity} />
+          <OrderItemView key={item.menuItem.id} menuItem={item.menuItem} quantity={item.quantity} />
         ))}
       </CardContent>
       {nextActionText[order.status] && (
