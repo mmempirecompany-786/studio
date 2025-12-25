@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -111,24 +112,16 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
 };
 
 export default function KDSPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedKitchen, setSelectedKitchen] = useState('all');
-
-  useEffect(() => {
-    // Load orders on client-side to prevent hydration mismatch on dates and status changes
-    setOrders(initialOrders.filter(o => o.status === 'New' || o.status === 'In Progress'));
-  }, []);
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
-        // Find the order being updated in the original `initialOrders` array
-        const orderToUpdate = initialOrders.find(o => o.id === orderId);
+        const orderToUpdate = prevOrders.find(o => o.id === orderId);
         if (orderToUpdate) {
             orderToUpdate.status = newStatus;
         }
-
-        // Return the filtered list for the UI state
-        return prevOrders.filter(o => o.id !== orderId);
+        return [...prevOrders];
     });
   };
   

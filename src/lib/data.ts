@@ -1,7 +1,8 @@
 
+
 import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, MenuItemVariation } from "@/types";
 
-export const menuItems: MenuItem[] = [
+export let menuItems: MenuItem[] = [
   // Shawarmas
   { id: "sh-1", name: "Chicken Shawarma", category: "Shawarma", price: 200, imageUrl: "https://picsum.photos/seed/shawarma1/200/200", imageHint: "chicken shawarma", kitchenId: "k3" },
   { id: "sh-2", name: "Chicken Shawarma (L)", category: "Shawarma", price: 260, imageUrl: "https://picsum.photos/seed/shawarma2/200/200", imageHint: "large shawarma", kitchenId: "k3" },
@@ -73,7 +74,7 @@ export const menuItems: MenuItem[] = [
   { id: "pasta-3", name: "Chicken Macroni Pasta", category: "Pasta", price: 0, imageUrl: "https://picsum.photos/seed/pasta3/200/200", imageHint: "macaroni pasta", kitchenId: "k1", variations: [{ name: "Half", price: 490 }, { name: "Full", price: 640 }] },
 ];
 
-export const employees: Employee[] = [
+export let employees: Employee[] = [
   { id: "EMP-01", name: "Alice Johnson", role: "Manager", email: "alice@example.com", phone: "123-456-7890", hireDate: new Date("2022-01-15"), walletBalance: 150.75 },
   { id: "EMP-02", name: "Bob Williams", role: "Chef", email: "bob@example.com", phone: "123-456-7891", hireDate: new Date("2022-03-20"), walletBalance: 200.00 },
   { id: "EMP-03", name: "Charlie Brown", role: "Cashier", email: "charlie@example.com", phone: "123-456-7892", hireDate: new Date("2023-05-10"), walletBalance: 50.25 },
@@ -81,7 +82,7 @@ export const employees: Employee[] = [
   { id: "EMP-05", name: "Ethan Green", role: "Waiter", email: "ethan@example.com", phone: "123-456-7894", hireDate: new Date("2023-09-15"), walletBalance: 120.00 },
 ];
 
-export const orders: Order[] = [
+export let orders: Order[] = [
   { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: menuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: menuItems[3], quantity: 1 }, { menuItem: menuItems[5], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 15.97, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown" },
   { id: "ORD-002", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: menuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 23.98, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown" },
   { id: "ORD-003", token: "H12F5G", customerName: "Peter Jones", items: [{ menuItem: menuItems[2], quantity: 1 }, { menuItem: menuItems[4], quantity: 1, note: "no onions" }], status: "Ready", createdAt: new Date(), total: 15.98, paymentStatus: 'Paid', orderType: 'Dine In', employeeId: "EMP-05", employeeName: "Ethan Green" },
@@ -90,7 +91,7 @@ export const orders: Order[] = [
   { id: "ORD-006", token: "L5F2H7", customerName: "Patricia Brown", items: [{ menuItem: menuItems[6], quantity: 2 }, { menuItem: menuItems[3], quantity: 2 }], status: "Cancelled", createdAt: new Date(), total: 12.96, paymentStatus: 'Cancelled', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown" },
 ];
 
-export const customers: Customer[] = [
+export let customers: Customer[] = [
   { id: "CUST-01", name: "Liam Smith", email: "liam.smith@email.com", phone: "202-555-0182", joinDate: new Date("2023-01-15"), walletBalance: 50.00 },
   { id: "CUST-02", name: "Olivia Johnson", email: "olivia.johnson@email.com", phone: "202-555-0147", joinDate: new Date("2023-02-20"), walletBalance: 25.50 },
   { id: "CUST-03", name: "Noah Williams", email: "noah.williams@email.com", phone: "202-555-0123", joinDate: new Date("2023-03-10"), walletBalance: 100.00 },
@@ -98,7 +99,7 @@ export const customers: Customer[] = [
   { id: "CUST-05", name: "Oliver Jones", email: "oliver.jones@email.com", phone: "202-555-0111", joinDate: new Date("2023-05-21"), walletBalance: 75.25 },
 ];
 
-export const inventory: InventoryItem[] = [
+export let inventory: InventoryItem[] = [
   { id: "INV-01", name: "Pizza Dough", stock: 50, capacity: 100, unit: "units" },
   { id: "INV-02", name: "Tomato Sauce", stock: 40, capacity: 80, unit: "liters" },
   { id: "INV-03", name: "Mozzarella Cheese", stock: 30, capacity: 60, unit: "kg" },
@@ -117,7 +118,7 @@ export const inventory: InventoryItem[] = [
 ];
 
 
-export const tables: Table[] = [
+export let tables: Table[] = [
     { id: 'T-01', name: 'Table 1', area: 'Main Dining Room', capacity: 4, status: 'Available' },
     { id: 'T-02', name: 'Table 2', area: 'Main Dining Room', capacity: 4, status: 'Occupied' },
     { id: 'T-03', name: 'Table 3', area: 'Main Dining Room', capacity: 2, status: 'Available' },

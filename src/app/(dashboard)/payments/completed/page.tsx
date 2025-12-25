@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -30,24 +31,20 @@ import { MoreHorizontal } from 'lucide-react';
 import { orders as allOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
-import { OrderDate } from '../orders/pending/order-date';
+import { OrderDate } from '../../../(dashboard)/orders/pending/order-date';
 
 export default function CompletedPaymentsPage() {
-    const [orders, setOrders] = useState<Order[]>([]);
+    const [orders, setOrders] = useState<Order[]>(allOrders);
     const { toast } = useToast();
 
-    useEffect(() => {
-        setOrders(allOrders);
-    }, [])
-
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
-        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: newStatus } : o));
-        
-        // Also update the master data for other pages to reflect the change
-        const orderInData = allOrders.find(o => o.id === orderId);
-        if (orderInData) {
-            orderInData.paymentStatus = newStatus;
-        }
+        setOrders(prevOrders => {
+            const orderToUpdate = prevOrders.find(o => o.id === orderId);
+            if (orderToUpdate) {
+                orderToUpdate.paymentStatus = newStatus;
+            }
+            return [...prevOrders];
+        });
 
         toast({
             title: 'Payment Status Updated',

@@ -50,12 +50,7 @@ const OrderCard = ({ order }: { order: Order }) => (
 );
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
-
-  useEffect(() => {
-    // Load orders on client-side to prevent hydration mismatch on dates
-    setOrders(initialOrders);
-  }, []);
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
 
   const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "Served", "Delivered", "Cancelled"];
 

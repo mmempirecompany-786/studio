@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -24,22 +25,17 @@ import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 
 export default function PendingPaymentsPage() {
-    const [orders, setOrders] = useState<Order[]>([]);
+    const [orders, setOrders] = useState<Order[]>(allOrders);
     const { toast } = useToast();
 
-    useEffect(() => {
-        // Load on client to get latest status from mock data
-        setOrders(allOrders);
-    }, []);
-
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
-        // Update the master data so other pages reflect the change.
-        const orderToUpdate = allOrders.find(o => o.id === orderId);
-        if (orderToUpdate) {
-            orderToUpdate.paymentStatus = newStatus;
-        }
-
-        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: newStatus } : o));
+        setOrders(prevOrders => {
+            const orderToUpdate = prevOrders.find(o => o.id === orderId);
+            if (orderToUpdate) {
+                orderToUpdate.paymentStatus = newStatus;
+            }
+            return [...prevOrders];
+        });
         
         toast({
             title: 'Payment Status Updated',
@@ -48,14 +44,14 @@ export default function PendingPaymentsPage() {
     };
 
     const handleCancelOrder = (orderId: string) => {
-        // Update the master data so other pages reflect the change.
-        const orderToUpdate = allOrders.find(o => o.id === orderId);
-        if (orderToUpdate) {
-            orderToUpdate.paymentStatus = 'Cancelled';
-            orderToUpdate.status = 'Cancelled';
-        }
-        
-        setOrders(prevOrders => prevOrders.map(o => o.id === orderId ? { ...o, paymentStatus: 'Cancelled', status: 'Cancelled' } : o));
+        setOrders(prevOrders => {
+            const orderToUpdate = prevOrders.find(o => o.id === orderId);
+            if (orderToUpdate) {
+                orderToUpdate.paymentStatus = 'Cancelled';
+                orderToUpdate.status = 'Cancelled';
+            }
+            return [...prevOrders];
+        });
 
         toast({
             variant: 'destructive',

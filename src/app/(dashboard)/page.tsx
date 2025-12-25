@@ -44,13 +44,7 @@ import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 import type { Order } from "@/types";
 
 export default function Dashboard() {
-  const [orders, setOrders] = useState<Order[]>([]);
-
-  useEffect(() => {
-    // Ensure data is loaded only on the client to avoid hydration issues
-    // with potentially random or date-sensitive data.
-    setOrders(initialOrders);
-  }, []);
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
 
   const recentOrders = orders.slice(0, 5);
 
