@@ -1,6 +1,7 @@
 
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -20,7 +21,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
+  } from '@/components/ui/dropdown-menu';
 import KDSPage from '../../kds/page';
+import { ChevronDown } from 'lucide-react';
 
 export default function KDSSettingsPage() {
 
@@ -30,7 +40,25 @@ export default function KDSSettingsPage() {
         title="KDS Settings"
         description="Configure your Kitchen Display System."
         backHref="/settings"
-      />
+      >
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                    KDS Screens
+                    <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuLabel>Kitchen Displays</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href="/kds">Main Kitchen</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem>Bar Station</DropdownMenuItem>
+                <DropdownMenuItem>Grill Station</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+      </PageHeader>
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
           <Card>
@@ -78,8 +106,10 @@ export default function KDSSettingsPage() {
                     <CardDescription>A live preview of the kitchen display.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className='-m-6 -mt-0'>
-                      <KDSPage />
+                    <div className='-m-6 -mt-0 h-[calc(100vh-22rem)] overflow-hidden rounded-lg'>
+                      <div className='h-full scale-[.65] origin-top-left'>
+                         <KDSPage />
+                      </div>
                     </div>
                 </CardContent>
             </Card>
