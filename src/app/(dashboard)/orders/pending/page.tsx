@@ -8,6 +8,43 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { MoreHorizontal } from 'lucide-react';
+import { orders as allOrders, tables } from '@/lib/data';
+import type { Order } from '@/types';
+
+const pendingOrders = allOrders.filter(
+  (order) => order.status === 'New' || order.status === 'In Progress'
+);
+
+const tableData = pendingOrders.map(order => {
+    const tableInfo = tables.find(t => t.id === order.tableId);
+    return {
+        ...order,
+        orderId: order.id.split('-')[1],
+        type: tableInfo ? 'Dine In' : 'Take Away', // simple logic for demo
+        floor: tableInfo?.area ?? '-',
+        table: tableInfo?.name ?? '-',
+        customerPhone: '-', // Not available in current data
+    }
+})
+
 
 export default function PendingOrdersPage() {
   return (
@@ -24,11 +61,62 @@ export default function PendingOrdersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">
-              No pending orders right now.
-            </p>
-          </div>
+           <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order ID</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Floor</TableHead>
+                <TableHead>Table</TableHead>
+                <TableHead>Customer Phone</TableHead>
+                <TableHead>Order Status</TableHead>
+                <TableHead>Total Amount</TableHead>
+                <TableHead>Order Date</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tableData.length > 0 ? (
+                tableData.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium">{order.orderId}</TableCell>
+                    <TableCell>{order.type}</TableCell>
+                    <TableCell>{order.floor}</TableCell>
+                    <TableCell>{order.table}</TableCell>
+                    <TableCell>{order.customerPhone}</TableCell>
+                    <TableCell>
+                      <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
+                    </TableCell>
+                    <TableCell>${order.total.toFixed(2)}</TableCell>
+                    <TableCell>{order.createdAt.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem>View Details</DropdownMenuItem>
+                          <DropdownMenuItem>Update Status</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={9} className="h-24 text-center">
+                    No pending orders right now.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </>
