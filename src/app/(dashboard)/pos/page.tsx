@@ -11,14 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { menuItems, tables, orders } from '@/lib/data';
@@ -53,7 +45,13 @@ import {
   Donut,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Label } from '@/components/ui/label';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 
@@ -333,26 +331,35 @@ export default function POSPage() {
               )}
           </div>
           <Card className="flex-1 flex flex-col overflow-hidden">
-            <div className="border-b">
-              <ScrollArea className="w-full whitespace-nowrap" orientation="horizontal">
-                <div className="flex space-x-2 p-2">
-                  {sortedCategories.map((category) => {
+            <div className="border-b relative">
+                <Carousel
+                  opts={{
+                    align: "start",
+                    dragFree: true,
+                  }}
+                  className="w-full"
+                >
+                  <CarouselContent>
+                    {sortedCategories.map((category, index) => {
                       const Icon = categoryIcons[category]?.icon;
                       const color = categoryIcons[category]?.color || 'text-muted-foreground';
                       return Icon ? (
-                      <Button
-                          key={category}
-                          variant={activeCategory === category ? 'secondary' : 'ghost'}
-                          onClick={() => setActiveCategory(category)}
-                          className="justify-start gap-2"
-                      >
-                          <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
-                          <span className="text-sm font-medium">{category}</span>
-                      </Button>
+                        <CarouselItem key={index} className="basis-auto">
+                           <Button
+                              variant={activeCategory === category ? 'secondary' : 'ghost'}
+                              onClick={() => setActiveCategory(category)}
+                              className="justify-start gap-2"
+                          >
+                              <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
+                              <span className="text-sm font-medium">{category}</span>
+                          </Button>
+                        </CarouselItem>
                       ) : null;
-                  })}
-                </div>
-              </ScrollArea>
+                    })}
+                  </CarouselContent>
+                  <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-background" />
+                  <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-background" />
+                </Carousel>
             </div>
             <CardContent className="p-2 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
@@ -412,6 +419,69 @@ export default function POSPage() {
             <CardContent className="flex-1 p-2 overflow-y-auto space-y-2">
                
               <ScrollArea className="h-full">
+                 {activeOrderType === 'Dine In' && cart.length > 0 && (
+                  <div className="p-2 space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                          <Select value={selectedArea} onValueChange={handleAreaChange}>
+                              <SelectTrigger>
+                                  <SelectValue placeholder="Select Area" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  {availableAreas.map(area => (
+                                      <SelectItem key={area} value={area}>{area}</SelectItem>
+                                  ))}
+                              </SelectContent>
+                          </Select>
+                          <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
+                              <SelectTrigger>
+                                  <SelectValue placeholder="Select Table" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  {tablesInSelectedArea.map(table => {
+                                      const isOccupied = activeOrderTableIds.has(table.id);
+                                      return (
+                                          <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                                              <div className="flex items-center justify-between w-full">
+                                                  <span>{table.name}</span>
+                                                  {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                                              </div>
+                                          </SelectItem>
+                                      );
+                                  })}
+                              </SelectContent>
+                          </Select>
+                      </div>
+                      <Separator />
+                  </div>
+                )}
+                 {activeOrderType === 'Take Away' && cart.length > 0 && (
+                    <div className="p-2 space-y-2">
+                        <Input
+                            id="customer-name"
+                            placeholder="Enter customer name"
+                            value={customerName}
+                            onChange={(e) => setCustomerName(e.target.value)}
+                        />
+                         <Separator />
+                    </div>
+                 )}
+                 {activeOrderType === 'Delivery' && cart.length > 0 && (
+                    <div className="p-2 space-y-4">
+                        <div className="grid grid-cols-2 gap-2">
+                            <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                            <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
+                        </div>
+                        <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                        <div className="relative">
+                            <Input id="delivery-location" placeholder="Location URL or Details" value={customerLocation} onChange={(e) => setCustomerLocation(e.target.value)} className="pr-10" />
+                            <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={handleAutoDetectLocation}>
+                                <MapPin className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <Separator />
+                    </div>
+                )}
+
                 <div className="p-2 space-y-2">
                   {cart.length > 0 ? (
                     cart.map((item) => (
@@ -456,34 +526,36 @@ export default function POSPage() {
                       </Card>
                     ))
                   ) : (
-                    <div className="text-center h-24 flex items-center justify-center">
+                    <div className="text-center h-full flex items-center justify-center">
                       <p>Your cart is empty.</p>
                     </div>
                   )}
                 </div>
               </ScrollArea>
             </CardContent>
-            <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
-              <Separator />
-               <div className="w-full p-2 space-y-2 text-sm">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Tax ({tax}%)</span>
-                  <span>${taxAmount.toFixed(2)}</span>
+            {cart.length > 0 && (
+                <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
+                <Separator />
+                <div className="w-full p-2 space-y-2 text-sm">
+                    <div className="flex justify-between text-muted-foreground">
+                    <span>Tax ({tax}%)</span>
+                    <span>${taxAmount.toFixed(2)}</span>
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between font-bold text-lg">
+                    <span>Total</span>
+                    <span>${grandTotal.toFixed(2)}</span>
+                    </div>
                 </div>
-                <Separator className="my-2" />
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Total</span>
-                  <span>${grandTotal.toFixed(2)}</span>
+                <Separator />
+                <div className="grid grid-cols-2 gap-2 w-full">
+                    <Button className="text-xs h-9">Save</Button>
+                    <Button className="text-xs h-9">Place Order</Button>
+                    <Button className="text-xs h-9">Order &amp; Print Bill</Button>
+                    <Button className="text-xs h-9">Print Bill</Button>
                 </div>
-              </div>
-              <Separator />
-              <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="text-xs h-9">Save</Button>
-                <Button className="text-xs h-9">Place Order</Button>
-                <Button className="text-xs h-9">Order &amp; Print Bill</Button>
-                <Button className="text-xs h-9">Print Bill</Button>
-              </div>
-            </CardFooter>
+                </CardFooter>
+            )}
           </Card>
         </div>
       </div>
