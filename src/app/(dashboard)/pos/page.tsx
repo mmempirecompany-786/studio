@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -21,13 +21,20 @@ import {
 } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { menuItems } from '@/lib/data';
-import type { MenuItem, OrderItem } from '@/types';
+import { menuItems, tables, orders } from '@/lib/data';
+import type { MenuItem, OrderItem, Table as TableType } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2, Tablet } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Pizza,
   Beef,
@@ -94,6 +101,7 @@ export default function POSPage() {
   const [discount, setDiscount] = useState(0);
   const [tax, setTax] = useState(10);
   const { toast } = useToast();
+  const [selectedTable, setSelectedTable] = useState<string | undefined>();
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -103,6 +111,13 @@ export default function POSPage() {
       .includes(searchQuery.toLowerCase());
     return categoryMatch && searchMatch;
   });
+
+  const activeOrderTableIds = useMemo(() => new Set(
+    orders
+      .filter(order => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
+      .map(order => order.tableId)
+  ), []);
+
 
   const addToCart = (item: MenuItem) => {
     setCart((prevCart) => {
@@ -148,11 +163,19 @@ export default function POSPage() {
   const handleNewOrder = () => {
     setCart([]);
     setDiscount(0);
+    setSelectedTable(undefined);
     toast({
       title: 'New Order Started',
       description: 'The cart has been cleared.',
     });
   };
+
+  const handleOrderTypeChange = (type: string) => {
+    setActiveOrderType(type);
+    if (type !== 'Dine In') {
+      setSelectedTable(undefined);
+    }
+  }
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce(
@@ -169,7 +192,7 @@ export default function POSPage() {
           {orderTypes.map((type) => (
             <Button
               key={type}
-              onClick={() => setActiveOrderType(type)}
+              onClick={() => handleOrderTypeChange(type)}
               variant={activeOrderType === type ? 'default' : 'ghost'}
               size="sm"
             >
@@ -191,7 +214,7 @@ export default function POSPage() {
               {orderTypes.map((type) => (
                 <Button
                   key={type}
-                  onClick={() => setActiveOrderType(type)}
+                  onClick={() => handleOrderTypeChange(type)}
                   variant={activeOrderType === type ? 'default' : 'ghost'}
                   size="sm"
                   className="flex-1"
@@ -292,12 +315,28 @@ export default function POSPage() {
                   <Link href="/orders/complete">Completed</Link>
                 </Button>
               </div>
-              <Button
-                className="w-full mt-2"
-                onClick={() => window.location.reload()}
-              >
-                Reload Screen
-              </Button>
+              {activeOrderType === 'Dine In' && (
+                <div className="mt-2">
+                  <Select value={selectedTable} onValueChange={setSelectedTable}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a table..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {tables.map(table => {
+                        const isOccupied = activeOrderTableIds.has(table.id);
+                        return (
+                          <SelectItem key={table.id} value={table.id} disabled={isOccupied}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{table.name} ({table.area})</span>
+                              {isOccupied && <span className="text-xs text-destructive ml-2">Occupied</span>}
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </CardHeader>
             <CardContent className="flex-1 p-0 overflow-y-auto">
               <ScrollArea className="h-full">
