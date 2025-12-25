@@ -78,7 +78,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (o
         </CardTitle>
         <div className="flex justify-between text-sm">
           <CardDescription>{order.customerName}</CardDescription>
-          {order.employeeName && <CardDescription>By: {order.employeeName} ({order.employeeId})</CardDescription>}
+          {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
         </div>
       </CardHeader>
       <CardContent className="flex-1">
@@ -121,7 +121,7 @@ export default function KDSPage() {
     });
     toast({
         title: "Order Status Updated",
-        description: `Order #${orderId.split('-')[1]} is now ${newStatus}.`,
+        description: `Order status changed to ${newStatus}.`,
     });
   };
 
@@ -205,5 +205,7 @@ export default function KDSPage() {
     </div>
   );
 }
+
+    
 
     
