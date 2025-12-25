@@ -315,11 +315,11 @@ export default function POSPage() {
               <Separator />
               <div className="grid grid-cols-3 gap-2 w-full">
                 <Button className="text-xs h-9">Save</Button>
-                <Button className="text-xs h-9">Print Kitchen</Button>
+                <Button className="text-xs h-9">Order</Button>
                 <Button className="text-xs h-9">Print Bill</Button>
               </div>
               <div className="grid grid-cols-1 gap-2 w-full">
-                <Button className="col-span-1">Print Kitchen & Bill</Button>
+                <Button className="col-span-1">Order & Print Bill</Button>
                 <Button className="bg-blue-500 hover:bg-blue-600 text-white text-lg font-bold h-12">Paid Bill</Button>
               </div>
             </CardFooter>
