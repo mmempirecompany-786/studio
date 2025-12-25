@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { MoreHorizontal, PlusCircle, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,16 +34,92 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { tables, orders } from '@/lib/data';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { tables as initialTables, orders } from '@/lib/data';
+import type { Table as TableType } from '@/types';
+import { cn } from '@/lib/utils';
 
 export default function TablesPage() {
+  const [tables, setTables] = useState<TableType[]>(initialTables);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingTable, setEditingTable] = useState<TableType | null>(null);
+
+  const [tableName, setTableName] = useState('');
+  const [tableArea, setTableArea] = useState('');
+  const [tableCapacity, setTableCapacity] = useState(0);
+  const [tableStatus, setTableStatus] = useState<TableType['status']>('Available');
+
   const activeOrderTableIds = new Set(
     orders
       .filter(order => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
       .map(order => order.tableId)
   );
+  
+  const floors = [...new Set(initialTables.map(table => table.area))];
+
+  const handleSaveTable = () => {
+    if (tableName.trim() && tableArea && tableCapacity > 0) {
+      if (editingTable) {
+        setTables(
+          tables.map((t) =>
+            t.id === editingTable.id
+              ? { ...t, name: tableName, area: tableArea, capacity: tableCapacity, status: tableStatus }
+              : t
+          )
+        );
+      } else {
+        const newTable: TableType = {
+          id: `table-${Date.now()}`,
+          name: tableName,
+          area: tableArea,
+          capacity: tableCapacity,
+          status: tableStatus,
+        };
+        setTables([...tables, newTable]);
+      }
+      closeDialog();
+    }
+  };
+
+  const handleDeleteTable = (tableId: string) => {
+    setTables(tables.filter((t) => t.id !== tableId));
+  };
+
+  const openAddDialog = () => {
+    setEditingTable(null);
+    setTableName('');
+    setTableArea('');
+    setTableCapacity(0);
+    setTableStatus('Available');
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (table: TableType) => {
+    setEditingTable(table);
+    setTableName(table.name);
+    setTableArea(table.area);
+    setTableCapacity(table.capacity);
+    setTableStatus(table.status);
+    setIsDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setIsDialogOpen(false);
+    setEditingTable(null);
+  };
 
   return (
     <>
@@ -50,7 +127,7 @@ export default function TablesPage() {
         title="Tables"
         description="Manage tables and assign them to floors."
       >
-        <Button>
+        <Button onClick={openAddDialog}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Table
         </Button>
@@ -71,7 +148,7 @@ export default function TablesPage() {
                         <TableHead>Capacity</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>QR Code</TableHead>
-                        <TableHead>
+                        <TableHead className="text-right">
                             <span className="sr-only">Actions</span>
                         </TableHead>
                     </TableRow>
@@ -118,7 +195,7 @@ export default function TablesPage() {
                                   </DialogContent>
                                 </Dialog>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="text-right">
                                 <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button
@@ -132,9 +209,8 @@ export default function TablesPage() {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                                    <DropdownMenuItem>Change Status</DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => openEditDialog(table)}>Edit</DropdownMenuItem>
+                                    <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteTable(table.id)}>Delete</DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>
                             </TableCell>
@@ -144,6 +220,73 @@ export default function TablesPage() {
             </Table>
         </CardContent>
       </Card>
+      
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{editingTable ? 'Edit Table' : 'Add New Table'}</DialogTitle>
+            <DialogDescription>
+              {editingTable ? 'Update the details for this table.' : 'Create a new table for your restaurant.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="table-name" className="text-right">Name</Label>
+              <Input
+                id="table-name"
+                value={tableName}
+                onChange={(e) => setTableName(e.target.value)}
+                className="col-span-3"
+                placeholder="e.g., Table 5"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="table-floor" className="text-right">Floor</Label>
+                <Select value={tableArea} onValueChange={setTableArea}>
+                    <SelectTrigger id="table-floor" className="col-span-3">
+                        <SelectValue placeholder="Select a floor" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {floors.map(floor => (
+                            <SelectItem key={floor} value={floor}>{floor}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="table-capacity" className="text-right">Capacity</Label>
+              <Input
+                id="table-capacity"
+                type="number"
+                value={tableCapacity}
+                onChange={(e) => setTableCapacity(Number(e.target.value))}
+                className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="table-status" className="text-right">Status</Label>
+                <Select value={tableStatus} onValueChange={(value) => setTableStatus(value as TableType['status'])}>
+                    <SelectTrigger id="table-status" className="col-span-3">
+                        <SelectValue placeholder="Select a status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Available">Available</SelectItem>
+                        <SelectItem value="Occupied">Occupied</SelectItem>
+                        <SelectItem value="Reserved">Reserved</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+            </DialogClose>
+            <Button onClick={handleSaveTable}>
+                {editingTable ? 'Save Changes' : 'Create Table'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
