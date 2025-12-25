@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -52,12 +53,6 @@ const settingsLinks = [
     title: 'Voice',
     description: 'Manage voice notification settings.',
     icon: Speaker,
-  },
-  {
-    href: '/settings/kds',
-    title: 'KDS',
-    description: 'Manage Kitchen Display System.',
-    icon: ClipboardList,
   },
   {
     href: '/settings/order-types',
