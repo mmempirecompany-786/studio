@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Shield,
   Speaker,
+  ClipboardList,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -51,6 +52,12 @@ const settingsLinks = [
     title: 'Voice',
     description: 'Manage voice notification settings.',
     icon: Speaker,
+  },
+  {
+    href: '/settings/kds',
+    title: 'KDS',
+    description: 'Manage Kitchen Display System.',
+    icon: ClipboardList,
   },
   {
     href: '/settings/order-types',

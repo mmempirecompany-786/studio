@@ -19,6 +19,14 @@ import { Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 import { defaultSettings } from '../settings/voice/page';
+import { defaultKdsSettings, type KdsSettings } from '../settings/kds/page';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 function OrderTimer({
   createdAt,
@@ -58,16 +66,29 @@ function OrderTimer({
 }
 
 export default function KDSPage() {
-  const [orders, setOrders] = useState<Order[]>(
-    initialOrders
-      .filter((o) => o.status === 'New' || o.status === 'In Progress')
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-  );
+  const [orders, setOrders] = useState<Order[]>([]);
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // NOTE: In a real app, these settings would be fetched from a persistent store.
   const [voiceSettings, setVoiceSettings] = useState(defaultSettings);
+  const [kdsSettings, setKdsSettings] = useState<KdsSettings>(defaultKdsSettings);
+  const [selectedStation, setSelectedStation] = useState('all');
+
+  useEffect(() => {
+    const storedVoiceSettings = localStorage.getItem('voiceSettings');
+    if (storedVoiceSettings) {
+      setVoiceSettings(JSON.parse(storedVoiceSettings));
+    }
+    const storedKdsSettings = localStorage.getItem('kdsSettings');
+    if (storedKdsSettings) {
+        setKdsSettings(JSON.parse(storedKdsSettings));
+    }
+
+    const displayedStatuses = kdsSettings.displayStatuses;
+    setOrders(initialOrders.filter(o => displayedStatuses.includes(o.status)).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
+
+  }, [kdsSettings.displayStatuses]);
+
   const overdueMinutes = voiceSettings.overdueMinutes;
 
   const playAudio = useCallback(async (text: string, voice: string) => {
@@ -97,8 +118,10 @@ export default function KDSPage() {
     const interval = setInterval(() => {
       if (orderIndex < newOrderPool.length) {
         const newOrder = { ...newOrderPool[orderIndex], createdAt: new Date() };
-        setOrders(prevOrders => [...prevOrders, newOrder].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
-        announceNewOrder(newOrder.id);
+        if (kdsSettings.displayStatuses.includes(newOrder.status)) {
+            setOrders(prevOrders => [...prevOrders, newOrder].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
+            announceNewOrder(newOrder.id);
+        }
         orderIndex++;
       } else {
         clearInterval(interval);
@@ -106,11 +129,11 @@ export default function KDSPage() {
     }, 30000); 
 
     return () => clearInterval(interval);
-  }, [orders, announceNewOrder]);
+  }, [orders, announceNewOrder, kdsSettings.displayStatuses]);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
-        if (newStatus === 'Ready' || newStatus === 'Cancelled') {
+        if (!kdsSettings.displayStatuses.includes(newStatus)) {
             return prevOrders.filter(o => o.id !== orderId);
         }
         return prevOrders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
@@ -131,18 +154,52 @@ export default function KDSPage() {
     }
   }, [voiceSettings, overdueMinutes, playAudio]);
 
+  const getFilteredOrders = () => {
+    if (selectedStation === 'all') {
+      return orders;
+    }
+    const station = kdsSettings.kitchenStations.find(s => s.id === selectedStation);
+    if (!station) {
+      return orders;
+    }
+
+    return orders.map(order => {
+        const relevantItems = order.items.filter(item => 
+            station.assignedCategories.includes(item.menuItem.category)
+        );
+        if (relevantItems.length > 0) {
+            return { ...order, items: relevantItems };
+        }
+        return null;
+    }).filter((order): order is Order => order !== null);
+  };
+
+  const filteredOrders = getFilteredOrders();
+
   return (
     <div className="flex h-full flex-col">
        <audio ref={audioRef} />
       <PageHeader
         title="KDS Display"
         description="Live orders for the kitchen staff."
-      />
+      >
+        <Select value={selectedStation} onValueChange={setSelectedStation}>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select Station" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Stations</SelectItem>
+                {kdsSettings.kitchenStations.map(station => (
+                    <SelectItem key={station.id} value={station.id}>{station.name}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+      </PageHeader>
       
-      {orders.length > 0 ? (
+      {filteredOrders.length > 0 ? (
         <div className="flex-1 overflow-y-auto pt-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {orders.map(order => (
+            {filteredOrders.map(order => (
                 <Card key={order.id} className="flex flex-col">
                 <CardHeader>
                     <CardTitle className="flex items-center justify-between">
@@ -199,6 +256,14 @@ export default function KDSPage() {
                         </Button>
                         </>
                     )}
+                     {order.status === 'Ready' && (
+                         <Button
+                            onClick={() => updateOrderStatus(order.id, 'In Service')}
+                            className='col-span-2'
+                        >
+                            Mark as Served
+                        </Button>
+                    )}
                 </CardFooter>
                 </Card>
             ))}
@@ -209,7 +274,7 @@ export default function KDSPage() {
           <div className="text-center">
             <h2 className="text-2xl font-bold tracking-tight">No Active Orders</h2>
             <p className="text-muted-foreground">
-              New orders will appear here.
+              New orders for this station will appear here.
             </p>
           </div>
         </div>
