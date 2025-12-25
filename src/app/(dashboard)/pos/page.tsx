@@ -354,7 +354,7 @@ export default function POSPage() {
             </CardHeader>
             <CardContent className="flex-1 p-2 overflow-y-auto space-y-2">
                {activeOrderType === 'Dine In' && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 p-2">
                     <Select value={selectedArea} onValueChange={handleAreaChange}>
                         <SelectTrigger>
                             <SelectValue placeholder="Select Area" />
@@ -386,7 +386,7 @@ export default function POSPage() {
                 </div>
               )}
                {activeOrderType === 'Take Away' && (
-                <div className="space-y-1">
+                <div className="space-y-1 p-2">
                   <Label htmlFor="customer-name">Customer Name</Label>
                   <Input 
                     id="customer-name" 
@@ -397,7 +397,7 @@ export default function POSPage() {
                 </div>
               )}
                {activeOrderType === 'Delivery' && (
-                <div className="space-y-3">
+                <div className="space-y-3 p-2">
                   <div className="space-y-1">
                     <Label htmlFor="delivery-name">Name</Label>
                     <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
