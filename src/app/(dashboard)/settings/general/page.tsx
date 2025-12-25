@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState }from 'react';
+import { useState, useEffect }from 'react';
 import Image from 'next/image';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -25,6 +25,11 @@ export default function GeneralSettingsPage() {
   const [phone, setPhone] = useState('(123) 456-7890');
   const [onlineOrdering, setOnlineOrdering] = useState(true);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,6 +48,10 @@ export default function GeneralSettingsPage() {
         description: "Your general settings have been successfully updated.",
     });
   };
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
