@@ -146,7 +146,6 @@ export function SidebarNav() {
   }, []);
   
   const isLinkActive = (href: string, isParent = false) => {
-    if (!isClient) return false;
     if (isParent) {
        if (href === '/') return pathname === '/';
        return pathname.startsWith(`${href}/`) || pathname === href;
@@ -178,7 +177,7 @@ export function SidebarNav() {
   return (
     <SidebarMenu>
       {navItems.map((item, index) => {
-        const isParentActive = isClient ? isLinkActive(item.href, true) : false;
+        const isParentActive = isLinkActive(item.href, true);
 
         return item.subItems ? (
           <Collapsible
@@ -207,7 +206,7 @@ export function SidebarNav() {
                     <SidebarMenuItem key={subItem.href}>
                       <SidebarMenuSubButton
                         asChild
-                        isActive={isClient ? isLinkActive(subItem.href) : false}
+                        isActive={isLinkActive(subItem.href)}
                       >
                         <Link href={subItem.href}>
                           <span>{subItem.label}</span>
@@ -223,7 +222,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={`${item.href}-${index}`}>
             <SidebarMenuButton
               asChild
-              isActive={isClient ? isLinkActive(item.href) : false}
+              isActive={isLinkActive(item.href)}
               tooltip={item.label}
             >
               <Link href={item.href}>
