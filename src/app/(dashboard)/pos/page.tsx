@@ -284,27 +284,27 @@ export default function POSPage() {
               ))}
             </div>
           </div>
-          <Card className="flex-1 flex flex-row overflow-hidden">
-            <div className="w-48 border-r">
-                <ScrollArea className="h-full">
-                    <div className="flex flex-col space-y-1 p-2">
-                        {sortedCategories.map((category) => {
-                            const Icon = categoryIcons[category]?.icon;
-                            const color = categoryIcons[category]?.color || 'text-muted-foreground';
-                            return Icon ? (
-                            <Button
-                                key={category}
-                                variant={activeCategory === category ? 'secondary' : 'ghost'}
-                                onClick={() => setActiveCategory(category)}
-                                className="justify-start gap-2"
-                            >
-                                <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
-                                <span className="text-sm font-medium">{category}</span>
-                            </Button>
-                            ) : null;
-                        })}
-                    </div>
-                </ScrollArea>
+          <Card className="flex-1 flex flex-col overflow-hidden">
+            <div className="border-b">
+              <ScrollArea className="w-full whitespace-nowrap" orientation="horizontal">
+                <div className="flex space-x-2 p-2">
+                  {sortedCategories.map((category) => {
+                      const Icon = categoryIcons[category]?.icon;
+                      const color = categoryIcons[category]?.color || 'text-muted-foreground';
+                      return Icon ? (
+                      <Button
+                          key={category}
+                          variant={activeCategory === category ? 'secondary' : 'ghost'}
+                          onClick={() => setActiveCategory(category)}
+                          className="justify-start gap-2"
+                      >
+                          <Icon className={cn("h-5 w-5", activeCategory === category ? color : 'text-muted-foreground')} />
+                          <span className="text-sm font-medium">{category}</span>
+                      </Button>
+                      ) : null;
+                  })}
+                </div>
+              </ScrollArea>
             </div>
             <CardContent className="p-2 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
@@ -509,13 +509,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    
-
-
-
-    
-
-    
-
-
