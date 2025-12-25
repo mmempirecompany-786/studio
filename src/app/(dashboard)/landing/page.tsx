@@ -31,6 +31,12 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Sides: { icon: Donut, color: 'text-indigo-500' },
   Drinks: { icon: CupSoda, color: 'text-purple-500' },
   Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
+  Shawarma: { icon: Pizza, color: 'text-orange-500' },
+  Paratha: { icon: Donut, color: 'text-indigo-500' },
+  Soups: { icon: CupSoda, color: 'text-purple-500' },
+  'Fried Chicken': { icon: Beef, color: 'text-sky-500' },
+  Platters: { icon: Sandwich, color: 'text-lime-500' },
+  Pasta: { icon: Cookie, color: 'text-green-500' },
 };
 
 export default function LandingPage() {
