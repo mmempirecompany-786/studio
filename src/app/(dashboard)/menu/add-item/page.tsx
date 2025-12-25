@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle, Trash2, X } from 'lucide-react';
+import { PlusCircle, Trash2, X, ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppData } from '@/lib/app-data';
@@ -41,6 +41,7 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 
 const recipeItemSchema = z.object({
@@ -58,7 +59,7 @@ const formSchema = z.object({
   name: z.string().min(1, 'Item name is required.'),
   category: z.string().min(1, 'Category is required.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.').optional(),
-  imageUrl: z.string().url('Must be a valid URL.'),
+  imageUrl: z.string(),
   imageHint: z.string().optional(),
   hasVariations: z.boolean().default(false),
   variations: z.array(variationSchema).optional(),
@@ -303,13 +304,34 @@ export default function AddItemPage() {
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image URL</FormLabel>
+                    <FormLabel>Item Image</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://example.com/image.png" {...field} />
+                      <div className="flex items-center gap-4">
+                        <div className="w-24 h-24 rounded-md border flex items-center justify-center bg-muted overflow-hidden">
+                          {field.value ? (
+                            <Image src={field.value} alt="Item image" width={96} height={96} className="object-cover w-full h-full" />
+                          ) : (
+                            <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                          )}
+                        </div>
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          className="flex-1"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              const reader = new FileReader();
+                              reader.onloadend = () => {
+                                field.onChange(reader.result as string);
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                        />
+                      </div>
                     </FormControl>
-                     <FormDescription>
-                        Use a service like Unsplash or Picsum for placeholder images.
-                    </FormDescription>
+                    <FormDescription>Upload an image for the menu item.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
