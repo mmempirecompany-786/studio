@@ -122,6 +122,34 @@ export default function PaymentGatewayPage() {
             <Button>Save Bank Settings</Button>
           </CardContent>
         </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Meezan Bank Integration</CardTitle>
+            <CardDescription>
+              Configure direct bank account payments with Meezan Bank.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="meezan-account-number">Account Number</Label>
+              <Input id="meezan-account-number" placeholder="Your Meezan Bank account number" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="meezan-iban">IBAN</Label>
+              <Input id="meezan-iban" placeholder="Your Meezan Bank IBAN" />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="meezan-branch-code">Branch Code</Label>
+              <Input id="meezan-branch-code" placeholder="Your Meezan Bank branch code" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-meezan" />
+              <Label htmlFor="enable-meezan">Enable Meezan Bank Payments</Label>
+            </div>
+            <Button>Save Meezan Bank Settings</Button>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>
