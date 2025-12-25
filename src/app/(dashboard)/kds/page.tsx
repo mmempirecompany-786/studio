@@ -80,7 +80,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
         <div className="flex justify-between text-sm">
           <CardDescription>
             {order.customerName}
-             {table && ` (${table.area} - ${table.name} - ${table.status})`}
+             {table && ` (${table.area} - ${table.name})`}
           </CardDescription>
           {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
         </div>
