@@ -1,5 +1,8 @@
-import Image from "next/image";
+
+'use client';
+
 import { MoreHorizontal, PlusCircle } from "lucide-react";
+import { useAppData } from "@/lib/app-data";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,12 +30,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
-import { employees } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 
 export default function AllEmployeesPage() {
+  const { employees } = useAppData();
+
   const userAvatars = {
     "EMP-01": PlaceHolderImages.find((img) => img.id === "user1"),
     "EMP-02": PlaceHolderImages.find((img) => img.id === "user2"),
