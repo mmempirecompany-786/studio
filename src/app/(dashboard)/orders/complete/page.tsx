@@ -75,10 +75,10 @@ export default function CompleteOrdersPage() {
                 <TableHead>Order ID</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Customer</TableHead>
-                <TableHead>Staff</TableHead>
                 <TableHead>Order Status</TableHead>
                 <TableHead>Payment Status</TableHead>
                 <TableHead>Total Amount</TableHead>
+                <TableHead>Cashier</TableHead>
                 <TableHead>Order Date</TableHead>
                 <TableHead>QR Code</TableHead>
                 <TableHead>
@@ -93,7 +93,6 @@ export default function CompleteOrdersPage() {
                     <TableCell className="font-medium">{order.orderId}</TableCell>
                     <TableCell>{order.type}</TableCell>
                     <TableCell>{order.customerName}</TableCell>
-                    <TableCell>{order.employeeName}</TableCell>
                     <TableCell>
                        <Badge
                         variant={
@@ -109,6 +108,10 @@ export default function CompleteOrdersPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>${order.total.toFixed(2)}</TableCell>
+                    <TableCell>
+                        <div className="font-medium">{order.employeeName}</div>
+                        <div className="text-xs text-muted-foreground">{order.employeeId}</div>
+                    </TableCell>
                     <TableCell>
                         <OrderDate date={order.createdAt} />
                     </TableCell>
