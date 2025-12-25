@@ -78,7 +78,7 @@ export default function OrdersPage() {
           </CardTitle>
           <div className="flex justify-between text-sm">
                 <CardDescription>{order.customerName}</CardDescription>
-                {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
+                {order.employeeName && <CardDescription><span className="capitalize">{order.employeeRole}</span>: {order.employeeName}</CardDescription>}
             </div>
         </CardHeader>
         <CardContent>

@@ -146,7 +146,8 @@ export default function Dashboard() {
                       </div>
                     </TableCell>
                     <TableCell className="hidden xl:table-cell">
-                      {order.employeeName}
+                       <div className="font-medium">{order.employeeName}</div>
+                       <div className="text-xs text-muted-foreground capitalize">{order.employeeRole}</div>
                     </TableCell>
                     <TableCell className="hidden xl:table-cell">
                       <Badge className="text-xs" variant={order.status === "Delivered" ? "default" : "secondary"}>
