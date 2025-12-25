@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle, Trash2, X, ImageIcon } from 'lucide-react';
+import { PlusCircle, Trash2, X, ImageIcon, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppData } from '@/lib/app-data';
@@ -387,6 +387,9 @@ export default function AddItemPage() {
                                     )}
                                 >
                                     Select Modifiers
+                                    <Badge variant="secondary" className="ml-2 rounded-full">
+                                        {field.value?.length || 0}
+                                    </Badge>
                                 </Button>
                             </FormControl>
                         </PopoverTrigger>
@@ -412,7 +415,7 @@ export default function AddItemPage() {
                                                 "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
                                                 field.value?.includes(group.id) ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible"
                                             )}>
-                                                <X className="h-3 w-3" />
+                                                <Check className={cn("h-4 w-4")} />
                                             </div>
                                             {group.name}
                                         </CommandItem>
@@ -422,12 +425,6 @@ export default function AddItemPage() {
                             </Command>
                         </PopoverContent>
                     </Popover>
-                    <div className="flex flex-wrap gap-1 pt-1">
-                        {field.value?.map(id => {
-                            const group = modifierGroups.find(g => g.id === id);
-                            return group ? <Badge key={id} variant="secondary">{group.name}</Badge> : null;
-                        })}
-                    </div>
                     <FormDescription>Assign customizations like add-ons or sizes.</FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -547,3 +544,5 @@ export default function AddItemPage() {
     </>
   );
 }
+
+    
