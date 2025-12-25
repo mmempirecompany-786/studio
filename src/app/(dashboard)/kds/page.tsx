@@ -25,13 +25,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { defaultSettings, voices } from '../settings/voice/page';
 
 function OrderTimer({
   createdAt,
   onOverdue,
+  overdueMinutes,
 }: {
   createdAt: Date;
   onOverdue: () => void;
+  overdueMinutes: number;
 }) {
   const [elapsedTime, setElapsedTime] = useState('');
   const notificationSentRef = useRef(false);
@@ -49,14 +52,14 @@ function OrderTimer({
 
       setElapsedTime(`${formattedMinutes}:${formattedSeconds}`);
 
-      if (minutes >= 1 && !notificationSentRef.current) {
+      if (minutes >= overdueMinutes && !notificationSentRef.current) {
         onOverdue();
         notificationSentRef.current = true;
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [createdAt, onOverdue]);
+  }, [createdAt, onOverdue, overdueMinutes]);
 
   return <span>{elapsedTime}</span>;
 }
@@ -75,37 +78,48 @@ export default function KDSPage() {
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const announceNewOrder = async (orderId: string) => {
+  // NOTE: In a real app, these settings would be fetched from a persistent store.
+  const [voiceSettings, setVoiceSettings] = useState(defaultSettings);
+  const [overdueMinutes, setOverdueMinutes] = useState(1);
+
+  const playAudio = async (text: string, voice: string) => {
     try {
-      const { media } = await textToSpeech(`نیا آرڈر, نمبر ${orderId.split('-')[1]}`);
-      if (media && audioRef.current) {
-        audioRef.current.src = media;
-        audioRef.current.play();
-      }
+        const { media } = await textToSpeech(text, voice);
+        if (media && audioRef.current) {
+            audioRef.current.src = media;
+            audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
+        }
     } catch (error) {
-      console.error("Failed to generate or play new order notification", error);
+        console.error("Failed to generate or play voice notification", error);
+    }
+  };
+
+
+  const announceNewOrder = (orderId: string) => {
+    if (voiceSettings.order.newOrder.enabled) {
+        const message = voiceSettings.order.newOrder.message.replace('{orderId}', orderId.split('-')[1]);
+        playAudio(message, voiceSettings.voice);
     }
   };
 
   useEffect(() => {
-    // Simulate new orders coming in.
     const newOrderPool = initialOrders.filter(o => !orders.some(existing => existing.id === o.id));
     let orderIndex = 0;
 
     const interval = setInterval(() => {
       if (orderIndex < newOrderPool.length) {
-        const newOrder = newOrderPool[orderIndex];
+        const newOrder = { ...newOrderPool[orderIndex], createdAt: new Date() };
         setOrders(prevOrders => [...prevOrders, newOrder]);
         announceNewOrder(newOrder.id);
         orderIndex++;
       } else {
         clearInterval(interval);
       }
-    }, 30000); // Add a new order every 30 seconds
+    }, 30000); 
 
     return () => clearInterval(interval);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [voiceSettings]);
 
   const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
@@ -121,16 +135,12 @@ export default function KDSPage() {
     });
   };
 
-  const handleOverdueOrder = async (orderId: string) => {
-    console.log(`Order ${orderId} is overdue!`);
-    try {
-      const { media } = await textToSpeech(`انتباہ: آرڈر نمبر ${orderId.split('-')[1]} کو 1 منٹ سے زیادہ ہو گیا ہے۔`);
-      if (media && audioRef.current) {
-        audioRef.current.src = media;
-        audioRef.current.play();
-      }
-    } catch (error) {
-      console.error("Failed to generate or play voice notification", error);
+  const handleOverdueOrder = (orderId: string) => {
+     if (voiceSettings.order.overdueOrder.enabled) {
+        const message = voiceSettings.order.overdueOrder.message
+            .replace('{orderId}', orderId.split('-')[1])
+            .replace('{minutes}', overdueMinutes.toString());
+        playAudio(message, voiceSettings.voice);
     }
   };
   
@@ -190,7 +200,11 @@ export default function KDSPage() {
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 pt-1">
                         <Clock className="h-4 w-4" />
-                        <OrderTimer createdAt={order.createdAt} onOverdue={() => handleOverdueOrder(order.id)} />
+                        <OrderTimer 
+                            createdAt={order.createdAt} 
+                            onOverdue={() => handleOverdueOrder(order.id)}
+                            overdueMinutes={overdueMinutes} 
+                        />
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">

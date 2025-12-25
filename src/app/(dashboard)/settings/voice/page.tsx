@@ -25,40 +25,40 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Volume2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
-const voices = [
-    { value: 'achernar', label: 'Achernar (Female)' },
-    { value: 'achird', label: 'Achird (Female)' },
-    { value: 'algenib', label: 'Algenib (Female)' },
-    { value: 'algieba', label: 'Algieba (Male)' },
-    { value: 'alnilam', label: 'Alnilam (Female)' },
-    { value: 'aoede', label: 'Aoede (Female)' },
-    { value: 'autonoe', label: 'Autonoe (Female)' },
-    { value: 'callirrhoe', label: 'Callirrhoe (Female)' },
-    { value: 'charon', label: 'Charon (Male)' },
-    { value: 'despina', label: 'Despina (Female)' },
-    { value: 'enceladus', label: 'Enceladus (Male)' },
-    { value: 'erinome', label: 'Erinome (Female)' },
-    { value: 'fenrir', label: 'Fenrir (Male)' },
-    { value: 'gacrux', label: 'Gacrux (Male)' },
-    { value: 'iapetus', label: 'Iapetus (Male)' },
-    { value: 'kore', label: 'Kore (Female)' },
-    { value: 'laomedeia', label: 'Laomedeia (Female)' },
-    { value: 'leda', label: 'Leda (Female)' },
-    { value: 'orus', label: 'Orus (Male)' },
-    { value: 'puck', label: 'Puck (Male)' },
-    { value: 'pulcherrima', label: 'Pulcherrima (Female)' },
-    { value: 'rasalgethi', label: 'Rasalgethi (Male)' },
-    { value: 'sadachbia', label: 'Sadachbia (Male)' },
-    { value: 'sadaltager', label: 'Sadaltager (Male)' },
-    { value: 'schedar', label: 'Schedar (Female)' },
-    { value: 'sulafat', label: 'Sulafat (Male)' },
-    { value: 'umbriel', label: 'Umbriel (Male)' },
-    { value: 'vindemiatrix', label: 'Vindemiatrix (Female)' },
-    { value: 'zephyr', label: 'Zephyr (Male)' },
-    { value: 'zubenelgenubi', label: 'Zubenelgenubi (Male)' },
+export const voices = [
+    { value: 'algenib', label: 'Algenib (Female, Urdu/English)' },
+    { value: 'achernar', label: 'Achernar (Female, English)' },
+    { value: 'achird', label: 'Achird (Female, English)' },
+    { value: 'algieba', label: 'Algieba (Male, English)' },
+    { value: 'alnilam', label: 'Alnilam (Female, English)' },
+    { value: 'aoede', label: 'Aoede (Female, English)' },
+    { value: 'autonoe', label: 'Autonoe (Female, English)' },
+    { value: 'callirrhoe', label: 'Callirrhoe (Female, English)' },
+    { value: 'charon', label: 'Charon (Male, English)' },
+    { value: 'despina', label: 'Despina (Female, English)' },
+    { value: 'enceladus', label: 'Enceladus (Male, English)' },
+    { value: 'erinome', label: 'Erinome (Female, English)' },
+    { value: 'fenrir', label: 'Fenrir (Male, English)' },
+    { value: 'gacrux', label: 'Gacrux (Male, English)' },
+    { value: 'iapetus', label: 'Iapetus (Male, English)' },
+    { value: 'kore', label: 'Kore (Female, English)' },
+    { value: 'laomedeia', label: 'Laomedeia (Female, English)' },
+    { value: 'leda', label: 'Leda (Female, English)' },
+    { value: 'orus', label: 'Orus (Male, English)' },
+    { value: 'puck', label: 'Puck (Male, English)' },
+    { value: 'pulcherrima', label: 'Pulcherrima (Female, English)' },
+    { value: 'rasalgethi', label: 'Rasalgethi (Male, English)' },
+    { value: 'sadachbia', label: 'Sadachbia (Male, English)' },
+    { value: 'sadaltager', label: 'Sadaltager (Male, English)' },
+    { value: 'schedar', label: 'Schedar (Female, English)' },
+    { value: 'sulafat', label: 'Sulafat (Male, English)' },
+    { value: 'umbriel', label: 'Umbriel (Male, English)' },
+    { value: 'vindemiatrix', label: 'Vindemiatrix (Female, English)' },
+    { value: 'zephyr', label: 'Zephyr (Male, English)' },
+    { value: 'zubenelgenubi', label: 'Zubenelgenubi (Male, English)' },
 ];
 
-const generalAlerts: { id: keyof typeof defaultSettings.general, label: string }[] = [
+export const generalAlerts: { id: keyof typeof defaultSettings.general, label: string }[] = [
     { id: 'orderReady', label: 'Order Ready' },
     { id: 'orderServe', label: 'Order Serve' },
     { id: 'orderComplete', label: 'Order Complete' },
@@ -74,7 +74,10 @@ type AlertConfig = {
     message: string;
 }
 
-const defaultSettings = {
+export const defaultSettings = {
+    voice: 'algenib',
+    language: 'ur-PK',
+    overdueMinutes: 1,
     order: {
         newOrder: { enabled: true, message: 'نیا آرڈر, نمبر {orderId}' },
         overdueOrder: { enabled: true, message: 'انتباہ: آرڈر نمبر {orderId} کو {minutes} منٹ سے زیادہ ہو گیا ہے۔' },
@@ -99,11 +102,17 @@ export default function VoiceSettingsPage() {
   const { toast } = useToast();
 
   const handleSettingChange = (
-    category: 'order' | 'general', 
+    category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes',
     key: string,
     field: 'enabled' | 'message',
-    value: boolean | string
+    value: boolean | string | number
 ) => {
+    if (category === 'voice' || category === 'language' || category === 'overdueMinutes') {
+        // @ts-ignore
+        setSettings(prev => ({ ...prev, [category]: value }));
+        return;
+    }
+
     setSettings(prev => ({
         ...prev,
         [category]: {
@@ -128,7 +137,7 @@ export default function VoiceSettingsPage() {
     }
     setIsTesting(true);
     try {
-        const { media } = await textToSpeech(testMessage);
+        const { media } = await textToSpeech(testMessage, settings.voice);
         if (media && audioRef.current) {
             audioRef.current.src = media;
             audioRef.current.play();
@@ -220,7 +229,8 @@ export default function VoiceSettingsPage() {
               <Input
                 id="overdue-time"
                 type="number"
-                defaultValue={1}
+                value={settings.overdueMinutes}
+                onChange={(e) => handleSettingChange('overdueMinutes', '', 'message', parseInt(e.target.value) || 1)}
                 placeholder="e.g., 5"
                 className="max-w-xs"
               />
@@ -263,7 +273,7 @@ export default function VoiceSettingsPage() {
              <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="voice-select">Voice</Label>
-                    <Select defaultValue="algenib">
+                    <Select value={settings.voice} onValueChange={(value) => handleSettingChange('voice', '', 'message', value)}>
                         <SelectTrigger id="voice-select">
                             <SelectValue placeholder="Select a voice" />
                         </SelectTrigger>
@@ -278,7 +288,7 @@ export default function VoiceSettingsPage() {
                  </div>
                  <div className="space-y-2">
                     <Label htmlFor="language-select">Language</Label>
-                    <Select defaultValue="ur-PK">
+                    <Select value={settings.language} onValueChange={(value) => handleSettingChange('language', '', 'message', value)}>
                         <SelectTrigger id="language-select">
                             <SelectValue placeholder="Select a language" />
                         </SelectTrigger>
