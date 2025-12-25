@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -13,7 +12,6 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { menuItems as initialMenuItems, tables, employees } from '@/lib/data';
 import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -49,7 +47,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { orders } from '@/lib/data';
+import { useAppData } from '@/lib/app-data';
 
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -68,35 +66,6 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Shakes: { icon: IceCream, color: 'text-fuchsia-500' },
 };
 
-const allCategories = ['All', ...Array.from(
-  new Set(initialMenuItems.map((item) => item.category))
-)];
-const sortedCategories = [
-  'All',
-  'Deals',
-  'Pizza',
-  'Wraps',
-  'Sandwich',
-  'Fries',
-  'Desserts',
-  'Milk Shake',
-  ...allCategories.filter(
-    (c) =>
-      !['All',
-        'Deals',
-        'Pizza',
-        'Wraps',
-        'Sandwich',
-        'Fries',
-        'Desserts',
-        'Milk Shake',
-      ].includes(c)
-  ),
-];
-
-// Simulate a logged-in user
-const currentUser = employees[0]; // Alice Johnson (Manager)
-
 // Function to generate a short, random token
 const generateOrderToken = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -108,6 +77,7 @@ const generateOrderToken = () => {
 };
 
 export default function POSPage() {
+  const { initialMenuItems, tables, employees, orders, setOrders } = useAppData();
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -121,6 +91,34 @@ export default function POSPage() {
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [activeOrderTableIds, setActiveOrderTableIds] = useState(new Set<string>());
+
+  const currentUser = employees[0];
+
+  const allCategories = ['All', ...Array.from(
+    new Set(initialMenuItems.map((item) => item.category))
+  )];
+  const sortedCategories = [
+    'All',
+    'Deals',
+    'Pizza',
+    'Wraps',
+    'Sandwich',
+    'Fries',
+    'Desserts',
+    'Milk Shake',
+    ...allCategories.filter(
+      (c) =>
+        !['All',
+          'Deals',
+          'Pizza',
+          'Wraps',
+          'Sandwich',
+          'Fries',
+          'Desserts',
+          'Milk Shake',
+        ].includes(c)
+    ),
+  ];
 
   useEffect(() => {
     // Flatten menu items with variations for POS display
@@ -141,7 +139,7 @@ export default function POSPage() {
       }
     });
     setMenuItems(flattenedItems);
-  }, []);
+  }, [initialMenuItems]);
 
   useEffect(() => {
     setActiveOrderTableIds(new Set(
@@ -149,7 +147,7 @@ export default function POSPage() {
         .filter((order: Order) => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
         .map((order: Order) => order.tableId!)
     ));
-  }, []);
+  }, [orders]);
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -169,7 +167,7 @@ export default function POSPage() {
         acc[area].push(table);
         return acc;
     }, {} as Record<string, TableType[]>);
-  }, []);
+  }, [tables]);
 
   const availableAreas = Object.keys(tablesByArea);
   const tablesInSelectedArea = selectedArea ? tablesByArea[selectedArea] : [];
@@ -235,7 +233,6 @@ export default function POSPage() {
       });
       return;
     }
-    // In a real app, you'd send this to a backend.
     const newOrder: Order = {
         id: `ORD-${Date.now()}`,
         token: generateOrderToken(),
@@ -251,10 +248,7 @@ export default function POSPage() {
         employeeName: currentUser.name,
     };
 
-    console.log('New Order:', newOrder);
-
-    // Add to mock data for demonstration
-    orders.unshift(newOrder);
+    setOrders([newOrder, ...orders]);
 
     toast({
         title: 'Order Placed!',

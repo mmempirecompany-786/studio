@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -37,6 +38,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAppData } from '@/lib/app-data';
 
 type Unit = {
   id: string;
@@ -44,17 +46,8 @@ type Unit = {
   abbreviation: string;
 };
 
-const initialUnits: Unit[] = [
-  { id: '1', name: 'Kilogram', abbreviation: 'kg' },
-  { id: '2', name: 'Grams', abbreviation: 'g' },
-  { id: '3', name: 'Liters', abbreviation: 'L' },
-  { id: '4', name: 'Milliliters', abbreviation: 'mL' },
-  { id: '5', name: 'Units', abbreviation: 'pcs' },
-  { id: '6', name: 'Dozen', abbreviation: 'dz' },
-];
-
 export default function InventoryUnitsPage() {
-  const [units, setUnits] = useState<Unit[]>(initialUnits);
+  const { inventoryUnits, setInventoryUnits } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
   const [unitName, setUnitName] = useState('');
@@ -63,8 +56,8 @@ export default function InventoryUnitsPage() {
   const handleSaveUnit = () => {
     if (unitName.trim() && unitAbbreviation.trim()) {
       if (editingUnit) {
-        setUnits(
-          units.map((u) =>
+        setInventoryUnits(
+          inventoryUnits.map((u) =>
             u.id === editingUnit.id
               ? { ...u, name: unitName, abbreviation: unitAbbreviation }
               : u
@@ -76,14 +69,14 @@ export default function InventoryUnitsPage() {
           name: unitName,
           abbreviation: unitAbbreviation,
         };
-        setUnits([...units, newUnit]);
+        setInventoryUnits([...inventoryUnits, newUnit]);
       }
       closeDialog();
     }
   };
 
   const handleDeleteUnit = (unitId: string) => {
-    setUnits(units.filter((u) => u.id !== unitId));
+    setInventoryUnits(inventoryUnits.filter((u) => u.id !== unitId));
   };
 
   const openAddDialog = () => {
@@ -135,7 +128,7 @@ export default function InventoryUnitsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {units.map((unit) => (
+              {inventoryUnits.map((unit) => (
                 <TableRow key={unit.id}>
                   <TableCell className="font-medium">{unit.name}</TableCell>
                   <TableCell>{unit.abbreviation}</TableCell>

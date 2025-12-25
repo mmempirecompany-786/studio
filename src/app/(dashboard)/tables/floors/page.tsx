@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { tables as initialTablesData } from '@/lib/data';
+import { useAppData } from '@/lib/app-data';
 
 type Floor = {
   id: string;
@@ -46,12 +46,8 @@ type Floor = {
 };
 
 export default function FloorsPage() {
-  const initialFloors = [...new Set(initialTablesData.map(table => table.area))].map((area, index) => ({
-    id: `floor-${index + 1}`,
-    name: area
-  }));
+  const { floors, setFloors } = useAppData();
 
-  const [floors, setFloors] = useState<Floor[]>(initialFloors);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingFloor, setEditingFloor] = useState<Floor | null>(null);
   const [floorName, setFloorName] = useState('');

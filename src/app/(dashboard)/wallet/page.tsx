@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -40,7 +41,6 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Form,
   FormControl,
@@ -52,14 +52,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import type { Transaction } from '@/types';
 import { OrderDate } from '../orders/pending/order-date';
-
-const initialTransactions: Transaction[] = [
-  { id: 'txn_1', type: 'deposit', amount: 500.00, date: new Date('2023-10-26T10:00:00Z'), status: 'Completed' },
-  { id: 'txn_2', type: 'payment', amount: -25.50, date: new Date('2023-10-25T14:30:00Z'), status: 'Completed' },
-  { id: 'txn_3', type: 'withdrawal', amount: -100.00, date: new Date('2023-10-24T09:00:00Z'), status: 'Pending' },
-  { id: 'txn_4', type: 'deposit', amount: 200.00, date: new Date('2023-10-23T18:45:00Z'), status: 'Completed' },
-  { id: 'txn_5', type: 'payment', amount: -15.75, date: new Date('2023-10-22T12:10:00Z'), status: 'Completed' },
-];
+import { useAppData } from '@/lib/app-data';
 
 const TransactionSchema = z.object({
   amount: z.coerce.number().positive('Amount must be positive.'),
@@ -68,14 +61,10 @@ const TransactionSchema = z.object({
 type TransactionFormData = z.infer<typeof TransactionSchema>;
 
 export default function WalletPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const { transactions, setTransactions } = useAppData();
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const { toast } = useToast();
-
-  useEffect(() => {
-    setTransactions(initialTransactions);
-  }, []);
 
   const form = useForm<TransactionFormData>({
     resolver: zodResolver(TransactionSchema),

@@ -48,12 +48,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { tables as initialTables, orders } from '@/lib/data';
 import type { Table as TableType } from '@/types';
 import { cn } from '@/lib/utils';
+import { useAppData } from '@/lib/app-data';
 
 export default function TablesPage() {
-  const [tables, setTables] = useState<TableType[]>(initialTables);
+  const { tables, setTables, orders, floors } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTable, setEditingTable] = useState<TableType | null>(null);
 
@@ -67,8 +67,6 @@ export default function TablesPage() {
       .filter(order => order.status !== 'Delivered' && order.status !== 'Cancelled' && order.tableId)
       .map(order => order.tableId)
   );
-  
-  const floors = [...new Set(tables.map(table => table.area))];
 
   const handleSaveTable = () => {
     if (tableName.trim() && tableArea && tableCapacity > 0) {
@@ -248,7 +246,7 @@ export default function TablesPage() {
                     </SelectTrigger>
                     <SelectContent>
                         {floors.map(floor => (
-                            <SelectItem key={floor} value={floor}>{floor}</SelectItem>
+                            <SelectItem key={floor.id} value={floor.name}>{floor.name}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>

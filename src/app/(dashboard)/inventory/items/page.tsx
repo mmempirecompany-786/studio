@@ -46,14 +46,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { inventory as initialInventory } from '@/lib/data';
 import type { InventoryItem } from '@/types';
 import { AISuggestionSheet } from '../ai-suggestion-sheet';
+import { useAppData } from '@/lib/app-data';
 
 const units = ['units', 'kg', 'liters'];
 
 export default function InventoryItemsPage() {
-  const [items, setItems] = useState<InventoryItem[]>(initialInventory);
+  const { inventory, setInventory } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
 
@@ -65,8 +65,8 @@ export default function InventoryItemsPage() {
   const handleSaveItem = () => {
     if (itemName.trim()) {
       if (editingItem) {
-        setItems(
-          items.map((i) =>
+        setInventory(
+          inventory.map((i) =>
             i.id === editingItem.id
               ? {
                   ...i,
@@ -86,14 +86,14 @@ export default function InventoryItemsPage() {
           capacity: itemCapacity,
           unit: itemUnit,
         };
-        setItems([...items, newItem]);
+        setInventory([...inventory, newItem]);
       }
       closeDialog();
     }
   };
 
   const handleDeleteItem = (itemId: string) => {
-    setItems(items.filter((i) => i.id !== itemId));
+    setInventory(inventory.filter((i) => i.id !== itemId));
   };
 
   const openAddDialog = () => {
@@ -152,7 +152,7 @@ export default function InventoryItemsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item) => {
+              {inventory.map((item) => {
                 const stockPercentage = (item.stock / item.capacity) * 100;
                 let status: 'In Stock' | 'Low Stock' | 'Out of Stock' = 'In Stock';
 

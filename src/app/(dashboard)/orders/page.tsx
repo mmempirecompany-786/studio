@@ -17,9 +17,8 @@ import {
 } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { orders as initialOrders } from "@/lib/data";
 import type { Order } from "@/types";
-import { useEffect, useState } from "react";
+import { useAppData } from "@/lib/app-data";
 
 const OrderCard = ({ order }: { order: Order }) => (
   <Card>
@@ -50,7 +49,7 @@ const OrderCard = ({ order }: { order: Order }) => (
 );
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const { orders } = useAppData();
 
   const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "Served", "Delivered", "Cancelled"];
 

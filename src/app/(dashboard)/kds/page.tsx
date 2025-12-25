@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
-import { orders as initialOrders } from '@/lib/data';
 import type { Order, OrderItem as OrderItemType } from '@/types';
 import {
   Select,
@@ -30,6 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import QRCode from "react-qr-code";
 import { QrCode } from 'lucide-react';
+import { useAppData } from '@/lib/app-data';
 
 const kitchens = [
     { id: 'all', name: 'All Kitchens' },
@@ -112,7 +112,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (i
 };
 
 export default function KDSPage() {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const { orders, setOrders } = useAppData();
   const [selectedKitchen, setSelectedKitchen] = useState('all');
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {

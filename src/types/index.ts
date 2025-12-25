@@ -1,5 +1,4 @@
 
-
 export type MenuItemVariation = {
   name: string;
   price: number;
@@ -78,4 +77,22 @@ export type Transaction = {
     amount: number;
     date: Date;
     status: 'Completed' | 'Pending' | 'Failed';
+};
+
+// Types for data managed by app-data.ts
+export type InventoryCategory = {
+    id: string;
+    name: string;
+    description: string;
+};
+
+export type InventoryUnit = {
+    id: string;
+    name: string;
+    abbreviation: string;
+};
+
+export type Floor = {
+    id: string;
+    name: string;
 };

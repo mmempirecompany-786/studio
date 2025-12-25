@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAppData } from '@/lib/app-data';
 
 type Category = {
   id: string;
@@ -45,16 +46,8 @@ type Category = {
   description: string;
 };
 
-const initialCategories: Category[] = [
-  { id: '1', name: 'Produce', description: 'Fresh fruits and vegetables.' },
-  { id: '2', name: 'Dairy', description: 'Milk, cheese, and other dairy products.' },
-  { id: '3', name: 'Meat', description: 'Beef, poultry, and pork products.' },
-  { id: '4', name: 'Dry Goods', description: 'Flour, sugar, pasta, and other non-perishables.' },
-  { id: '5', name: 'Beverages', description: 'Syrups, juices, and other drink bases.' },
-];
-
 export default function InventoryCategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const { inventoryCategories, setInventoryCategories } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryName, setCategoryName] = useState('');
@@ -63,8 +56,8 @@ export default function InventoryCategoriesPage() {
   const handleSaveCategory = () => {
     if (categoryName.trim()) {
       if (editingCategory) {
-        setCategories(
-          categories.map((c) =>
+        setInventoryCategories(
+          inventoryCategories.map((c) =>
             c.id === editingCategory.id
               ? { ...c, name: categoryName, description: categoryDescription }
               : c
@@ -76,14 +69,14 @@ export default function InventoryCategoriesPage() {
           name: categoryName,
           description: categoryDescription,
         };
-        setCategories([...categories, newCategory]);
+        setInventoryCategories([...inventoryCategories, newCategory]);
       }
       closeDialog();
     }
   };
 
   const handleDeleteCategory = (categoryId: string) => {
-    setCategories(categories.filter((c) => c.id !== categoryId));
+    setInventoryCategories(inventoryCategories.filter((c) => c.id !== categoryId));
   };
 
   const openAddDialog = () => {
@@ -135,7 +128,7 @@ export default function InventoryCategoriesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {categories.map((category) => (
+              {inventoryCategories.map((category) => (
                 <TableRow key={category.id}>
                   <TableCell className="font-medium">{category.name}</TableCell>
                   <TableCell>{category.description}</TableCell>

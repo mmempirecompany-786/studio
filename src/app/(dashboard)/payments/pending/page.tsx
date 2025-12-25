@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -20,12 +19,12 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { orders as allOrders } from '@/lib/data';
 import type { Order } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { useAppData } from '@/lib/app-data';
 
 export default function PendingPaymentsPage() {
-    const [orders, setOrders] = useState<Order[]>(allOrders);
+    const { orders, setOrders } = useAppData();
     const { toast } = useToast();
 
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
