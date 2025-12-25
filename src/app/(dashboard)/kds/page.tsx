@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tabs";
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
-import type { Order, OrderItem as OrderItemType } from '@/types';
+import type { Order, OrderItem as OrderItemType, Table } from '@/types';
 import {
     Dialog,
     DialogContent,
@@ -40,8 +40,9 @@ const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   </div>
 );
 
-const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (orderId: string, status: Order['status']) => void; }) => {
+const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateStatus: (orderId: string, status: Order['status']) => void; tables: Table[] }) => {
   const [timeAgo, setTimeAgo] = useState('');
+  const table = order.tableId ? tables.find(t => t.id === order.tableId) : null;
 
   useEffect(() => {
     const updateTimer = () => {
@@ -77,7 +78,10 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (o
             </Dialog>
         </CardTitle>
         <div className="flex justify-between text-sm">
-          <CardDescription>{order.customerName}</CardDescription>
+          <CardDescription>
+            {order.customerName}
+             {table && ` (${table.area} - ${table.name})`}
+          </CardDescription>
           {order.employeeName && <CardDescription>By: {order.employeeName}</CardDescription>}
         </div>
       </CardHeader>
@@ -109,7 +113,7 @@ const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (o
 };
 
 export default function KDSPage() {
-  const { orders, setOrders, kitchens } = useAppData();
+  const { orders, setOrders, kitchens, tables } = useAppData();
   const { toast } = useToast();
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
@@ -182,7 +186,7 @@ export default function KDSPage() {
                                         {filteredOrders.length > 0 ? (
                                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-4">
                                                 {filteredOrders.map(order => (
-                                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
+                                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} tables={tables} />
                                                 ))}
                                             </div>
                                         ) : (
