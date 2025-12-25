@@ -50,10 +50,8 @@ import type { InventoryItem } from '@/types';
 import { AISuggestionSheet } from '../ai-suggestion-sheet';
 import { useAppData } from '@/lib/app-data';
 
-const units = ['units', 'kg', 'liters'];
-
 export default function InventoryItemsPage() {
-  const { inventory, setInventory } = useAppData();
+  const { inventory, setInventory, inventoryUnits } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
 
@@ -61,6 +59,10 @@ export default function InventoryItemsPage() {
   const [itemStock, setItemStock] = useState(0);
   const [itemCapacity, setItemCapacity] = useState(0);
   const [itemUnit, setItemUnit] = useState<InventoryItem['unit']>('units');
+  
+  const units = inventoryUnits.map(u => u.abbreviation as InventoryItem['unit']).concat(['units', 'kg', 'liters']);
+  const uniqueUnits = [...new Set(units)];
+
 
   const handleSaveItem = () => {
     if (itemName.trim()) {
@@ -283,7 +285,7 @@ export default function InventoryItemsPage() {
                   <SelectValue placeholder="Select a unit" />
                 </SelectTrigger>
                 <SelectContent>
-                  {units.map((unit) => (
+                  {uniqueUnits.map((unit) => (
                     <SelectItem key={unit} value={unit}>
                       {unit}
                     </SelectItem>
