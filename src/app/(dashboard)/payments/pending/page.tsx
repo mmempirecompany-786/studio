@@ -80,7 +80,7 @@ export default function PendingPaymentsPage() {
                     <TableRow>
                         <TableHead>Order ID</TableHead>
                         <TableHead>Customer</TableHead>
-                        <TableHead>Staff ID</TableHead>
+                        <TableHead>Staff Name</TableHead>
                         <TableHead>Total Amount</TableHead>
                         <TableHead>Payment Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
@@ -92,7 +92,7 @@ export default function PendingPaymentsPage() {
                             <TableRow key={order.id}>
                                 <TableCell className="font-medium">{order.id.split('-')[1]}</TableCell>
                                 <TableCell>{order.customerName}</TableCell>
-                                <TableCell>{order.employeeId}</TableCell>
+                                <TableCell>{order.employeeName}</TableCell>
                                 <TableCell>${order.total.toFixed(2)}</TableCell>
                                 <TableCell>
                                     <Badge variant="destructive">
