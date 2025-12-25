@@ -285,9 +285,9 @@ export default function POSPage() {
             </div>
           </div>
           <Card className="flex-1 flex flex-row overflow-hidden">
-            <CardHeader className="p-2 w-48 border-r">
+            <div className="w-48 border-r">
                 <ScrollArea className="h-full">
-                    <div className="flex flex-col space-y-1 pr-2">
+                    <div className="flex flex-col space-y-1 p-2">
                         {sortedCategories.map((category) => {
                             const Icon = categoryIcons[category]?.icon;
                             const color = categoryIcons[category]?.color || 'text-muted-foreground';
@@ -305,7 +305,7 @@ export default function POSPage() {
                         })}
                     </div>
                 </ScrollArea>
-            </CardHeader>
+            </div>
             <CardContent className="p-2 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -517,3 +517,4 @@ export default function POSPage() {
     
 
     
+
