@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -41,6 +42,7 @@ import {
   CakeSlice,
   Donut
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
 
@@ -68,6 +70,7 @@ export default function POSPage() {
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [discount, setDiscount] = useState(0);
   const [tax, setTax] = useState(10);
+  const { toast } = useToast();
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch = activeCategory === 'All' || item.category === activeCategory;
@@ -108,6 +111,15 @@ export default function POSPage() {
         )
       );
     }
+  };
+  
+  const handleNewOrder = () => {
+    setCart([]);
+    setDiscount(0);
+    toast({
+        title: 'New Order Started',
+        description: 'The cart has been cleared.',
+    });
   };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -213,11 +225,15 @@ export default function POSPage() {
           <Card className="flex-1 flex flex-col">
             <CardHeader className="p-2">
               <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" className="text-xs h-9">Pending Orders</Button>
-                <Button variant="outline" className="text-xs h-9">New Order</Button>
-                <Button variant="outline" className="text-xs h-9">Completed</Button>
+                <Button asChild variant="outline" className="text-xs h-9">
+                  <Link href="/orders/pending">Pending Orders</Link>
+                </Button>
+                <Button variant="outline" className="text-xs h-9" onClick={handleNewOrder}>New Order</Button>
+                <Button asChild variant="outline" className="text-xs h-9">
+                  <Link href="/orders/complete">Completed</Link>
+                </Button>
               </div>
-              <Button className="w-full mt-2">Reload Screen</Button>
+              <Button className="w-full mt-2" onClick={() => window.location.reload()}>Reload Screen</Button>
             </CardHeader>
             <CardContent className="flex-1 p-0 overflow-y-auto">
               <ScrollArea className="h-full">
