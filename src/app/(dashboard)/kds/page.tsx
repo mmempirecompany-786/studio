@@ -59,8 +59,7 @@ const OrderCard = ({ order, onUpdateStatus, tables }: { order: Order; onUpdateSt
       <CardHeader>
         <CardTitle className="flex justify-between items-start text-lg">
           <div className="grid gap-1">
-             <span>Order #{order.token}</span>
-             <span className="font-normal text-xs text-muted-foreground -mt-1">{order.id}</span>
+             <span>Order {order.id.split('-')[1]} (Token: {order.token})</span>
           </div>
            <Badge variant={order.status === 'New' ? 'destructive' : 'secondary'}>{order.status}</Badge>
         </CardTitle>
