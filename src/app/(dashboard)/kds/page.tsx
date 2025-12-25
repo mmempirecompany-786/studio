@@ -27,10 +27,11 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import QRCode from "react-qr-code";
-import { QrCode, ChefHat, Clock } from 'lucide-react';
+import { QrCode, ChefHat, Clock, Utensils, CheckCircle } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   <div className="flex justify-between items-center text-sm">
@@ -39,7 +40,7 @@ const OrderItemView = ({ menuItem, quantity }: OrderItemType) => (
   </div>
 );
 
-const OrderCard = ({ order }: { order: Order; }) => {
+const OrderCard = ({ order, onUpdateStatus }: { order: Order; onUpdateStatus: (orderId: string, status: Order['status']) => void; }) => {
   const [timeAgo, setTimeAgo] = useState('');
 
   useEffect(() => {
@@ -52,7 +53,7 @@ const OrderCard = ({ order }: { order: Order; }) => {
   }, [order.createdAt]);
   
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex justify-between items-start text-lg">
           <div className="grid gap-1">
@@ -80,16 +81,28 @@ const OrderCard = ({ order }: { order: Order; }) => {
           {order.employeeName && <CardDescription>By: {order.employeeName} ({order.employeeId})</CardDescription>}
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <div className="space-y-2">
           {order.items.map((item, index) => (
             <OrderItemView key={`${item.menuItem.id}-${index}`} {...item} />
           ))}
         </div>
       </CardContent>
-      <CardFooter className="flex text-xs text-muted-foreground items-center justify-end">
-        <Clock className="h-3 w-3 mr-1" />
-        <span>{timeAgo}</span>
+      <CardFooter className="flex flex-col gap-2">
+         <div className="flex text-xs text-muted-foreground items-center justify-end w-full">
+            <Clock className="h-3 w-3 mr-1" />
+            <span>{timeAgo}</span>
+        </div>
+        {order.status === 'New' && (
+            <Button className="w-full" onClick={() => onUpdateStatus(order.id, 'In Progress')}>
+                <Utensils className="mr-2 h-4 w-4" /> Start Cooking
+            </Button>
+        )}
+        {order.status === 'In Progress' && (
+            <Button className="w-full" onClick={() => onUpdateStatus(order.id, 'Ready')}>
+                <CheckCircle className="mr-2 h-4 w-4" /> Mark as Ready
+            </Button>
+        )}
       </CardFooter>
     </Card>
   );
@@ -97,18 +110,22 @@ const OrderCard = ({ order }: { order: Order; }) => {
 
 export default function KDSPage() {
   const { orders, setOrders, kitchens } = useAppData();
+  const { toast } = useToast();
 
   const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders => {
-        const orderToUpdate = prevOrders.find(o => o.id === orderId);
-        if (orderToUpdate) {
-            orderToUpdate.status = newStatus;
-        }
-        return [...prevOrders];
+        const updatedOrders = prevOrders.map(o => 
+            o.id === orderId ? { ...o, status: newStatus } : o
+        );
+        return updatedOrders;
+    });
+    toast({
+        title: "Order Status Updated",
+        description: `Order #${orderId.split('-')[1]} is now ${newStatus}.`,
     });
   };
 
-  const orderStatuses: Order["status"][] = ["New", "In Progress"];
+  const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready"];
 
   if (kitchens.length === 0) {
     return (
@@ -149,7 +166,7 @@ export default function KDSPage() {
             {kitchens.map(kitchen => (
                 <TabsContent key={kitchen.id} value={kitchen.id} className="flex-1 overflow-hidden">
                     <Tabs defaultValue="New" className="w-full h-full flex flex-col">
-                        <TabsList className="grid w-full grid-cols-2">
+                        <TabsList className="grid w-full grid-cols-3">
                             {orderStatuses.map(status => (
                                 <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
                             ))}
@@ -165,7 +182,7 @@ export default function KDSPage() {
                                         {filteredOrders.length > 0 ? (
                                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-4">
                                                 {filteredOrders.map(order => (
-                                                    <OrderCard key={order.id} order={order} />
+                                                    <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} />
                                                 ))}
                                             </div>
                                         ) : (
@@ -188,3 +205,5 @@ export default function KDSPage() {
     </div>
   );
 }
+
+    
