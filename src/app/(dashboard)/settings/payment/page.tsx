@@ -1,3 +1,4 @@
+
 'use client';
 
 import { PageHeader } from '@/components/page-header';
@@ -17,33 +18,83 @@ export default function PaymentGatewayPage() {
   return (
     <>
       <PageHeader
-        title="Payment Gateway"
-        description="Manage payment integrations."
+        title="Payment Gateways"
+        description="Manage payment integrations for your restaurant."
         backHref="/settings"
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>Connect Payment Provider</CardTitle>
-          <CardDescription>
-            Integrate with Stripe to accept online payments.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="stripe-pk">Stripe Publishable Key</Label>
-            <Input id="stripe-pk" placeholder="pk_test_..." />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="stripe-sk">Stripe Secret Key</Label>
-            <Input id="stripe-sk" type="password" placeholder="sk_test_••••••••••" />
-          </div>
-          <div className="flex items-center space-x-2">
-            <Switch id="enable-stripe" defaultChecked />
-            <Label htmlFor="enable-stripe">Enable Stripe Payments</Label>
-          </div>
-          <Button>Save Payment Settings</Button>
-        </CardContent>
-      </Card>
+      <div className="grid gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect Stripe</CardTitle>
+            <CardDescription>
+              Integrate with Stripe to accept online credit card payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="stripe-pk">Stripe Publishable Key</Label>
+              <Input id="stripe-pk" placeholder="pk_test_..." />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="stripe-sk">Stripe Secret Key</Label>
+              <Input id="stripe-sk" type="password" placeholder="sk_test_••••••••••" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-stripe" defaultChecked />
+              <Label htmlFor="enable-stripe">Enable Stripe Payments</Label>
+            </div>
+            <Button>Save Stripe Settings</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect JazzCash</CardTitle>
+            <CardDescription>
+              Integrate with JazzCash for mobile wallet payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="jazzcash-merchant-id">Merchant ID</Label>
+              <Input id="jazzcash-merchant-id" placeholder="Your JazzCash Merchant ID" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="jazzcash-password">Password</Label>
+              <Input id="jazzcash-password" type="password" placeholder="Your JazzCash Password" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-jazzcash" />
+              <Label htmlFor="enable-jazzcash">Enable JazzCash Payments</Label>
+            </div>
+            <Button>Save JazzCash Settings</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect EasyPaisa</CardTitle>
+            <CardDescription>
+              Integrate with EasyPaisa for mobile wallet payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="easypaisa-store-id">Store ID</Label>
+              <Input id="easypaisa-store-id" placeholder="Your EasyPaisa Store ID" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="easypaisa-hash-key">Hash Key</Label>
+              <Input id="easypaisa-hash-key" type="password" placeholder="Your EasyPaisa Hash Key" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="enable-easypaisa" />
+              <Label htmlFor="enable-easypaisa">Enable EasyPaisa Payments</Label>
+            </div>
+            <Button>Save EasyPaisa Settings</Button>
+          </CardContent>
+        </Card>
+      </div>
     </>
   );
 }
