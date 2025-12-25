@@ -57,7 +57,7 @@ export default function OrdersPage() {
     setOrders(initialOrders);
   }, []);
 
-  const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "In Service", "Delivered", "Cancelled"];
+  const orderStatuses: Order["status"][] = ["New", "In Progress", "Ready", "Served", "Delivered", "Cancelled"];
 
   return (
     <>

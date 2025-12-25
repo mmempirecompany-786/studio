@@ -24,7 +24,7 @@ export type Order = {
   id: string;
   customerName: string;
   items: OrderItem[];
-  status: "New" | "In Progress" | "Ready" | "In Service" | "Delivered" | "Cancelled";
+  status: "New" | "In Progress" | "Ready" | "Served" | "Delivered" | "Cancelled";
   paymentStatus: "Paid" | "Unpaid" | "Cancelled";
   createdAt: Date;
   total: number;
@@ -76,3 +76,4 @@ export type Transaction = {
     date: Date;
     status: 'Completed' | 'Pending' | 'Failed';
 };
+
