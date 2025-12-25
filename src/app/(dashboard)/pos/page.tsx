@@ -74,14 +74,9 @@ const categoryIcons: Record<string, { icon: LucideIcon; color: string }> = {
   Pasta: { icon: Cookie, color: 'text-green-500' },
 };
 
-// Function to generate a short, random token
+// Function to generate a short, random numeric token
 const generateOrderToken = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let token = '';
-    for (let i = 0; i < 6; i++) {
-        token += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return token;
+    return String(Math.floor(100000 + Math.random() * 900000));
 };
 
 export default function POSPage() {
