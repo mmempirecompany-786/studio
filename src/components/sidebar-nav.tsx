@@ -21,6 +21,7 @@ import {
   CreditCard,
   CookingPot,
   LayoutTemplate,
+  FileText,
 } from 'lucide-react';
 
 import {
@@ -89,6 +90,7 @@ export const navItems = [
     subItems: [
       { href: '/payments/pending', label: 'Pending Payments' },
       { href: '/payments/completed', label: 'Completed Payments' },
+      { href: '/invoice/create', label: 'Create Invoice' },
     ],
   },
   { href: '/reports', label: 'Reports', icon: BarChart2 },
