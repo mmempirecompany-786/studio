@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -24,10 +25,19 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, QrCode } from 'lucide-react';
-import { orders as allOrders, tables } from '@/lib/data';
 import { OrderDate } from './order-date';
 import QRCode from "react-qr-code";
 import {
@@ -37,12 +47,45 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAppData } from '@/lib/app-data';
+import type { Order } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
-const pendingOrders = allOrders.filter(
-  (order) => order.status === 'New' || order.status === 'In Progress'
-);
 
-const tableData = pendingOrders.map(order => {
+export default function PendingOrdersPage() {
+  const { orders, setOrders, tables } = useAppData();
+  const { toast } = useToast();
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+
+  const pendingOrders = orders.filter(
+    (order) => order.status === 'New' || order.status === 'In Progress'
+  );
+
+  const handleRejectClick = (order: Order) => {
+    setSelectedOrder(order);
+    setIsAlertOpen(true);
+  };
+
+  const handleConfirmReject = () => {
+    if (selectedOrder) {
+      setOrders(prevOrders => 
+        prevOrders.map(o => 
+          o.id === selectedOrder.id ? { ...o, status: 'Cancelled', paymentStatus: 'Cancelled' } : o
+        )
+      );
+      toast({
+        title: 'Order Rejected',
+        description: `Order #${selectedOrder.token} has been cancelled.`,
+        variant: 'destructive',
+      });
+    }
+    setIsAlertOpen(false);
+    setSelectedOrder(null);
+  };
+
+
+  const tableData = pendingOrders.map(order => {
     const tableInfo = tables.find(t => t.id === order.tableId);
     return {
         ...order,
@@ -51,10 +94,9 @@ const tableData = pendingOrders.map(order => {
         table: tableInfo?.name ?? '-',
         customerPhone: '-', // Not available in current data
     }
-})
+  })
 
 
-export default function PendingOrdersPage() {
   return (
     <>
       <PageHeader
@@ -141,6 +183,12 @@ export default function PendingOrdersPage() {
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
                           <DropdownMenuItem>View Details</DropdownMenuItem>
                           <DropdownMenuItem>Update Status</DropdownMenuItem>
+                           <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleRejectClick(order)}
+                          >
+                            Reject Order
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -157,8 +205,23 @@ export default function PendingOrdersPage() {
           </Table>
         </CardContent>
       </Card>
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently cancel the order
+              for &quot;{selectedOrder?.customerName}&quot;.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSelectedOrder(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmReject}>
+              Confirm Reject
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
-
-  
