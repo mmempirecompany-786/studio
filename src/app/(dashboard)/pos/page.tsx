@@ -450,7 +450,7 @@ function POSPageContent() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
           <Card className="flex-1 flex flex-col overflow-hidden">
-             <div className="p-2 border-b">
+            <div className="p-2 border-b">
                 <div className="grid grid-cols-3 gap-2">
                     {orderTypes.map((type) => (
                         <Button
@@ -464,32 +464,33 @@ function POSPageContent() {
                     ))}
                 </div>
             </div>
-             <div className="p-2 flex flex-wrap items-center gap-2 border-b">
-                 {activeOrderType === 'Dine In' && (
-                    <>
-                        <Dialog open={isAreaDialogOpen} onOpenChange={setIsAreaDialogOpen}>
-                            <DialogTrigger asChild>
-                                <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]">
-                                    <Map className="mr-2 h-4 w-4" />
-                                    {selectedArea || "Select Area"}
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Select Area</DialogTitle>
-                                </DialogHeader>
-                                <div className="grid grid-cols-2 gap-4 py-4">
-                                    {availableAreas.map(area => (
-                                        <Button key={area} variant="outline" size="lg" onClick={() => handleAreaSelect(area)}>
-                                            {area}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </DialogContent>
-                        </Dialog>
+            
+            <div className="p-2 border-b">
+                <div className="flex flex-wrap items-center gap-2">
+                    {activeOrderType === 'Dine In' && (
+                        <>
+                            <Dialog open={isAreaDialogOpen} onOpenChange={setIsAreaDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]">
+                                        <Map className="mr-2 h-4 w-4" />
+                                        {selectedArea || "Select Area"}
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Select Area</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="grid grid-cols-2 gap-4 py-4">
+                                        {availableAreas.map(area => (
+                                            <Button key={area} variant="outline" size="lg" onClick={() => handleAreaSelect(area)}>
+                                                {area}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
 
-                        {selectedArea && (
-                             <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
+                            <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
                                 <DialogTrigger asChild>
                                     <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]" disabled={!selectedArea}>
                                         <Armchair className="mr-2 h-4 w-4" />
@@ -514,38 +515,39 @@ function POSPageContent() {
                                     </div>
                                 </DialogContent>
                             </Dialog>
-                        )}
-                    </>
-                )}
-                {activeOrderType === 'Take Away' && (
-                     <div className="relative flex-1">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            id="customer-name"
-                            placeholder="Customer name"
-                            value={customerName}
-                            onChange={(e) => setCustomerName(e.target.value)}
-                            className="pl-9"
-                        />
-                    </div>
-                )}
-                {activeOrderType === 'Delivery' && (
-                    <div className="w-full grid md:grid-cols-3 gap-2">
-                        <div className="relative flex-1">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="pl-9" />
-                        </div>
+                        </>
+                    )}
+                    {activeOrderType === 'Take Away' && (
                          <div className="relative flex-1">
-                             <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} className="pl-9" />
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                id="customer-name"
+                                placeholder="Customer name"
+                                value={customerName}
+                                onChange={(e) => setCustomerName(e.target.value)}
+                                className="pl-9"
+                            />
                         </div>
-                        <div className="relative flex-1">
-                            <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="pl-9" />
+                    )}
+                    {activeOrderType === 'Delivery' && (
+                        <div className="w-full grid md:grid-cols-3 gap-2">
+                            <div className="relative flex-1">
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="pl-9" />
+                            </div>
+                             <div className="relative flex-1">
+                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} className="pl-9" />
+                            </div>
+                            <div className="relative flex-1">
+                                <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="pl-9" />
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
+
             <div className="border-b relative">
                 <Carousel
                   opts={{
