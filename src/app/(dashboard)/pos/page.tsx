@@ -87,7 +87,7 @@ export default function POSPage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
-  const [currentOrderToken, setCurrentOrderToken] = useState(generateOrderToken());
+  const [currentOrderToken, setCurrentOrderToken] = useState<string | undefined>();
   const [tax] = useState(10);
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<string | undefined>();
@@ -106,6 +106,11 @@ export default function POSPage() {
   const handlePrint = useReactToPrint({
       content: () => receiptRef.current,
   });
+  
+  useEffect(() => {
+    // Generate token only on the client-side
+    setCurrentOrderToken(generateOrderToken());
+  }, []);
 
   const subtotal = useMemo(() => cart.reduce(
     (sum, item) => sum + item.menuItem.price * item.quantity,
@@ -301,7 +306,7 @@ export default function POSPage() {
 
     const newOrder: Order = {
         id: `ORD-${newOrderIdNumber}`,
-        token: currentOrderToken,
+        token: currentOrderToken || generateOrderToken(),
         customerName: customerName || 'N/A',
         items: cart,
         status: 'New',
@@ -667,3 +672,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
