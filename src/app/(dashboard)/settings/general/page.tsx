@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Settings, ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal, Trash2, LayoutGrid, Palette, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
@@ -38,7 +38,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { voices, defaultSettings, generalAlerts } from '@/app/(dashboard)/settings/voice/page';
 
 
-// --- Re-usable Components from old pages ---
+// --- Re-usable Components for settings sections ---
 
 function GeneralSettings() {
   const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/restaurantlogo/100/100');
@@ -1188,12 +1188,30 @@ function SecuritySettings() {
 }
 
 
+const settingsModules = [
+  { key: 'general', label: 'General', component: GeneralSettings, icon: Settings },
+  { key: 'email', label: 'Email', component: EmailSettings, icon: Mail },
+  { key: 'printers', label: 'Printers', component: PrinterSettings, icon: Printer },
+  { key: 'notifications', label: 'Notifications', component: NotificationSettings, icon: Bell },
+  { key: 'voice', label: 'Voice', component: VoiceSettings, icon: Speaker },
+  { key: 'order-types', label: 'Order Types', component: OrderTypesSettings, icon: ListOrdered },
+  { key: 'invoice', label: 'Invoice', component: InvoiceSettings, icon: FileText },
+  { key: 'payment-gateways', label: 'Payment Gateways', component: CreditCard, icon: CreditCard },
+  { key: 'popups', label: 'Popups', component: PopupsSettings, icon: MessageSquare },
+  { key: 'security', label: 'Security', component: SecuritySettings, icon: Lock },
+  { key: 'kds', label: 'KDS', component: KdsSettings, icon: CookingPot },
+];
+
+
 export default function UnifiedSettingsPage() {
   const [isClient, setIsClient] = useState(false);
+  const [activeTab, setActiveTab] = useState('general');
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  const ActiveComponent = settingsModules.find(m => m.key === activeTab)?.component;
 
   if (!isClient) {
     return null;
@@ -1206,17 +1224,27 @@ export default function UnifiedSettingsPage() {
         description="Manage your restaurant application settings."
       />
       <div className="space-y-8">
-        <GeneralSettings />
-        <EmailSettings />
-        <PrinterSettings />
-        <NotificationSettings />
-        <VoiceSettings />
-        <OrderTypesSettings />
-        <InvoiceSettings />
-        <PaymentGatewaySettings />
-        <PopupsSettings />
-        <SecuritySettings />
-        <KdsSettings />
+        <Card>
+            <CardContent className="p-4">
+                <div className="flex flex-wrap gap-2">
+                    {settingsModules.map(module => (
+                        <Button
+                            key={module.key}
+                            variant={activeTab === module.key ? 'default' : 'outline'}
+                            onClick={() => setActiveTab(module.key)}
+                            className="flex-grow sm:flex-grow-0"
+                        >
+                            <module.icon className="mr-2 h-4 w-4" />
+                            {module.label}
+                        </Button>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+        
+        <div className="mt-8">
+            {ActiveComponent && <ActiveComponent />}
+        </div>
       </div>
     </>
   );
