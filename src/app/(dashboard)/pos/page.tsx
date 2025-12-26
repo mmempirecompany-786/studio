@@ -239,10 +239,11 @@ export default function POSPage() {
       });
       return null;
     }
-    const newOrderId = getNextOrderId();
+    const newOrderIdNumber = getNextOrderId();
+    const formattedOrderId = String(newOrderIdNumber).padStart(2, '0');
 
     const newOrder: Order = {
-        id: `ORD-${newOrderId}`,
+        id: `ORD-${newOrderIdNumber}`,
         token: generateOrderToken(),
         customerName: customerName || 'N/A',
         items: cart,
@@ -255,7 +256,7 @@ export default function POSPage() {
         employeeId: currentUser.id,
         employeeName: currentUser.name,
         employeeRole: currentUser.role,
-        orderId: newOrderId.toString()
+        orderId: formattedOrderId
     };
 
     setOrders([newOrder, ...orders]);
@@ -601,3 +602,5 @@ export default function POSPage() {
 }
 
   
+
+    
