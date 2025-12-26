@@ -17,7 +17,6 @@ import {
   Settings,
   Grid,
   ClipboardList,
-  Wallet,
   CreditCard,
   CookingPot,
   LayoutTemplate,
@@ -113,7 +112,6 @@ export const navItems = [
       { href: '/customers/list', label: 'All Customers' },
     ]
   },
-  { href: '/wallet', label: 'Wallet', icon: Wallet },
   { href: '/settings', label: 'Settings', icon: Settings },
   { href: '/landing', label: 'Landing Page', icon: LayoutTemplate, target: '_blank' },
 ];
