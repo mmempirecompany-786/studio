@@ -29,9 +29,20 @@ import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal } from 'lucide-react';
 import { useAppData } from '@/lib/app-data';
 import { OrderDate } from '../pending/order-date';
+import { useState, useEffect } from 'react';
 
 export default function OrderHistoryPage() {
   const { orders } = useAppData();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    // You can return a skeleton loader here if you want
+    return null;
+  }
 
   return (
     <>

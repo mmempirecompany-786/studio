@@ -1,7 +1,10 @@
 
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { CircleUser, Search, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import {
   SidebarProvider,
@@ -37,6 +40,16 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user1");
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    // You can return a skeleton loader here if you want
+    return null;
+  }
 
   return (
     <SidebarProvider>
