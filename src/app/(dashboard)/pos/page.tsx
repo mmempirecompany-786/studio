@@ -109,12 +109,14 @@ export default function POSPage() {
   });
   
   useEffect(() => {
-    // This ensures all code below only runs on the client
     setIsClient(true);
-
-    // Generate token only on the client-side
-    setCurrentOrderToken(generateOrderToken());
   }, []);
+  
+  useEffect(() => {
+    if (isClient) {
+      setCurrentOrderToken(generateOrderToken());
+    }
+  }, [isClient]);
 
   const subtotal = useMemo(() => cart.reduce(
     (sum, item) => sum + item.menuItem.price * item.quantity,
@@ -187,7 +189,9 @@ export default function POSPage() {
             console.log('Voice command:', command);
             setIsProcessing(true);
             try {
-                const result = await processVoiceOrder({ command, menuItems: flattenedItems });
+                const simplifiedMenuItems = flattenedItems.map(item => ({ id: item.id, name: item.name, category: item.category, price: item.price }));
+                const result = await processVoiceOrder({ command, menuItems: simplifiedMenuItems });
+
                 if (result && result.items.length > 0) {
                     result.items.forEach(item => {
                         const menuItem = flattenedItems.find(mi => mi.id === item.menuItemId);
@@ -293,8 +297,10 @@ export default function POSPage() {
     setCustomerName('');
     setCustomerNumber('');
     setCustomerAddress('');
-    setCurrentOrderToken(generateOrderToken());
-  }, []);
+    if (isClient) {
+      setCurrentOrderToken(generateOrderToken());
+    }
+  }, [isClient]);
 
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
@@ -680,7 +686,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    
-
-    
