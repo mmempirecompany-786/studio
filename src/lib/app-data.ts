@@ -1,7 +1,7 @@
 
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup, GeneralSettings } from "@/types";
 
 const APP_DATA_KEY = 'fastfood-admin-data';
 
@@ -118,6 +118,13 @@ const initialMockModifierGroups: ModifierGroup[] = [
     { id: 'mod-2', name: 'Pizza Toppings', options: [{ name: 'Pepperoni', price: 1.50 }, { name: 'Mushrooms', price: 0.75 }] }
 ];
 
+const initialGeneralSettings: GeneralSettings = {
+    restaurantName: 'AMPF Admin',
+    address: '123 Main St, Anytown, USA',
+    phone: '(123) 456-7890',
+    logoUrl: 'https://picsum.photos/seed/restaurantlogo/100/100',
+    onlineOrdering: true,
+};
 
 const initialMockSalesData = {
     weeklySales: [
@@ -149,62 +156,10 @@ type AppData = {
     modifierGroups: ModifierGroup[];
     lastOrderDate: string;
     dailyOrderCount: number;
+    generalSettings: GeneralSettings;
 };
 
-const getInitialData = (): AppData => {
-  if (typeof window === 'undefined') {
-    return {
-      menuItems: initialMockMenuItems,
-      orders: initialMockOrders,
-      employees: initialMockEmployees,
-      inventory: initialMockInventory,
-      tables: initialMockTables,
-      customers: initialMockCustomers,
-      transactions: initialMockTransactions,
-      inventoryCategories: initialMockInventoryCategories,
-      inventoryUnits: initialMockInventoryUnits,
-      floors: initialMockFloors,
-      kitchens: initialMockKitchens,
-      modifierGroups: initialMockModifierGroups,
-      lastOrderDate: new Date().toISOString().split('T')[0],
-      dailyOrderCount: 0,
-    };
-  }
-
-  const savedData = localStorage.getItem(APP_DATA_KEY);
-  if (savedData) {
-    try {
-      const parsedData = JSON.parse(savedData);
-      // Dates need to be re-hydrated
-      if (parsedData.orders) parsedData.orders.forEach((o: Order) => o.createdAt = new Date(o.createdAt));
-      if (parsedData.employees) parsedData.employees.forEach((e: Employee) => e.hireDate = new Date(e.hireDate));
-      if (parsedData.customers) parsedData.customers.forEach((c: Customer) => c.joinDate = new Date(c.joinDate));
-      if (parsedData.transactions) parsedData.transactions.forEach((t: Transaction) => t.date = new Date(t.date));
-      // Ensure all keys from initial data are present
-      return {
-        menuItems: initialMockMenuItems,
-        orders: initialMockOrders,
-        employees: initialMockEmployees,
-        inventory: initialMockInventory,
-        tables: initialMockTables,
-        customers: initialMockCustomers,
-        transactions: initialMockTransactions,
-        inventoryCategories: initialMockInventoryCategories,
-        inventoryUnits: initialMockInventoryUnits,
-        floors: initialMockFloors,
-        kitchens: initialMockKitchens,
-        modifierGroups: initialMockModifierGroups,
-        lastOrderDate: new Date().toISOString().split('T')[0],
-        dailyOrderCount: 0,
-        ...parsedData // saved data overrides defaults
-      };
-    } catch (e) {
-      console.error("Failed to parse data from localStorage", e);
-      // Fallback to initial mock data if parsing fails
-    }
-  }
-
-  return {
+const getDefaultData = (): AppData => ({
     menuItems: initialMockMenuItems,
     orders: initialMockOrders,
     employees: initialMockEmployees,
@@ -219,127 +174,115 @@ const getInitialData = (): AppData => {
     modifierGroups: initialMockModifierGroups,
     lastOrderDate: new Date().toISOString().split('T')[0],
     dailyOrderCount: 0,
-  };
+    generalSettings: initialGeneralSettings,
+});
+
+const getInitialData = (): AppData => {
+  if (typeof window === 'undefined') {
+    return getDefaultData();
+  }
+
+  const savedData = localStorage.getItem(APP_DATA_KEY);
+  if (savedData) {
+    try {
+      const parsedData = JSON.parse(savedData);
+      const defaultData = getDefaultData();
+
+      // Re-hydrate dates safely
+      const rehydrateDate = (obj: any, key: string) => {
+          if (obj && obj[key] && typeof obj[key] === 'string') {
+              obj[key] = new Date(obj[key]);
+          }
+      };
+
+      (parsedData.orders || []).forEach((o: Order) => rehydrateDate(o, 'createdAt'));
+      (parsedData.employees || []).forEach((e: Employee) => rehydrateDate(e, 'hireDate'));
+      (parsedData.customers || []).forEach((c: Customer) => rehydrateDate(c, 'joinDate'));
+      (parsedData.transactions || []).forEach((t: Transaction) => rehydrateDate(t, 'date'));
+
+      // Merge saved data with defaults to ensure all keys are present
+      return { ...defaultData, ...parsedData };
+    } catch (e) {
+      console.error("Failed to parse data from localStorage", e);
+      // Fallback to initial mock data if parsing fails
+      return getDefaultData();
+    }
+  }
+
+  return getDefaultData();
 };
-
-// Global state holders, initialized once.
-export let initialMenuItems: MenuItem[] = getInitialData().menuItems;
-export let initialOrders: Order[] = getInitialData().orders;
-export let initialEmployees: Employee[] = getInitialData().employees;
-export let initialInventory: InventoryItem[] = getInitialData().inventory;
-export let initialTables: Table[] = getInitialData().tables;
-export let initialCustomers: Customer[] = getInitialData().customers;
-export let initialTransactions: Transaction[] = getInitialData().transactions;
-export const salesData = initialMockSalesData;
-
 
 // --- REACT HOOK for using and updating data ---
 
 export function useAppData() {
   const [isClient, setIsClient] = useState(false);
 
+  // Initialize state with a function to ensure it runs only once on the client
+  const [data, setData] = useState<AppData>(() => {
+    if (typeof window !== 'undefined') {
+      return getInitialData();
+    }
+    return getDefaultData();
+  });
+
   useEffect(() => {
     setIsClient(true);
+    // On mount, ensure the state is synced with the latest from localStorage
+    setData(getInitialData());
   }, []);
 
-  const [menuItems, setMenuItemsState] = useState<MenuItem[]>(() => isClient ? getInitialData().menuItems : initialMockMenuItems);
-  const [orders, setOrdersState] = useState<Order[]>(() => isClient ? getInitialData().orders : initialMockOrders);
-  const [employees, setEmployeesState] = useState<Employee[]>(() => isClient ? getInitialData().employees : initialMockEmployees);
-  const [inventory, setInventoryState] = useState<InventoryItem[]>(() => isClient ? getInitialData().inventory : initialMockInventory);
-  const [tables, setTablesState] = useState<Table[]>(() => isClient ? getInitialData().tables : initialMockTables);
-  const [customers, setCustomersState] = useState<Customer[]>(() => isClient ? getInitialData().customers : initialMockCustomers);
-  const [transactions, setTransactionsState] = useState<Transaction[]>(() => isClient ? getInitialData().transactions : initialMockTransactions);
-  const [inventoryCategories, setInventoryCategoriesState] = useState<InventoryCategory[]>(() => isClient ? getInitialData().inventoryCategories : initialMockInventoryCategories);
-  const [inventoryUnits, setInventoryUnitsState] = useState<InventoryUnit[]>(() => isClient ? getInitialData().inventoryUnits : initialMockInventoryUnits);
-  const [floors, setFloorsState] = useState<Floor[]>(() => isClient ? getInitialData().floors : initialMockFloors);
-  const [kitchens, setKitchensState] = useState<Kitchen[]>(() => isClient ? getInitialData().kitchens : initialMockKitchens);
-  const [modifierGroups, setModifierGroupsState] = useState<ModifierGroup[]>(() => isClient ? getInitialData().modifierGroups : initialMockModifierGroups);
-  const [lastOrderDate, setLastOrderDateState] = useState<string>(() => isClient ? getInitialData().lastOrderDate : new Date().toISOString().split('T')[0]);
-  const [dailyOrderCount, setDailyOrderCountState] = useState<number>(() => isClient ? getInitialData().dailyOrderCount : 0);
-
-  const saveData = useCallback((data: AppData) => {
-    if (typeof window !== 'undefined') {
+  // Save to localStorage whenever data changes
+  useEffect(() => {
+    if (isClient) {
       localStorage.setItem(APP_DATA_KEY, JSON.stringify(data));
     }
-  }, []);
+  }, [data, isClient]);
 
   const getNextOrderId = useCallback(() => {
     const today = new Date().toISOString().split('T')[0];
     let nextId;
 
-    if (today === lastOrderDate) {
-        nextId = dailyOrderCount + 1;
+    if (today === data.lastOrderDate) {
+        nextId = data.dailyOrderCount + 1;
     } else {
         nextId = 1;
     }
-    
-    setDailyOrderCountState(nextId);
-    setLastOrderDateState(today);
-    
-    // Persist immediately
-     if (isClient) {
-        const fullData = getInitialData();
-        const updatedData = { ...fullData, dailyOrderCount: nextId, lastOrderDate: today };
-        saveData(updatedData);
-    }
 
+    setData(prevData => ({
+        ...prevData,
+        dailyOrderCount: nextId,
+        lastOrderDate: today,
+    }));
+    
     return nextId;
-  }, [dailyOrderCount, lastOrderDate, isClient, saveData]);
+  }, [data.dailyOrderCount, data.lastOrderDate]);
 
-  const createSetter = <T,>(
-      setState: React.Dispatch<React.SetStateAction<T>>,
-      key: keyof AppData
-  ) => useCallback((newValue: T | ((prev: T) => T)) => {
-      setState(prev => {
-          const valueToSet = typeof newValue === 'function' 
-              ? (newValue as (prev: T) => T)(prev) 
-              : newValue;
-          
-          if (isClient) {
-              const fullData = getInitialData();
-              const updatedData = { ...fullData, [key]: valueToSet };
-              saveData(updatedData);
-          }
-          return valueToSet;
-      });
-  }, [isClient, saveData]);
-
-  useEffect(() => {
-    if(isClient) {
-        const data = getInitialData();
-        setMenuItemsState(data.menuItems);
-        setOrdersState(data.orders);
-        setEmployeesState(data.employees);
-        setInventoryState(data.inventory);
-        setTablesState(data.tables);
-        setCustomersState(data.customers);
-        setTransactionsState(data.transactions);
-        setInventoryCategoriesState(data.inventoryCategories);
-        setInventoryUnitsState(data.inventoryUnits);
-        setFloorsState(data.floors);
-        setKitchensState(data.kitchens);
-        setModifierGroupsState(data.modifierGroups);
-        setLastOrderDateState(data.lastOrderDate);
-        setDailyOrderCountState(data.dailyOrderCount);
-    }
-  }, [isClient]);
+  const createSetter = <T, K extends keyof AppData>(key: K) => 
+    useCallback((newValue: T | ((prev: T) => T)) => {
+        setData(prevData => {
+            const valueToSet = typeof newValue === 'function' 
+                ? (newValue as (prev: T) => T)(prevData[key] as T) 
+                : newValue;
+            return { ...prevData, [key]: valueToSet };
+        });
+  }, []);
 
   return {
-    initialMenuItems: menuItems, // renamed for components that expect it
-    menuItems, setMenuItems: createSetter(setMenuItemsState, 'menuItems'),
-    orders, setOrders: createSetter(setOrdersState, 'orders'),
-    employees, setEmployees: createSetter(setEmployeesState, 'employees'),
-    inventory, setInventory: createSetter(setInventoryState, 'inventory'),
-    tables, setTables: createSetter(setTablesState, 'tables'),
-    customers, setCustomers: createSetter(setCustomersState, 'customers'),
-    transactions, setTransactions: createSetter(setTransactionsState, 'transactions'),
-    inventoryCategories, setInventoryCategories: createSetter(setInventoryCategoriesState, 'inventoryCategories'),
-    inventoryUnits, setInventoryUnits: createSetter(setInventoryUnitsState, 'inventoryUnits'),
-    floors, setFloors: createSetter(setFloorsState, 'floors'),
-    kitchens, setKitchens: createSetter(setKitchensState, 'kitchens'),
-    modifierGroups, setModifierGroups: createSetter(setModifierGroupsState, 'modifierGroups'),
+    initialMenuItems: data.menuItems, // For components that expect this name
+    menuItems: data.menuItems, setMenuItems: createSetter<MenuItem[], 'menuItems'>('menuItems'),
+    orders: data.orders, setOrders: createSetter<Order[], 'orders'>('orders'),
+    employees: data.employees, setEmployees: createSetter<Employee[], 'employees'>('employees'),
+    inventory: data.inventory, setInventory: createSetter<InventoryItem[], 'inventory'>('inventory'),
+    tables: data.tables, setTables: createSetter<Table[], 'tables'>('tables'),
+    customers: data.customers, setCustomers: createSetter<Customer[], 'customers'>('customers'),
+    transactions: data.transactions, setTransactions: createSetter<Transaction[], 'transactions'>('transactions'),
+    inventoryCategories: data.inventoryCategories, setInventoryCategories: createSetter<InventoryCategory[], 'inventoryCategories'>('inventoryCategories'),
+    inventoryUnits: data.inventoryUnits, setInventoryUnits: createSetter<InventoryUnit[], 'inventoryUnits'>('inventoryUnits'),
+    floors: data.floors, setFloors: createSetter<Floor[], 'floors'>('floors'),
+    kitchens: data.kitchens, setKitchens: createSetter<Kitchen[], 'kitchens'>('kitchens'),
+    modifierGroups: data.modifierGroups, setModifierGroups: createSetter<ModifierGroup[], 'modifierGroups'>('modifierGroups'),
+    generalSettings: data.generalSettings, setGeneralSettings: createSetter<GeneralSettings, 'generalSettings'>('generalSettings'),
     getNextOrderId,
+    salesData: initialMockSalesData,
   };
 }
-
-  

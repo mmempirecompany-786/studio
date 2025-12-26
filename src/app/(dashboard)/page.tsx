@@ -39,17 +39,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
-import { orders as initialOrders } from "@/lib/data";
 import { OrderDate } from "@/app/(dashboard)/orders/pending/order-date";
 import type { Order } from "@/types";
+import { useAppData } from "@/lib/app-data";
 
 export default function Dashboard() {
+  const { orders: initialOrders } = useAppData();
   const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     // Set initial data on the client to avoid hydration mismatch
     setOrders(initialOrders);
-  }, []);
+  }, [initialOrders]);
 
   const recentOrders = orders.slice(0, 5);
 

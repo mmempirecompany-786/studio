@@ -139,4 +139,11 @@ export type AttendanceRecord = {
   method: 'Biometric' | 'Fingerprint';
 };
 
+export type GeneralSettings = {
+    restaurantName: string;
+    address: string;
+    phone: string;
+    logoUrl: string;
+    onlineOrdering: boolean;
+};
   

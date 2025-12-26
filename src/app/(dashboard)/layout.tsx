@@ -28,17 +28,18 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { employees } from "@/lib/data";
+import { useAppData } from "@/lib/app-data";
 import { VoiceNotificationManager } from "@/components/voice-notification-manager";
-
-// Simulate a logged-in user
-const currentUser = employees[2]; // Charlie Brown (Cashier)
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { employees } = useAppData();
+  // Simulate a logged-in user
+  const currentUser = employees[2]; // Charlie Brown (Cashier)
+
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user1");
   const [isClient, setIsClient] = useState(false);
 

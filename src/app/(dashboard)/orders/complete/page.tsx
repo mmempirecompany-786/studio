@@ -27,7 +27,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, QrCode } from 'lucide-react';
-import { orders as allOrders, tables } from '@/lib/data';
 import { OrderDate } from '../pending/order-date';
 import QRCode from "react-qr-code";
 import {
@@ -37,24 +36,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-
-const completedOrders = allOrders.filter(
-  (order) => order.status === 'Delivered' || order.status === 'Cancelled'
-);
-
-const tableData = completedOrders.map(order => {
-    const tableInfo = tables.find(t => t.id === order.tableId);
-    return {
-        ...order,
-        type: order.orderType,
-        floor: tableInfo?.area ?? '-',
-        table: tableInfo?.name ?? '-',
-        customerPhone: '-', 
-    }
-})
-
+import { useAppData } from '@/lib/app-data';
 
 export default function CompleteOrdersPage() {
+    const { orders, tables } = useAppData();
+    const completedOrders = orders.filter(
+      (order) => order.status === 'Delivered' || order.status === 'Cancelled'
+    );
+
+    const tableData = completedOrders.map(order => {
+        const tableInfo = tables.find(t => t.id === order.tableId);
+        return {
+            ...order,
+            type: order.orderType,
+            floor: tableInfo?.area ?? '-',
+            table: tableInfo?.name ?? '-',
+            customerPhone: '-', 
+        }
+    })
+
+
   return (
     <>
       <PageHeader
@@ -161,5 +162,3 @@ export default function CompleteOrdersPage() {
     </>
   );
 }
-
-  
