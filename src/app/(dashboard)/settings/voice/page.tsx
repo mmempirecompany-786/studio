@@ -78,7 +78,7 @@ type AlertConfig = {
 export const defaultSettings = {
     voice: 'achernar',
     language: 'en-US',
-    autoPlay: true,
+    autoPlay: false,
     repeatCount: 1,
     overdueMinutes: 1,
     order: {
@@ -390,5 +390,3 @@ export default function VoiceSettingsPage() {
     </>
   );
 }
-
-    
