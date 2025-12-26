@@ -15,21 +15,37 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ImageIcon } from 'lucide-react';
+import { ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { useAppData } from '@/lib/app-data';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { CalendarIcon } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import type { Kitchen, Order } from '@/types';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { voices, defaultSettings, generalAlerts } from '@/app/(dashboard)/settings/voice/page';
 
-export default function GeneralSettingsPage() {
+
+// --- Re-usable Components from old pages ---
+
+function GeneralSettings() {
   const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/restaurantlogo/100/100');
   const [restaurantName, setRestaurantName] = useState('AMPF Admin');
   const [address, setAddress] = useState('123 Main St, Anytown, USA');
   const [phone, setPhone] = useState('(123) 456-7890');
   const [onlineOrdering, setOnlineOrdering] = useState(true);
   const { toast } = useToast();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
   
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -49,6 +65,1135 @@ export default function GeneralSettingsPage() {
     });
   };
 
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Restaurant Information</CardTitle>
+        <CardDescription>
+          Update your restaurant's public details here.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Label>Restaurant Logo</Label>
+          <div className="flex items-center gap-4">
+              <div className="w-24 h-24 rounded-md border flex items-center justify-center bg-muted overflow-hidden">
+                  {logoUrl ? (
+                  <Image src={logoUrl} alt="Restaurant logo" width={96} height={96} className="object-contain w-full h-full" />
+                  ) : (
+                  <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                  )}
+              </div>
+              <Input
+                  type="file"
+                  accept="image/*"
+                  className="flex-1"
+                  onChange={handleLogoUpload}
+              />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="restaurant-name">Restaurant Name</Label>
+          <Input id="restaurant-name" placeholder="Your restaurant's name" value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="restaurant-address">Address</Label>
+          <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={address} onChange={(e) => setAddress(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="restaurant-phone">Phone Number</Label>
+          <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </div>
+        <div className="flex items-center space-x-2">
+          <Switch id="online-ordering" checked={onlineOrdering} onCheckedChange={setOnlineOrdering} />
+          <Label htmlFor="online-ordering">Accept Online Orders</Label>
+        </div>
+        <Button onClick={handleSaveChanges}>Save Changes</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function EmailSettings() {
+  return (
+    <div className="space-y-8">
+      <Card>
+        <CardHeader>
+          <CardTitle>Email Configuration</CardTitle>
+          <CardDescription>
+            Configure your email provider for sending notifications.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                  <Label htmlFor="smtp-host">SMTP Host</Label>
+                  <Input id="smtp-host" placeholder="smtp.example.com" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="smtp-port">SMTP Port</Label>
+                  <Input id="smtp-port" type="number" placeholder="587" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="smtp-user">SMTP Username</Label>
+                  <Input id="smtp-user" placeholder="your-username" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="smtp-pass">SMTP Password</Label>
+                  <Input id="smtp-pass" type="password" placeholder="••••••••••" />
+              </div>
+          </div>
+          <Button>Save SMTP Settings</Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Email Templates</CardTitle>
+          <CardDescription>
+            Customize the emails sent to your customers. Use variables like {'{customerName}'} and {'{orderId}'}.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="email-template-confirmation">Order Confirmation Template</Label>
+            <Textarea id="email-template-confirmation" placeholder="Hi {customerName}, your order #{orderId} has been confirmed." rows={4} />
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label htmlFor="email-template-pickup">Order Ready for Pickup Template</Label>
+            <Textarea id="email-template-pickup" placeholder="Hi {customerName}, your order #{orderId} is ready for pickup!" rows={4} />
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label htmlFor="email-template-delivery">Order Out for Delivery Template</Label>
+            <Textarea id="email-template-delivery" placeholder="Great news, {customerName}! Your order #{orderId} is on its way." rows={4} />
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label htmlFor="email-template-delivered">Order Delivered Template</Label>
+            <Textarea id="email-template-delivered" placeholder="Hi {customerName}, your order #{orderId} has been delivered. Enjoy!" rows={4} />
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label htmlFor="email-template-cancelled">Order Cancelled Template</Label>
+            <Textarea id="email-template-cancelled" placeholder="Hi {customerName}, your order #{orderId} has been cancelled." rows={4} />
+          </div>
+          <Button>Save Email Templates</Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function PrinterSettings() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Printer Settings</CardTitle>
+        <CardDescription>
+          Manage printers for receipts and kitchen orders.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+               <div className="space-y-2">
+                  <Label htmlFor="kitchen-printer">Kitchen Printer</Label>
+                  <Select>
+                      <SelectTrigger id="kitchen-printer">
+                          <SelectValue placeholder="Select a printer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
+                          <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                          <SelectItem value="pospro">pospro</SelectItem>
+                      </SelectContent>
+                  </Select>
+               </div>
+               <div className="space-y-2">
+                  <Label htmlFor="receipt-printer">Receipt Printer</Label>
+                  <Select>
+                      <SelectTrigger id="receipt-printer">
+                          <SelectValue placeholder="Select a printer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="epson-tm-t88vi">Epson TM-T88VI (Kitchen)</SelectItem>
+                          <SelectItem value="star-tsp100">Star TSP100 (Bar)</SelectItem>
+                          <SelectItem value="pospro">pospro</SelectItem>
+                      </SelectContent>
+                  </Select>
+               </div>
+          </div>
+        <Button>Save Printer Settings</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function NotificationSettings() {
+    return (
+        <Card>
+          <CardHeader>
+            <CardTitle>Notification Preferences</CardTitle>
+            <CardDescription>
+              Choose which notifications you want to receive.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-md font-medium">Order Alerts</h3>
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className='space-y-0.5'>
+                      <Label htmlFor="new-order-email" className="font-medium">New Order Email</Label>
+                      <p className='text-sm text-muted-foreground'>Receive an email for every new order placed.</p>
+                  </div>
+                  <Switch id="new-order-email" defaultChecked />
+              </div>
+               <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className='space-y-0.5'>
+                      <Label htmlFor="low-stock-alert" className="font-medium">Low Stock Alert</Label>
+                      <p className='text-sm text-muted-foreground'>Get notified when inventory stock is running low.</p>
+                  </div>
+                  <Switch id="low-stock-alert" />
+              </div>
+            </div>
+            <Button>Save Preferences</Button>
+          </CardContent>
+        </Card>
+    );
+}
+
+function VoiceSettings() {
+  const [settings, setSettings] = useState(defaultSettings);
+  const { toast } = useToast();
+
+  const handleSettingChange = useCallback((
+    category: 'order' | 'general' | 'voice' | 'language' | 'overdueSeconds' | 'autoPlay' | 'repeatDelay',
+    key: string,
+    field: 'enabled' | 'message' | 'value',
+    value: boolean | string | number
+) => {
+    if (['voice', 'language', 'overdueSeconds', 'autoPlay', 'repeatDelay'].includes(category)) {
+        // @ts-ignore
+        setSettings(prev => ({ ...prev, [category]: value }));
+        return;
+    }
+
+    setSettings(prev => ({
+        ...prev,
+        [category]: {
+            ...prev[category],
+            [key]: {
+                // @ts-ignore
+                ...prev[category][key],
+                [field]: value
+            }
+        }
+    }));
+  }, []);
+  
+  useEffect(() => {
+    const storedSettings = localStorage.getItem('voiceSettings');
+    if (storedSettings) {
+      try {
+        const parsed = JSON.parse(storedSettings);
+         setSettings(prevSettings => ({
+          ...defaultSettings,
+          ...parsed,
+          order: { ...defaultSettings.order, ...parsed.order },
+          general: { ...defaultSettings.general, ...parsed.general },
+      }));
+      } catch(e) {
+        console.error("Failed to parse voice settings, using defaults.", e);
+        setSettings(defaultSettings);
+      }
+    }
+  }, []);
+
+  const handleSaveSettingsAndPersist = () => {
+    localStorage.setItem('voiceSettings', JSON.stringify(settings));
+    toast({
+      title: 'Settings Saved!',
+      description: 'Your voice notification preferences have been updated.',
+    });
+  };
+
+  return (
+      <Card>
+        <CardHeader>
+          <CardTitle>KDS & General Voice Alerts</CardTitle>
+          <CardDescription>
+            Configure when and how voice notifications are announced.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Playback Settings</h3>
+            <div className="rounded-lg border p-4 space-y-4">
+               <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="auto-play-voice" className="font-medium">
+                    Enable Auto-Play
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Automatically play voice alerts when they appear.
+                  </p>
+                </div>
+                <Switch
+                  id="auto-play-voice"
+                  checked={settings.autoPlay}
+                  onCheckedChange={(value) => handleSettingChange('autoPlay', '', 'value', value)}
+                />
+              </div>
+               <div className="space-y-2">
+                    <Label htmlFor="repeat-delay">Repeat Delay (seconds)</Label>
+                    <Input
+                        id="repeat-delay"
+                        type="number"
+                        value={settings.repeatDelay}
+                        onChange={(e) => handleSettingChange('repeatDelay', '', 'value', parseInt(e.target.value, 10) || 0)}
+                        className="max-w-xs"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        Time in seconds to wait before repeating the voice alert. 0 for no repeat.
+                    </p>
+                </div>
+            </div>
+          </div>
+          <Separator />
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Order Alerts</h3>
+            <div className="rounded-lg border p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="new-order-voice" className="font-medium">
+                    Announce New Orders
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Play a voice alert when a new order arrives on the KDS.
+                  </p>
+                </div>
+                <Switch 
+                  id="new-order-voice" 
+                  checked={settings.order.newOrder.enabled}
+                  onCheckedChange={(value) => handleSettingChange('order', 'newOrder', 'enabled', value)}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label htmlFor="new-order-message">New Order Message</Label>
+                <Input id="new-order-message" value={settings.order.newOrder.message} onChange={(e) => handleSettingChange('order', 'newOrder', 'message', e.target.value)} />
+              </div>
+            </div>
+             <div className="rounded-lg border p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="overdue-order-voice" className="font-medium">
+                    Announce Overdue Orders
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Play a voice alert when an order exceeds the time limit.
+                  </p>
+                </div>
+                <Switch
+                  id="overdue-order-voice"
+                  checked={settings.order.overdueOrder.enabled}
+                  onCheckedChange={(value) => handleSettingChange('order', 'overdueOrder', 'enabled', value)}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label htmlFor="overdue-order-message">Overdue Order Message</Label>
+                <Input id="overdue-order-message" value={settings.order.overdueOrder.message} onChange={(e) => handleSettingChange('order', 'overdueOrder', 'message', e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="overdue-time">Overdue Time (seconds)</Label>
+              <Input
+                id="overdue-time"
+                type="number"
+                value={settings.overdueSeconds}
+                onChange={(e) => handleSettingChange('overdueSeconds', '', 'value', parseInt(e.target.value, 10) || 1)}
+                placeholder="e.g., 60"
+                className="max-w-xs"
+              />
+               <p className="text-sm text-muted-foreground">
+                Set how long before an order is considered overdue.
+              </p>
+            </div>
+          </div>
+          <Separator />
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">General Alerts</h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {generalAlerts.map(alert => (
+                    <div key={alert.id} className="rounded-lg border p-4 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div className='space-y-0.5'>
+                                <Label htmlFor={alert.id} className="font-medium">{alert.label}</Label>
+                            </div>
+                            <Switch
+                                id={alert.id}
+                                checked={settings.general[alert.id]?.enabled || false}
+                                onCheckedChange={(value) => handleSettingChange('general', alert.id, 'enabled', value)}
+                            />
+                        </div>
+                        <div className='space-y-2'>
+                            <Label htmlFor={`${alert.id}-message`}>{alert.label} Message</Label>
+                            <Input id={`${alert.id}-message`} value={settings.general[alert.id]?.message || ''} onChange={(e) => handleSettingChange('general', alert.id, 'message', e.target.value)} />
+                        </div>
+                    </div>
+                ))}
+            </div>
+          </div>
+          <Separator />
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Voice & Language</h3>
+             <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                    <Label htmlFor="voice-select">Voice</Label>
+                    <Select value={settings.voice} onValueChange={(value) => handleSettingChange('voice', '', 'value', value)}>
+                        <SelectTrigger id="voice-select">
+                            <SelectValue placeholder="Select a voice" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {voices.map(voice => (
+                                <SelectItem key={voice.value} value={voice.value}>
+                                    {voice.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="language-select">Language</Label>
+                    <Select value={settings.language} onValueChange={(value) => handleSettingChange('language', '', 'value', value)}>
+                        <SelectTrigger id="language-select">
+                            <SelectValue placeholder="Select a language" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="en-US">English (US)</SelectItem>
+                            <SelectItem value="ur-PK">Urdu (Pakistan)</SelectItem>
+                            <SelectItem value="hi-IN">Hindi (India)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                 </div>
+            </div>
+          </div>
+          <Button onClick={handleSaveSettingsAndPersist}>Save Voice Settings</Button>
+        </CardContent>
+      </Card>
+  );
+}
+
+function OrderTypesSettings() {
+    const orderTypes = [
+        { id: '1', name: 'Dine-In', description: 'For customers dining in the restaurant.' },
+        { id: '2', name: 'Takeaway', description: 'For customers picking up their orders.' },
+        { id: '3', name: 'Delivery', description: 'For orders delivered to the customer.' },
+    ];
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Manage Order Types</CardTitle>
+                <CardDescription>
+                    Define the types of orders your restaurant handles.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Description</TableHead>
+                            <TableHead><span className="sr-only">Actions</span></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {orderTypes.map(type => (
+                            <TableRow key={type.id}>
+                                <TableCell className="font-medium">{type.name}</TableCell>
+                                <TableCell className="text-muted-foreground">{type.description}</TableCell>
+                                <TableCell className='text-right'>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button size="icon" variant="ghost">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                                            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    );
+}
+
+const invoiceItemSchema = z.object({
+  description: z.string().min(1, 'Description is required.'),
+  quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
+  price: z.coerce.number().min(0, 'Price must be non-negative.'),
+});
+
+const formSchema = z.object({
+  billTo: z.string().min(1, 'Customer name is required.'),
+  billFrom: z.string().min(1, 'Your name/company is required.'),
+  invoiceNumber: z.string().min(1, 'Invoice number is required.'),
+  date: z.date(),
+  dueDate: z.date(),
+  items: z.array(invoiceItemSchema).min(1, 'At least one item is required.'),
+  notes: z.string().optional(),
+});
+
+type InvoiceFormValues = z.infer<typeof formSchema>;
+
+function InvoiceSettings() {
+    const { toast } = useToast();
+    const { customers } = useAppData();
+
+    const form = useForm<InvoiceFormValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            billTo: '',
+            billFrom: 'FastFood Admin',
+            invoiceNumber: `INV-${Date.now()}`,
+            date: new Date(),
+            dueDate: new Date(new Date().setDate(new Date().getDate() + 7)),
+            items: [{ description: '', quantity: 1, price: 0 }],
+            notes: '',
+        },
+    });
+
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: 'items',
+    });
+
+    const watchedItems = form.watch('items');
+    const subtotal = watchedItems.reduce((acc, item) => acc + (item.quantity * item.price || 0), 0);
+    const taxRate = 0.10; // 10%
+    const tax = subtotal * taxRate;
+    const total = subtotal + tax;
+
+    function onSubmit(data: InvoiceFormValues) {
+        console.log(data);
+        toast({
+            title: 'Invoice Created',
+            description: `Invoice #${data.invoiceNumber} has been successfully saved.`,
+        });
+    }
+    return (
+        <div className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Invoice Configuration</CardTitle>
+                    <CardDescription>
+                        Customize your invoice details and appearance.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="invoice-prefix">Invoice Prefix</Label>
+                        <Input id="invoice-prefix" placeholder="e.g., INV-" defaultValue="INV-" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="logo-upload">Company Logo</Label>
+                        <Input id="logo-upload" type="file" />
+                        <p className='text-sm text-muted-foreground'>Upload a logo for your invoices (PNG, JPG).</p>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="invoice-footer">Invoice Footer Text</Label>
+                        <Textarea id="invoice-footer" placeholder="e.g., Thank you for your business!" rows={3} />
+                    </div>
+                    <Button>Save Invoice Settings</Button>
+                </CardContent>
+            </Card>
+
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Create New Invoice</CardTitle>
+                            <CardDescription>
+                                Fill out the details to create a new invoice.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                            <FormField
+                                control={form.control}
+                                name="billTo"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Bill To</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a customer" />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                        {customers.map((customer) => (
+                                            <SelectItem key={customer.id} value={customer.name}>
+                                            {customer.name}
+                                            </SelectItem>
+                                        ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                                control={form.control}
+                                name="billFrom"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Bill From</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Your Company Name" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                                control={form.control}
+                                name="invoiceNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Invoice Number</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                                <FormField
+                                control={form.control}
+                                name="date"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Date</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            initialFocus
+                                        />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                                control={form.control}
+                                name="dueDate"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Due Date</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            initialFocus
+                                        />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Items</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                            <TableHeader>
+                                <TableRow>
+                                <TableHead className="w-1/2">Description</TableHead>
+                                <TableHead>Quantity</TableHead>
+                                <TableHead>Price</TableHead>
+                                <TableHead>Amount</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {fields.map((field, index) => {
+                                const item = watchedItems[index];
+                                const amount = (item?.quantity || 0) * (item?.price || 0);
+                                return (
+                                    <TableRow key={field.id}>
+                                        <TableCell>
+                                            <FormField
+                                                control={form.control}
+                                                name={`items.${index}.description`}
+                                                render={({ field }) => (
+                                                    <Input placeholder="Item Description" {...field} />
+                                                )}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <FormField
+                                                control={form.control}
+                                                name={`items.${index}.quantity`}
+                                                render={({ field }) => (
+                                                    <Input type="number" placeholder="1" {...field} />
+                                                )}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <FormField
+                                                control={form.control}
+                                                name={`items.${index}.price`}
+                                                render={({ field }) => (
+                                                    <Input type="number" placeholder="0.00" {...field} />
+                                                )}
+                                            />
+                                        </TableCell>
+                                        <TableCell className="font-medium">${amount.toFixed(2)}</TableCell>
+                                        <TableCell>
+                                            <Button
+                                                type="button"
+                                                variant="destructive"
+                                                size="icon"
+                                                onClick={() => remove(index)}
+                                                disabled={fields.length <= 1}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                                })}
+                            </TableBody>
+                            </Table>
+                            <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="mt-4"
+                            onClick={() => append({ description: '', quantity: 1, price: 0 })}
+                            >
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Item
+                            </Button>
+                        </CardContent>
+                        <CardFooter className="flex flex-col items-end space-y-2">
+                            <div className="flex justify-between w-full max-w-xs">
+                                <span className="text-muted-foreground">Subtotal</span>
+                                <span className="font-medium">${subtotal.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between w-full max-w-xs">
+                                <span className="text-muted-foreground">Tax ({(taxRate * 100).toFixed(0)}%)</span>
+                                <span className="font-medium">${tax.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between w-full max-w-xs text-lg font-bold">
+                                <span>Total</span>
+                                <span>${total.toFixed(2)}</span>
+                            </div>
+                        </CardFooter>
+                    </Card>
+                    
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Notes</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormControl>
+                                    <Textarea placeholder="Add any additional notes here..." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        </CardContent>
+                    </Card>
+
+                    <div className="flex justify-end gap-2">
+                    <Button type="submit">Save Invoice</Button>
+                    <Button type="button" variant="outline">Print</Button>
+                    <Button type="button" variant="outline">Send Invoice</Button>
+                    </div>
+                </form>
+            </Form>
+        </div>
+    );
+}
+
+function KdsSettings() {
+    const { kitchens, setKitchens } = useAppData();
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [editingKitchen, setEditingKitchen] = useState<Kitchen | null>(null);
+    const [kitchenName, setKitchenName] = useState('');
+    const [kitchenDescription, setKitchenDescription] = useState('');
+
+    const handleSaveKitchen = () => {
+        if (kitchenName.trim()) {
+        if (editingKitchen) {
+            setKitchens(
+            kitchens.map((k) =>
+                k.id === editingKitchen.id
+                ? { ...k, name: kitchenName, description: kitchenDescription }
+                : k
+            )
+            );
+        } else {
+            const newKitchen: Kitchen = {
+            id: `k-${Date.now()}`,
+            name: kitchenName,
+            description: kitchenDescription,
+            };
+            setKitchens([...kitchens, newKitchen]);
+        }
+        closeDialog();
+        }
+    };
+
+    const handleDeleteKitchen = (kitchenId: string) => {
+        setKitchens(kitchens.filter((k) => k.id !== kitchenId));
+    };
+
+    const openAddDialog = () => {
+        setEditingKitchen(null);
+        setKitchenName('');
+        setKitchenDescription('');
+        setIsDialogOpen(true);
+    };
+
+    const openEditDialog = (kitchen: Kitchen) => {
+        setEditingKitchen(kitchen);
+        setKitchenName(kitchen.name);
+        setKitchenDescription(kitchen.description);
+        setIsDialogOpen(true);
+    };
+
+    const closeDialog = () => {
+        setIsDialogOpen(false);
+        setEditingKitchen(null);
+        setKitchenName('');
+        setKitchenDescription('');
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Kitchen Stations</CardTitle>
+                <CardDescription>
+                    A list of all kitchen display stations in your restaurant.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex justify-end mb-4">
+                    <Button onClick={openAddDialog}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Kitchen
+                    </Button>
+                </div>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Kitchen Name</TableHead>
+                            <TableHead>Description</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {kitchens.map(kitchen => (
+                            <TableRow key={kitchen.id}>
+                                <TableCell className="font-medium">{kitchen.name}</TableCell>
+                                <TableCell>{kitchen.description}</TableCell>
+                                <TableCell className="text-right">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                aria-haspopup="true"
+                                                size="icon"
+                                                variant="ghost"
+                                            >
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            <DropdownMenuItem onClick={() => openEditDialog(kitchen)}>Edit</DropdownMenuItem>
+                                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteKitchen(kitchen.id)}>Delete</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>{editingKitchen ? 'Edit Kitchen' : 'Add New Kitchen'}</DialogTitle>
+                        <DialogDescription>
+                            {editingKitchen ? 'Change the details for this kitchen station.' : 'Create a new kitchen station for your restaurant.'}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="kitchen-name" className="text-right">Name</Label>
+                            <Input
+                                id="kitchen-name"
+                                value={kitchenName}
+                                onChange={(e) => setKitchenName(e.target.value)}
+                                className="col-span-3"
+                                placeholder="e.g., Main Kitchen"
+                            />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="kitchen-desc" className="text-right">Description</Label>
+                            <Input
+                                id="kitchen-desc"
+                                value={kitchenDescription}
+                                onChange={(e) => setKitchenDescription(e.target.value)}
+                                className="col-span-3"
+                                placeholder="A short description of the station's purpose."
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSaveKitchen}>
+                            {editingKitchen ? 'Save Changes' : 'Create Kitchen'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </Card>
+    );
+}
+
+function PaymentGatewaySettings() {
+    return (
+        <div className="grid gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Connect Stripe</CardTitle>
+                    <CardDescription>
+                    Integrate with Stripe to accept online credit card payments.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                    <Label htmlFor="stripe-pk">Stripe Publishable Key</Label>
+                    <Input id="stripe-pk" placeholder="pk_test_..." />
+                    </div>
+                    <div className="space-y-2">
+                    <Label htmlFor="stripe-sk">Stripe Secret Key</Label>
+                    <Input id="stripe-sk" type="password" placeholder="sk_test_••••••••••" />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                    <Switch id="enable-stripe" defaultChecked />
+                    <Label htmlFor="enable-stripe">Enable Stripe Payments</Label>
+                    </div>
+                    <Button>Save Stripe Settings</Button>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Connect JazzCash</CardTitle>
+                    <CardDescription>
+                    Integrate with JazzCash for mobile wallet payments.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                    <Label htmlFor="jazzcash-merchant-id">Merchant ID</Label>
+                    <Input id="jazzcash-merchant-id" placeholder="Your JazzCash Merchant ID" />
+                    </div>
+                    <div className="space-y-2">
+                    <Label htmlFor="jazzcash-password">Password</Label>
+                    <Input id="jazzcash-password" type="password" placeholder="Your JazzCash Password" />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                    <Switch id="enable-jazzcash" />
+                    <Label htmlFor="enable-jazzcash">Enable JazzCash Payments</Label>
+                    </div>
+                    <Button>Save JazzCash Settings</Button>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
+
+function PopupsSettings() {
+    const POPUP_SETTINGS_KEY = 'popup-settings';
+
+    type PopupSettings = {
+        enabled: boolean;
+        content: string;
+    };
+    
+    const [settings, setSettings] = useState<PopupSettings>({
+        enabled: false,
+        content: '',
+    });
+    const { toast } = useToast();
+    
+    useEffect(() => {
+        try {
+        const savedSettings = localStorage.getItem(POPUP_SETTINGS_KEY);
+        if (savedSettings) {
+            setSettings(JSON.parse(savedSettings));
+        }
+        } catch (error) {
+        console.error('Failed to load popup settings from local storage', error);
+        }
+    }, []);
+
+    const handleSave = () => {
+        try {
+        localStorage.setItem(POPUP_SETTINGS_KEY, JSON.stringify(settings));
+        toast({
+            title: 'Popup Settings Saved',
+            description: 'Your promotional popup settings have been updated.',
+        });
+        } catch (error) {
+        console.error('Failed to save popup settings to local storage', error);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Could not save your settings.',
+        });
+        }
+    };
+
+    const handleEnabledChange = (enabled: boolean) => {
+        setSettings((prev) => ({ ...prev, enabled }));
+    };
+
+    const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setSettings((prev) => ({ ...prev, content: e.target.value }));
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+            <CardTitle>Promotional Popup</CardTitle>
+            <CardDescription>
+                Create and manage popups for your customers.
+            </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+            <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className='space-y-0.5'>
+                        <Label htmlFor="enable-popup" className="font-medium">Enable Promotional Popup</Label>
+                        <p className='text-sm text-muted-foreground'>Show a promotional popup to visitors.</p>
+                    </div>
+                    <Switch
+                    id="enable-popup"
+                    checked={settings.enabled}
+                    onCheckedChange={handleEnabledChange}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="popup-content">Popup Content</Label>
+                    <Textarea
+                    id="popup-content"
+                    placeholder="Enter popup content (Markdown supported)."
+                    rows={6}
+                    value={settings.content}
+                    onChange={handleContentChange}
+                    />
+                </div>
+            <Button onClick={handleSave}>Save Popup Settings</Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+function SecuritySettings() {
+    return (
+        <Card>
+            <CardHeader>
+            <CardTitle>Security</CardTitle>
+            <CardDescription>
+                Configure security settings for your application.
+            </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+            <div className="flex items-center justify-between rounded-lg border p-4">
+                <div className="space-y-0.5">
+                <Label htmlFor="2fa" className="font-medium">Two-Factor Authentication</Label>
+                <p className="text-sm text-muted-foreground">Require a second auth step for all staff.</p>
+                </div>
+                <Switch id="2fa" />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="session-timeout">Session Timeout (minutes)</Label>
+                <Input id="session-timeout" type="number" defaultValue={30} placeholder="e.g., 30" />
+            </div>
+            <Button>Save Security Settings</Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+
+export default function UnifiedSettingsPage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   if (!isClient) {
     return null;
   }
@@ -56,55 +1201,22 @@ export default function GeneralSettingsPage() {
   return (
     <>
       <PageHeader
-        title="General Settings"
-        description="Manage your restaurant's general settings."
-        backHref="/settings"
+        title="Settings"
+        description="Manage your restaurant application settings."
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>Restaurant Information</CardTitle>
-          <CardDescription>
-            Update your restaurant's public details here.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label>Restaurant Logo</Label>
-            <div className="flex items-center gap-4">
-                <div className="w-24 h-24 rounded-md border flex items-center justify-center bg-muted overflow-hidden">
-                    {logoUrl ? (
-                    <Image src={logoUrl} alt="Restaurant logo" width={96} height={96} className="object-contain w-full h-full" />
-                    ) : (
-                    <ImageIcon className="h-10 w-10 text-muted-foreground" />
-                    )}
-                </div>
-                <Input
-                    type="file"
-                    accept="image/*"
-                    className="flex-1"
-                    onChange={handleLogoUpload}
-                />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="restaurant-name">Restaurant Name</Label>
-            <Input id="restaurant-name" placeholder="Your restaurant's name" value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="restaurant-address">Address</Label>
-            <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={address} onChange={(e) => setAddress(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="restaurant-phone">Phone Number</Label>
-            <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          </div>
-          <div className="flex items-center space-x-2">
-            <Switch id="online-ordering" checked={onlineOrdering} onCheckedChange={setOnlineOrdering} />
-            <Label htmlFor="online-ordering">Accept Online Orders</Label>
-          </div>
-          <Button onClick={handleSaveChanges}>Save Changes</Button>
-        </CardContent>
-      </Card>
+      <div className="space-y-8">
+        <GeneralSettings />
+        <EmailSettings />
+        <PrinterSettings />
+        <NotificationSettings />
+        <VoiceSettings />
+        <OrderTypesSettings />
+        <InvoiceSettings />
+        <PaymentGatewaySettings />
+        <PopupsSettings />
+        <SecuritySettings />
+        <KdsSettings />
+      </div>
     </>
   );
 }

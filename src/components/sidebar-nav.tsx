@@ -114,25 +114,8 @@ export const navItems = [
     ]
   },
   { href: '/wallet', label: 'Wallet', icon: Wallet },
-  {
-    href: '/settings',
-    label: 'Settings',
-    icon: Settings,
-    subItems: [
-        { href: '/settings/general', label: 'General' },
-        { href: '/settings/email', label: 'Email' },
-        { href: '/settings/printer', label: 'Printer' },
-        { href: '/settings/notifications', label: 'Notifications' },
-        { href: '/settings/voice', label: 'Voice' },
-        { href: '/settings/order-types', label: 'Order Types' },
-        { href: '/settings/invoice', label: 'Invoice' },
-        { href: '/settings/payment', label: 'Payment Gateway' },
-        { href: '/settings/popups', label: 'Popups' },
-        { href: '/settings/security', label: 'Security' },
-        { href: '/settings/kds', label: 'KDS Management'},
-    ]
-  },
-   { href: '/landing', label: 'Landing Page', icon: LayoutTemplate, target: '_blank' },
+  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/landing', label: 'Landing Page', icon: LayoutTemplate, target: '_blank' },
 ];
 
 export function SidebarNav() {
@@ -147,6 +130,8 @@ export function SidebarNav() {
   const isLinkActive = (href: string, isParent = false) => {
     if (isParent) {
       if (href === '/') return pathname === '/';
+      // Special case for /settings to match /settings/general
+      if (href === '/settings') return pathname.startsWith('/settings');
       return pathname.startsWith(`${href}/`) || pathname === href;
     }
     return pathname === href;
