@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2, User, Phone, Home, Armchair, Map } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
@@ -381,18 +381,18 @@ export default function POSPage() {
                         onClick={() => handleOrderTypeChange(type)}
                         variant={activeOrderType === type ? 'default' : 'ghost'}
                         size="sm"
-                        className="flex-1"
                         >
                         {type}
                         </Button>
                     ))}
                 </div>
             </div>
-             <div className="p-2 flex flex-col md:flex-row gap-2 border-b">
+             <div className="p-2 flex flex-wrap items-center gap-2 border-b">
                  {activeOrderType === 'Dine In' && (
-                    <div className="grid grid-cols-2 gap-2 flex-1">
+                    <>
                         <Select value={selectedArea} onValueChange={handleAreaChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="w-auto flex-1 md:flex-none md:w-[180px]">
+                                <Map className="mr-2 h-4 w-4" />
                                 <SelectValue placeholder="Select Area" />
                             </SelectTrigger>
                             <SelectContent>
@@ -401,39 +401,53 @@ export default function POSPage() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <Select value={selectedTable} onValueChange={setSelectedTable} disabled={!selectedArea}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select Table" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {tablesInSelectedArea.map(table => (
-                                     <SelectItem key={table.id} value={table.id}>
-                                        <div className="flex items-center justify-between w-full">
-                                            <span>{table.name}</span>
-                                             <span className="text-xs text-muted-foreground ml-2">({table.status})</span>
-                                        </div>
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                        {selectedArea && (
+                            <Select value={selectedTable} onValueChange={setSelectedTable}>
+                                <SelectTrigger className="w-auto flex-1 md:flex-none md:w-[180px]">
+                                    <Armchair className="mr-2 h-4 w-4" />
+                                    <SelectValue placeholder="Select Table" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {tablesInSelectedArea.map(table => (
+                                        <SelectItem key={table.id} value={table.id}>
+                                            <div className="flex items-center justify-between w-full">
+                                                <span>{table.name}</span>
+                                                <span className="text-xs text-muted-foreground ml-2">({table.status})</span>
+                                            </div>
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    </>
                 )}
                 {activeOrderType === 'Take Away' && (
-                     <div className="flex-1">
+                     <div className="relative flex-1">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="customer-name"
-                            placeholder="Enter customer name"
+                            placeholder="Customer name"
                             value={customerName}
                             onChange={(e) => setCustomerName(e.target.value)}
+                            className="pl-9"
                         />
                     </div>
                 )}
                 {activeOrderType === 'Delivery' && (
-                    <div className="grid md:grid-cols-3 gap-2 flex-1">
-                        <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-                        <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} />
-                        <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-                    </div>
+                    <>
+                        <div className="relative flex-1">
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="pl-9" />
+                        </div>
+                         <div className="relative flex-1">
+                             <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} className="pl-9" />
+                        </div>
+                        <div className="relative flex-1">
+                            <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="pl-9" />
+                        </div>
+                    </>
                 )}
             </div>
             <div className="border-b relative">
