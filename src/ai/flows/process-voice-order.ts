@@ -21,8 +21,7 @@ const OrderItemSchema = z.object({
 const ProcessVoiceOrderOutputSchema = z.object({
   items: z.array(OrderItemSchema).describe('An array of items to add to the order.'),
 });
-export type ProcessVoiceOrderOutput = z.infer<typeof ProcessOmitSchema>;
-const OmitSchema = ProcessVoiceOrderOutputSchema.omit({ items: true });
+export type ProcessVoiceOrderOutput = z.infer<typeof ProcessVoiceOrderOutputSchema>;
 
 
 const ProcessVoiceOrderInputSchema = z.object({
