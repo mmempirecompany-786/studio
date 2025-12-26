@@ -17,12 +17,12 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Settings, ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal, Trash2, LayoutGrid, Palette, Lock } from 'lucide-react';
+import { Settings, ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal, Trash2, LayoutGrid, Palette, Lock, Wallet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { useAppData } from '@/lib/app-data';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -33,39 +33,46 @@ import { cn } from '@/lib/utils';
 import { CalendarIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import type { Kitchen, Order } from '@/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import type { Kitchen, Order, Transaction } from '@/types';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { voices, defaultSettings, generalAlerts } from '@/app/(dashboard)/settings/voice/page';
+import { ArrowDownLeft, ArrowUpRight, DollarSign, MinusCircle } from 'lucide-react';
+import { OrderDate } from '../../orders/pending/order-date';
 
 
 // --- Re-usable Components for settings sections ---
 
 function GeneralSettings() {
-  const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/restaurantlogo/100/100');
-  const [restaurantName, setRestaurantName] = useState('AMPF Admin');
-  const [address, setAddress] = useState('123 Main St, Anytown, USA');
-  const [phone, setPhone] = useState('(123) 456-7890');
-  const [onlineOrdering, setOnlineOrdering] = useState(true);
+  const { generalSettings, setGeneralSettings } = useAppData();
   const { toast } = useToast();
-  
+
+  const handleValueChange = (key: keyof typeof generalSettings, value: any) => {
+    setGeneralSettings(prev => ({ ...prev, [key]: value }));
+  };
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setLogoUrl(reader.result as string);
+        handleValueChange('logoUrl', reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
   const handleSaveChanges = () => {
+    // The state is already updated on change, so this button primarily gives user feedback.
     toast({
         title: "Settings Saved",
         description: "Your general settings have been successfully updated.",
     });
   };
+
+  if (!generalSettings) {
+    return <div>Loading settings...</div>;
+  }
 
   return (
     <Card>
@@ -80,8 +87,8 @@ function GeneralSettings() {
           <Label>Restaurant Logo</Label>
           <div className="flex items-center gap-4">
               <div className="w-24 h-24 rounded-md border flex items-center justify-center bg-muted overflow-hidden">
-                  {logoUrl ? (
-                  <Image src={logoUrl} alt="Restaurant logo" width={96} height={96} className="object-contain w-full h-full" />
+                  {generalSettings.logoUrl ? (
+                  <Image src={generalSettings.logoUrl} alt="Restaurant logo" width={96} height={96} className="object-contain w-full h-full" />
                   ) : (
                   <ImageIcon className="h-10 w-10 text-muted-foreground" />
                   )}
@@ -96,18 +103,18 @@ function GeneralSettings() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-name">Restaurant Name</Label>
-          <Input id="restaurant-name" placeholder="Your restaurant's name" value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} />
+          <Input id="restaurant-name" placeholder="Your restaurant's name" value={generalSettings.restaurantName} onChange={(e) => handleValueChange('restaurantName', e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-address">Address</Label>
-          <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={address} onChange={(e) => setAddress(e.target.value)} />
+          <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={generalSettings.address} onChange={(e) => handleValueChange('address', e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-phone">Phone Number</Label>
-          <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={generalSettings.phone} onChange={(e) => handleValueChange('phone', e.target.value)} />
         </div>
         <div className="flex items-center space-x-2">
-          <Switch id="online-ordering" checked={onlineOrdering} onCheckedChange={setOnlineOrdering} />
+          <Switch id="online-ordering" checked={generalSettings.onlineOrdering} onCheckedChange={(checked) => handleValueChange('onlineOrdering', checked)} />
           <Label htmlFor="online-ordering">Accept Online Orders</Label>
         </div>
         <Button onClick={handleSaveChanges}>Save Changes</Button>
@@ -1062,7 +1069,7 @@ function PaymentGatewaySettings() {
                     <Button>Save Stripe Settings</Button>
                 </CardContent>
             </Card>
-             <Card>
+            <Card>
                 <CardHeader>
                     <CardTitle>Connect JazzCash</CardTitle>
                     <CardDescription>
@@ -1083,6 +1090,29 @@ function PaymentGatewaySettings() {
                     <Label htmlFor="enable-jazzcash">Enable JazzCash Payments</Label>
                     </div>
                     <Button>Save JazzCash Settings</Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Connect Easypaisa</CardTitle>
+                    <CardDescription>
+                        Integrate with Easypaisa for mobile wallet payments.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="easypaisa-store-id">Store ID</Label>
+                        <Input id="easypaisa-store-id" placeholder="Your Easypaisa Store ID" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="easypaisa-hash-key">Hash Key</Label>
+                        <Input id="easypaisa-hash-key" type="password" placeholder="Your Easypaisa Hash Key" />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <Switch id="enable-easypaisa" />
+                        <Label htmlFor="enable-easypaisa">Enable Easypaisa Payments</Label>
+                    </div>
+                    <Button>Save Easypaisa Settings</Button>
                 </CardContent>
             </Card>
         </div>
@@ -1117,6 +1147,196 @@ function SecuritySettings() {
 }
 
 
+function WalletSettings() {
+  const { transactions, setTransactions } = useAppData();
+  const [isDepositOpen, setIsDepositOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<{ amount: number }>({
+    resolver: zodResolver(z.object({ amount: z.coerce.number().positive('Amount must be positive.') })),
+    defaultValues: { amount: 0 },
+  });
+
+  const currentBalance = transactions
+    .filter(t => t.status === 'Completed')
+    .reduce((acc, t) => acc + t.amount, 0);
+    
+  const handleTransaction: SubmitHandler<{ amount: number }, 'deposit' | 'withdrawal'> = (data, type) => {
+    const newTransaction: Transaction = {
+        id: `txn_${Date.now()}`,
+        type: type!,
+        amount: type === 'deposit' ? data.amount : -data.amount,
+        date: new Date(),
+        status: 'Completed',
+    };
+
+    setTransactions(prev => [newTransaction, ...prev]);
+    toast({
+        title: 'Transaction Successful',
+        description: `Successfully ${type === 'deposit' ? 'added' : 'withdrew'} $${data.amount.toFixed(2)}.`,
+    });
+
+    form.reset();
+    if (type === 'deposit') setIsDepositOpen(false);
+    else setIsWithdrawOpen(false);
+  };
+
+  return (
+    <div className="grid gap-8">
+        <Card>
+            <CardHeader>
+                <CardTitle>Wallet Management</CardTitle>
+                <CardDescription>Manage your funds and view transaction history.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Current Balance</CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">${currentBalance.toFixed(2)}</div>
+                        <p className="text-xs text-muted-foreground">Available for immediate use.</p>
+                    </CardContent>
+                </Card>
+                <div className="flex gap-2">
+                    <Dialog open={isDepositOpen} onOpenChange={setIsDepositOpen}>
+                        <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Funds
+                        </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Add Funds</DialogTitle>
+                            <DialogDescription>
+                            Enter the amount you want to deposit into your wallet.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit((data) => handleTransaction(data, 'deposit'))} className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="amount"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Amount</FormLabel>
+                                    <FormControl>
+                                    <Input type="number" placeholder="0.00" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="outline">Cancel</Button>
+                                </DialogClose>
+                                <Button type="submit">Deposit</Button>
+                            </DialogFooter>
+                            </form>
+                        </Form>
+                        </DialogContent>
+                    </Dialog>
+
+                    <Dialog open={isWithdrawOpen} onOpenChange={setIsWithdrawOpen}>
+                        <DialogTrigger asChild>
+                        <Button variant="outline">
+                            <MinusCircle className="mr-2 h-4 w-4" />
+                            Withdraw
+                        </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Withdraw Funds</DialogTitle>
+                            <DialogDescription>
+                            Enter the amount you want to withdraw from your wallet.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit((data) => handleTransaction(data, 'withdrawal'))} className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="amount"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Amount</FormLabel>
+                                    <FormControl>
+                                    <Input type="number" placeholder="0.00" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="outline">Cancel</Button>
+                                </DialogClose>
+                                <Button type="submit">Withdraw</Button>
+                            </DialogFooter>
+                            </form>
+                        </Form>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Transaction History</CardTitle>
+                <CardDescription>A log of your recent wallet activity.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {transactions.map((transaction) => (
+                    <TableRow key={transaction.id}>
+                        <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                            {transaction.type === 'deposit' && <ArrowDownLeft className="h-4 w-4 text-green-500" />}
+                            {(transaction.type === 'payment' || transaction.type === 'withdrawal') && <ArrowUpRight className="h-4 w-4 text-red-500" />}
+                            <span className="capitalize">{transaction.type}</span>
+                        </div>
+                        </TableCell>
+                        <TableCell className={transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}>
+                        {transaction.amount > 0 ? '+' : ''}${Math.abs(transaction.amount).toFixed(2)}
+                        </TableCell>
+                        <TableCell><OrderDate date={transaction.date} options={{ year: 'numeric', month: 'long', day: 'numeric' }} /></TableCell>
+                        <TableCell>
+                        <Badge
+                            variant={
+                            transaction.status === 'Completed'
+                                ? 'default'
+                                : transaction.status === 'Pending'
+                                ? 'secondary'
+                                : 'destructive'
+                            }
+                        >
+                            {transaction.status}
+                        </Badge>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    </div>
+  );
+}
+
+
 const settingsModules = [
   { key: 'general', label: 'General', component: GeneralSettings, icon: Settings },
   { key: 'email', label: 'Email', component: EmailSettings, icon: Mail },
@@ -1126,6 +1346,7 @@ const settingsModules = [
   { key: 'order-types', label: 'Order Types', component: OrderTypesSettings, icon: ListOrdered },
   { key: 'invoice', label: 'Invoice', component: InvoiceSettings, icon: FileText },
   { key: 'payment-gateways', label: 'Payment Gateways', component: PaymentGatewaySettings, icon: CreditCard },
+  { key: 'wallet', label: 'Wallet', component: WalletSettings, icon: Wallet },
   { key: 'security', label: 'Security', component: SecuritySettings, icon: Lock },
   { key: 'kds', label: 'KDS', component: KdsSettings, icon: CookingPot },
 ];

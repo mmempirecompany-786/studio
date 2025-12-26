@@ -183,10 +183,14 @@ const getInitialData = (): AppData => {
   }
 
   const savedData = localStorage.getItem(APP_DATA_KEY);
+  const defaultData = getDefaultData();
+  
   if (savedData) {
     try {
       const parsedData = JSON.parse(savedData);
-      const defaultData = getDefaultData();
+
+      // Merge saved data with defaults to ensure all keys are present
+      const mergedData = { ...defaultData, ...parsedData };
 
       // Re-hydrate dates safely
       const rehydrateDate = (obj: any, key: string) => {
@@ -195,21 +199,19 @@ const getInitialData = (): AppData => {
           }
       };
 
-      (parsedData.orders || []).forEach((o: Order) => rehydrateDate(o, 'createdAt'));
-      (parsedData.employees || []).forEach((e: Employee) => rehydrateDate(e, 'hireDate'));
-      (parsedData.customers || []).forEach((c: Customer) => rehydrateDate(c, 'joinDate'));
-      (parsedData.transactions || []).forEach((t: Transaction) => rehydrateDate(t, 'date'));
+      (mergedData.orders || []).forEach((o: Order) => rehydrateDate(o, 'createdAt'));
+      (mergedData.employees || []).forEach((e: Employee) => rehydrateDate(e, 'hireDate'));
+      (mergedData.customers || []).forEach((c: Customer) => rehydrateDate(c, 'joinDate'));
+      (mergedData.transactions || []).forEach((t: Transaction) => rehydrateDate(t, 'date'));
 
-      // Merge saved data with defaults to ensure all keys are present
-      return { ...defaultData, ...parsedData };
+      return mergedData;
     } catch (e) {
       console.error("Failed to parse data from localStorage", e);
-      // Fallback to initial mock data if parsing fails
-      return getDefaultData();
+      return defaultData;
     }
   }
 
-  return getDefaultData();
+  return defaultData;
 };
 
 // --- REACT HOOK for using and updating data ---
