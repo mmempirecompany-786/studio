@@ -135,10 +135,6 @@ export function VoiceNotificationManager() {
   const triggerToast = (message: string, template: string) => {
     const toastId = `voice-toast-${Date.now()}`;
     
-    if (settings.autoPlay) {
-      playAudio(message, settings.voice, toastId, template);
-    }
-
     toast({
         id: toastId,
         title: "Voice Notification",
@@ -155,7 +151,11 @@ export function VoiceNotificationManager() {
               <span className="sr-only">Play</span>
             </Button>
         ),
-    })
+    });
+
+    if (settings.autoPlay) {
+      playAudio(message, settings.voice, toastId, template);
+    }
   }
 
   useEffect(() => {
