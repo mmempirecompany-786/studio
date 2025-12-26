@@ -2,6 +2,8 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup, GeneralSettings, Location, InventoryTransfer } from "@/types";
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 const APP_DATA_KEY = 'fastfood-admin-data';
 
@@ -135,7 +137,7 @@ const initialMockInventoryTransfers: InventoryTransfer[] = [
     { id: 'tfr-1', inventoryItemId: 'INV-03', quantity: 10, fromLocationId: 'loc-1', toLocationId: 'loc-2', date: new Date() }
 ];
 
-const initialMockSalesData = {
+export const salesData = {
     weeklySales: [
         { name: 'Mon', revenue: 2200 }, { name: 'Tue', revenue: 1900 }, { name: 'Wed', revenue: 2500 },
         { name: 'Thu', revenue: 2300 }, { name: 'Fri', revenue: 3100 }, { name: 'Sat', revenue: 3800 },
@@ -145,12 +147,17 @@ const initialMockSalesData = {
         { name: 'Classic Burger', sales: 450, fill: "hsl(var(--chart-1))" },
         { name: 'French Fries', sales: 620, fill: "hsl(var(--chart-2))" },
         { name: 'Cola', sales: 550, fill: "hsl(var(--chart-4))" },
+    ],
+    salesByItem: [
+        { name: 'Classic Burger', quantity: 450, revenue: 4495.50 },
+        { name: 'French Fries', quantity: 620, revenue: 1860.00 },
+        { name: 'Cola', quantity: 550, revenue: 1100.00 },
     ]
 };
 
 // --- DATA PERSISTENCE LOGIC ---
 
-type AppData = {
+type AppDataState = {
     menuItems: MenuItem[];
     orders: Order[];
     employees: Employee[];
@@ -170,7 +177,26 @@ type AppData = {
     inventoryTransfers: InventoryTransfer[];
 };
 
-const getDefaultData = (): AppData => ({
+type AppDataActions = {
+    setMenuItems: (items: MenuItem[]) => void;
+    setOrders: (orders: Order[]) => void;
+    setEmployees: (employees: Employee[]) => void;
+    setInventory: (inventory: InventoryItem[]) => void;
+    setTables: (tables: Table[]) => void;
+    setCustomers: (customers: Customer[]) => void;
+    setTransactions: (transactions: Transaction[]) => void;
+    setInventoryCategories: (categories: InventoryCategory[]) => void;
+    setInventoryUnits: (units: InventoryUnit[]) => void;
+    setFloors: (floors: Floor[]) => void;
+    setKitchens: (kitchens: Kitchen[]) => void;
+    setModifierGroups: (groups: ModifierGroup[]) => void;
+    setGeneralSettings: (settings: GeneralSettings) => void;
+    setLocations: (locations: Location[]) => void;
+    setInventoryTransfers: (transfers: InventoryTransfer[]) => void;
+    getNextOrderId: () => number;
+};
+
+const getDefaultData = (): AppDataState => ({
     menuItems: initialMockMenuItems,
     orders: initialMockOrders,
     employees: initialMockEmployees,
@@ -190,117 +216,89 @@ const getDefaultData = (): AppData => ({
     inventoryTransfers: initialMockInventoryTransfers,
 });
 
-const getInitialData = (): AppData => {
-  if (typeof window === 'undefined') {
-    return getDefaultData();
-  }
-
-  const savedData = localStorage.getItem(APP_DATA_KEY);
-  const defaultData = getDefaultData();
-  
-  if (savedData) {
-    try {
-      const parsedData = JSON.parse(savedData);
-
-      // Merge saved data with defaults to ensure all keys are present
-      const mergedData = { ...defaultData, ...parsedData };
-
-      // Re-hydrate dates safely
-      const rehydrateDate = (obj: any, key: string) => {
-          if (obj && obj[key] && typeof obj[key] === 'string') {
-              obj[key] = new Date(obj[key]);
-          }
-      };
-
-      (mergedData.orders || []).forEach((o: Order) => rehydrateDate(o, 'createdAt'));
-      (mergedData.employees || []).forEach((e: Employee) => rehydrateDate(e, 'hireDate'));
-      (mergedData.customers || []).forEach((c: Customer) => rehydrateDate(c, 'joinDate'));
-      (mergedData.transactions || []).forEach((t: Transaction) => rehydrateDate(t, 'date'));
-      (mergedData.inventoryTransfers || []).forEach((t: InventoryTransfer) => rehydrateDate(t, 'date'));
-
-      return mergedData;
-    } catch (e) {
-      console.error("Failed to parse data from localStorage", e);
-      return defaultData;
+// Helper to re-hydrate dates from JSON strings
+const dateReviver = (key: string, value: any) => {
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(value)) {
+        return new Date(value);
     }
-  }
-
-  return defaultData;
+    return value;
 };
 
-// --- REACT HOOK for using and updating data ---
 
-export function useAppData() {
-  const [isClient, setIsClient] = useState(false);
+export const useAppData = create<AppDataState & AppDataActions>()(
+    persist(
+        (set, get) => ({
+            ...getDefaultData(),
+            setMenuItems: (menuItems) => set({ menuItems }),
+            setOrders: (orders) => set({ orders }),
+            setEmployees: (employees) => set({ employees }),
+            setInventory: (inventory) => set({ inventory }),
+            setTables: (tables) => set({ tables }),
+            setCustomers: (customers) => set({ customers }),
+            setTransactions: (transactions) => set({ transactions }),
+            setInventoryCategories: (inventoryCategories) => set({ inventoryCategories }),
+            setInventoryUnits: (inventoryUnits) => set({ inventoryUnits }),
+            setFloors: (floors) => set({ floors }),
+            setKitchens: (kitchens) => set({ kitchens }),
+            setModifierGroups: (modifierGroups) => set({ modifierGroups }),
+            setGeneralSettings: (generalSettings) => set({ generalSettings }),
+            setLocations: (locations) => set({ locations }),
+            setInventoryTransfers: (inventoryTransfers) => set({ inventoryTransfers }),
+            getNextOrderId: () => {
+                const today = new Date().toISOString().split('T')[0];
+                const state = get();
+                let nextId;
 
-  // Initialize state with a function to ensure it runs only once on the client
-  const [data, setData] = useState<AppData>(() => {
-    if (typeof window !== 'undefined') {
-      return getInitialData();
-    }
-    return getDefaultData();
-  });
+                if (today === state.lastOrderDate) {
+                    nextId = state.dailyOrderCount + 1;
+                } else {
+                    nextId = 1;
+                }
+
+                set({
+                    dailyOrderCount: nextId,
+                    lastOrderDate: today,
+                });
+                
+                return nextId;
+            },
+        }),
+        {
+            name: APP_DATA_KEY,
+            storage: createJSONStorage(() => localStorage, {
+                reviver: dateReviver,
+            }),
+            // A merge function to handle adding new fields to the state gracefully
+            merge: (persistedState, currentState) => {
+                if (!persistedState) return currentState;
+                // Merge the two states, giving preference to the persisted state
+                // but including new keys from the current (initial) state.
+                return {
+                    ...currentState,
+                    ...persistedState,
+                };
+            },
+        }
+    )
+);
+
+// This hook is used to handle client-side only data hydration
+export function useHydratedAppData() {
+  const [hydrated, setHydrated] = useState(false);
+  const data = useAppData();
 
   useEffect(() => {
-    setIsClient(true);
-    // On mount, ensure the state is synced with the latest from localStorage
-    setData(getInitialData());
+    setHydrated(true);
   }, []);
 
-  // Save to localStorage whenever data changes
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem(APP_DATA_KEY, JSON.stringify(data));
-    }
-  }, [data, isClient]);
+  const defaultData = getDefaultData();
 
-  const getNextOrderId = useCallback(() => {
-    const today = new Date().toISOString().split('T')[0];
-    let nextId;
-
-    if (today === data.lastOrderDate) {
-        nextId = data.dailyOrderCount + 1;
-    } else {
-        nextId = 1;
-    }
-
-    setData(prevData => ({
-        ...prevData,
-        dailyOrderCount: nextId,
-        lastOrderDate: today,
-    }));
-    
-    return nextId;
-  }, [data.dailyOrderCount, data.lastOrderDate]);
-
-  const createSetter = <T, K extends keyof AppData>(key: K) => 
-    useCallback((newValue: T | ((prev: T) => T)) => {
-        setData(prevData => {
-            const valueToSet = typeof newValue === 'function' 
-                ? (newValue as (prev: T) => T)(prevData[key] as T) 
-                : newValue;
-            return { ...prevData, [key]: valueToSet };
-        });
-  }, []);
-
-  return {
-    initialMenuItems: data.menuItems, // For components that expect this name
-    menuItems: data.menuItems, setMenuItems: createSetter<MenuItem[], 'menuItems'>('menuItems'),
-    orders: data.orders, setOrders: createSetter<Order[], 'orders'>('orders'),
-    employees: data.employees, setEmployees: createSetter<Employee[], 'employees'>('employees'),
-    inventory: data.inventory, setInventory: createSetter<InventoryItem[], 'inventory'>('inventory'),
-    tables: data.tables, setTables: createSetter<Table[], 'tables'>('tables'),
-    customers: data.customers, setCustomers: createSetter<Customer[], 'customers'>('customers'),
-    transactions: data.transactions, setTransactions: createSetter<Transaction[], 'transactions'>('transactions'),
-    inventoryCategories: data.inventoryCategories, setInventoryCategories: createSetter<InventoryCategory[], 'inventoryCategories'>('inventoryCategories'),
-    inventoryUnits: data.inventoryUnits, setInventoryUnits: createSetter<InventoryUnit[], 'inventoryUnits'>('inventoryUnits'),
-    floors: data.floors, setFloors: createSetter<Floor[], 'floors'>('floors'),
-    kitchens: data.kitchens, setKitchens: createSetter<Kitchen[], 'kitchens'>('kitchens'),
-    modifierGroups: data.modifierGroups, setModifierGroups: createSetter<ModifierGroup[], 'modifierGroups'>('modifierGroups'),
-    generalSettings: data.generalSettings, setGeneralSettings: createSetter<GeneralSettings, 'generalSettings'>('generalSettings'),
-    locations: data.locations, setLocations: createSetter<Location[], 'locations'>('locations'),
-    inventoryTransfers: data.inventoryTransfers, setInventoryTransfers: createSetter<InventoryTransfer[], 'inventoryTransfers'>('inventoryTransfers'),
-    getNextOrderId,
-    salesData: initialMockSalesData,
-  };
+  // On the server, and on the first client render, return default data.
+  // After hydration, return the actual persisted data.
+  // This prevents hydration mismatches.
+  return hydrated ? data : { ...data, ...defaultData };
 }
+
+// Attach initial state to the hook for server-side usage if needed.
+// This is useful for server components or actions that need a snapshot.
+useAppData.getState().initialMenuItems = initialMockMenuItems;

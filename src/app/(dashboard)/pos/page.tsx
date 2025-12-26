@@ -756,5 +756,4 @@ export default function POSPage() {
         </React.Suspense>
     )
 }
-
     

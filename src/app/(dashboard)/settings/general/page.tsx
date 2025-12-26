@@ -49,7 +49,7 @@ function GeneralSettings() {
   const { toast } = useToast();
 
   const handleValueChange = (key: keyof typeof generalSettings, value: any) => {
-    setGeneralSettings(prev => ({ ...prev, [key]: value }));
+    setGeneralSettings({ ...generalSettings, [key]: value });
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,7 +68,7 @@ function GeneralSettings() {
   };
 
   const handleSettingChange = (key: keyof typeof generalSettings, value: any) => {
-    setGeneralSettings(prev => ({ ...prev, [key]: value }));
+    handleValueChange(key, value);
     toast({
         title: "Settings Saved",
         description: "Your general settings have been successfully updated.",

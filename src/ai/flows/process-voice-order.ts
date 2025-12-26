@@ -5,8 +5,13 @@
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { menuItems as allMenuItems } from '@/lib/data';
+import { useAppData } from '@/lib/app-data';
 import type { MenuItem } from '@/types';
+
+// This is a workaround to get the data on the server-side action.
+// In a real app, this data would come from a database.
+const { initialMenuItems: allMenuItems } = useAppData.getState();
+
 
 // Flatten variations into a searchable format with keywords
 const searchableMenuItems: (MenuItem & { keywords: string[] })[] = [];
@@ -151,7 +156,7 @@ const processVoiceOrderFlow = ai.defineFlow(
                     id: menuItem.id,
                     name: menuItem.name,
                     price: menuItem.price,
-                    category: menuItem.category,
+                    category: menuItem.category as string,
                     imageUrl: menuItem.imageUrl,
                     imageHint: menuItem.imageHint,
                 },

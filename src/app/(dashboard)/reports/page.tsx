@@ -15,7 +15,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { PageHeader } from '@/components/page-header';
-import { salesData } from '@/lib/data';
+import { salesData } from '@/lib/app-data';
 import { Button } from '@/components/ui/button';
 import { Calendar as CalendarIcon, Download, Printer } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
