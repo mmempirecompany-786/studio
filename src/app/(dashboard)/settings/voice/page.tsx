@@ -99,9 +99,6 @@ export const defaultSettings = {
 
 export default function VoiceSettingsPage() {
   const [settings, setSettings] = useState(defaultSettings);
-  const [testMessage, setTestMessage] = useState('This is a test message.');
-  const [isTesting, setIsTesting] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   const handleSettingChange = useCallback((
@@ -128,34 +125,6 @@ export default function VoiceSettingsPage() {
         }
     }));
 }, []);
-
-  const handleTestVoice = async () => {
-    if (!testMessage) {
-        toast({
-            variant: 'destructive',
-            title: 'No Message',
-            description: 'Please enter a message to test the voice.',
-        });
-        return;
-    }
-    setIsTesting(true);
-    try {
-        const { media } = await textToSpeech(testMessage, settings.voice);
-        if (media && audioRef.current) {
-            audioRef.current.src = media;
-            audioRef.current.play();
-        }
-    } catch (error) {
-        console.error("Failed to generate or play test speech", error);
-        toast({
-            variant: 'destructive',
-            title: 'Test Failed',
-            description: 'Could not generate or play the voice message.',
-        });
-    } finally {
-        setIsTesting(false);
-    }
-  };
   
   useEffect(() => {
     const storedSettings = localStorage.getItem('voiceSettings');
@@ -187,7 +156,6 @@ export default function VoiceSettingsPage() {
 
   return (
     <>
-      <audio ref={audioRef} />
       <PageHeader
         title="Voice Notification Settings"
         description="Manage voice alerts for the KDS."
@@ -358,31 +326,6 @@ export default function VoiceSettingsPage() {
                  </div>
             </div>
           </div>
-
-          <Separator />
-          
-          <div className="space-y-4">
-            <h3 className="text-md font-medium">Test Voice</h3>
-             <div className="space-y-2">
-                <Label htmlFor="test-message">Message</Label>
-                <div className="flex gap-2">
-                    <Input 
-                        id="test-message"
-                        placeholder="Enter a message to test..."
-                        value={testMessage}
-                        onChange={(e) => setTestMessage(e.target.value)}
-                    />
-                    <Button onClick={handleTestVoice} disabled={isTesting}>
-                        {isTesting ? <Loader2 className="animate-spin" /> : <Volume2 />}
-                        Test
-                    </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                    Click test to play the message using the selected voice and language.
-                </p>
-            </div>
-          </div>
-
 
           <Button onClick={handleSaveSettingsAndPersist}>Save Voice Settings</Button>
         </CardContent>
