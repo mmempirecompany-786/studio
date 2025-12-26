@@ -1,7 +1,7 @@
 
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup, GeneralSettings } from "@/types";
+import type { MenuItem, Order, Employee, InventoryItem, Table, Customer, Transaction, InventoryCategory, InventoryUnit, Floor, Kitchen, ModifierGroup, GeneralSettings, Location, InventoryTransfer } from "@/types";
 
 const APP_DATA_KEY = 'fastfood-admin-data';
 
@@ -126,6 +126,15 @@ const initialGeneralSettings: GeneralSettings = {
     onlineOrdering: true,
 };
 
+const initialMockLocations: Location[] = [
+    { id: 'loc-1', name: 'Main Warehouse', description: 'Primary storage for all inventory.' },
+    { id: 'loc-2', name: 'Kitchen Stock', description: 'Day-to-day stock for the main kitchen.' },
+];
+
+const initialMockInventoryTransfers: InventoryTransfer[] = [
+    { id: 'tfr-1', inventoryItemId: 'INV-03', quantity: 10, fromLocationId: 'loc-1', toLocationId: 'loc-2', date: new Date() }
+];
+
 const initialMockSalesData = {
     weeklySales: [
         { name: 'Mon', revenue: 2200 }, { name: 'Tue', revenue: 1900 }, { name: 'Wed', revenue: 2500 },
@@ -157,6 +166,8 @@ type AppData = {
     lastOrderDate: string;
     dailyOrderCount: number;
     generalSettings: GeneralSettings;
+    locations: Location[];
+    inventoryTransfers: InventoryTransfer[];
 };
 
 const getDefaultData = (): AppData => ({
@@ -173,8 +184,10 @@ const getDefaultData = (): AppData => ({
     kitchens: initialMockKitchens,
     modifierGroups: initialMockModifierGroups,
     lastOrderDate: new Date().toISOString().split('T')[0],
-    dailyOrderCount: 0,
+    dailyOrderCount: initialMockOrders.length,
     generalSettings: initialGeneralSettings,
+    locations: initialMockLocations,
+    inventoryTransfers: initialMockInventoryTransfers,
 });
 
 const getInitialData = (): AppData => {
@@ -203,6 +216,7 @@ const getInitialData = (): AppData => {
       (mergedData.employees || []).forEach((e: Employee) => rehydrateDate(e, 'hireDate'));
       (mergedData.customers || []).forEach((c: Customer) => rehydrateDate(c, 'joinDate'));
       (mergedData.transactions || []).forEach((t: Transaction) => rehydrateDate(t, 'date'));
+      (mergedData.inventoryTransfers || []).forEach((t: InventoryTransfer) => rehydrateDate(t, 'date'));
 
       return mergedData;
     } catch (e) {
@@ -284,6 +298,8 @@ export function useAppData() {
     kitchens: data.kitchens, setKitchens: createSetter<Kitchen[], 'kitchens'>('kitchens'),
     modifierGroups: data.modifierGroups, setModifierGroups: createSetter<ModifierGroup[], 'modifierGroups'>('modifierGroups'),
     generalSettings: data.generalSettings, setGeneralSettings: createSetter<GeneralSettings, 'generalSettings'>('generalSettings'),
+    locations: data.locations, setLocations: createSetter<Location[], 'locations'>('locations'),
+    inventoryTransfers: data.inventoryTransfers, setInventoryTransfers: createSetter<InventoryTransfer[], 'inventoryTransfers'>('inventoryTransfers'),
     getNextOrderId,
     salesData: initialMockSalesData,
   };

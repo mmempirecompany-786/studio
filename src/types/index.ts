@@ -146,4 +146,19 @@ export type GeneralSettings = {
     logoUrl: string;
     onlineOrdering: boolean;
 };
+
+export type Location = {
+    id: string;
+    name: string;
+    description: string;
+};
+
+export type InventoryTransfer = {
+    id: string;
+    inventoryItemId: string;
+    quantity: number;
+    fromLocationId: string;
+    toLocationId: string;
+    date: Date;
+};
   

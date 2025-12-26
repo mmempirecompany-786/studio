@@ -22,6 +22,7 @@ import {
   LayoutTemplate,
   FileText,
   DollarSign,
+  Truck,
 } from 'lucide-react';
 
 import {
@@ -70,6 +71,7 @@ export const navItems = [
       { href: '/inventory/items', label: 'Items' },
       { href: '/inventory/categories', label: 'Categories' },
       { href: '/inventory/units', label: 'Units' },
+      { href: '/inventory/transfers', label: 'Transfers' },
     ],
   },
   {
