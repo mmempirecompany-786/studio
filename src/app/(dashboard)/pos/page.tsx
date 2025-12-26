@@ -95,13 +95,19 @@ function POSPageContent() {
   const [currentOrderToken, setCurrentOrderToken] = useState<string | undefined>();
   const [tax] = useState(10);
   const { toast } = useToast();
+  
+  const [selectedArea, setSelectedArea] = useState<string | undefined>();
   const [selectedTable, setSelectedTable] = useState<TableType | undefined>();
+
   const [customerName, setCustomerName] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [isClient, setIsClient] = useState(false);
+  
+  const [isAreaDialogOpen, setIsAreaDialogOpen] = useState(false);
   const [isTableDialogOpen, setIsTableDialogOpen] = useState(false);
+
 
   const currentUser = employees[0];
 
@@ -122,6 +128,7 @@ function POSPageContent() {
         const table = tables.find(t => t.id === tableIdFromQuery);
         if (table) {
             setActiveOrderType('Dine In');
+            setSelectedArea(table.area);
             setSelectedTable(table);
             // Remove tableId from URL after processing
             router.replace('/pos', { scroll: false });
@@ -268,6 +275,7 @@ function POSPageContent() {
 
   const resetCart = useCallback(() => {
     setCart([]);
+    setSelectedArea(undefined);
     setSelectedTable(undefined);
     setCustomerName('');
     setCustomerNumber('');
@@ -422,6 +430,12 @@ function POSPageContent() {
     setActiveOrderType(type);
     resetCart();
   }
+  
+  const handleAreaSelect = (area: string) => {
+    setSelectedArea(area);
+    setSelectedTable(undefined); // Reset table when area changes
+    setIsAreaDialogOpen(false);
+  }
 
   const handleTableSelect = (table: TableType) => {
     setSelectedTable(table);
@@ -463,80 +477,98 @@ function POSPageContent() {
             </div>
             
             <div className="p-2 border-b">
-                <div className="flex flex-wrap items-center gap-2 min-h-[40px]">
-                    {activeOrderType === 'Dine In' && (
-                        <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
-                            <DialogTrigger asChild>
-                                <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
-                                    <Armchair className="mr-2 h-4 w-4" />
-                                    {selectedTable ? `${selectedTable.name} (${selectedTable.area})` : "Select Table"}
+              <div className="flex flex-wrap items-center gap-2 min-h-[40px]">
+                {activeOrderType === 'Dine In' && (
+                  <>
+                    <Dialog open={isAreaDialogOpen} onOpenChange={setIsAreaDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
+                          <Map className="mr-2 h-4 w-4" />
+                          {selectedArea || "Select Area"}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Select an Area</DialogTitle>
+                        </DialogHeader>
+                        <div className="py-4 grid grid-cols-2 gap-4">
+                          {availableAreas.map(area => (
+                            <Button key={area} variant="outline" size="lg" onClick={() => handleAreaSelect(area)}>
+                              {area}
+                            </Button>
+                          ))}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
+                    {selectedArea && (
+                      <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
+                            <Armchair className="mr-2 h-4 w-4" />
+                            {selectedTable ? selectedTable.name : "Select Table"}
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>Select a Table in {selectedArea}</DialogTitle>
+                          </DialogHeader>
+                          <div className="py-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 max-h-[60vh] overflow-y-auto">
+                            {(tablesByArea[selectedArea] || []).map(table => {
+                              const status = getTableStatus(table.id);
+                              return (
+                                <Button
+                                  key={table.id}
+                                  variant={status === 'Available' ? 'outline' : 'secondary'}
+                                  className="h-20 flex-col gap-1"
+                                  disabled={status !== 'Available'}
+                                  onClick={() => handleTableSelect(table)}
+                                >
+                                  <Armchair className="h-6 w-6" />
+                                  <span>{table.name}</span>
+                                  <span className="text-xs text-muted-foreground">{status}</span>
                                 </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-4xl">
-                                <DialogHeader>
-                                    <DialogTitle>Select a Table</DialogTitle>
-                                    <DialogDescription>
-                                        Choose an available table for this order.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="py-4 space-y-6 max-h-[60vh] overflow-y-auto">
-                                    {availableAreas.map(area => (
-                                        <div key={area}>
-                                            <h3 className="font-semibold mb-2 text-lg border-b pb-2">{area}</h3>
-                                            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                                                {tablesByArea[area].map(table => {
-                                                    const status = getTableStatus(table.id);
-                                                    return (
-                                                        <Button
-                                                            key={table.id}
-                                                            variant={status === 'Available' ? 'outline' : 'secondary'}
-                                                            className="h-20 flex-col gap-1"
-                                                            disabled={status !== 'Available'}
-                                                            onClick={() => handleTableSelect(table)}
-                                                        >
-                                                            <Armchair className="h-6 w-6" />
-                                                            <span>{table.name}</span>
-                                                            <span className="text-xs text-muted-foreground">{status}</span>
-                                                        </Button>
-                                                    )
-                                                })}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </DialogContent>
-                        </Dialog>
+                              );
+                            })}
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                     )}
-                    {activeOrderType === 'Take Away' && (
-                         <div className="relative flex-1">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                id="customer-name"
-                                placeholder="Customer name"
-                                value={customerName}
-                                onChange={(e) => setCustomerName(e.target.value)}
-                                className="pl-9"
-                            />
-                        </div>
-                    )}
-                    {activeOrderType === 'Delivery' && (
-                        <div className="w-full grid md:grid-cols-3 gap-2">
-                            <div className="relative flex-1">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="pl-9" />
-                            </div>
-                             <div className="relative flex-1">
-                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} className="pl-9" />
-                            </div>
-                            <div className="relative flex-1">
-                                <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="pl-9" />
-                            </div>
-                        </div>
-                    )}
-                </div>
+                  </>
+                )}
+
+                {activeOrderType === 'Take Away' && (
+                  <div className="relative flex-1">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="customer-name"
+                      placeholder="Customer name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
+                )}
+
+                {activeOrderType === 'Delivery' && (
+                  <div className="w-full grid md:grid-cols-3 gap-2">
+                    <div className="relative flex-1">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="delivery-name" placeholder="Customer Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="pl-9" />
+                    </div>
+                    <div className="relative flex-1">
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="delivery-number" placeholder="Phone Number" value={customerNumber} onChange={(e) => setCustomerNumber(e.target.value)} className="pl-9" />
+                    </div>
+                    <div className="relative flex-1">
+                      <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="delivery-address" placeholder="Delivery Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="pl-9" />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
+
 
             <div className="border-b relative">
                 <Carousel
@@ -701,10 +733,10 @@ function POSPageContent() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="text-xs h-9" onClick={handleSaveOrder} disabled={cart.length === 0}>Save</Button>
-                <Button className="text-xs h-9" onClick={handlePlaceOrder} disabled={cart.length === 0}>Place Order</Button>
-                <Button className="text-xs h-9" onClick={handleOrderAndPrint} disabled={cart.length === 0}>Order &amp; Print Bill</Button>
-                <Button className="text-xs h-9" onClick={handlePrintBill} disabled={cart.length === 0}>Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handleSaveOrder}>Save</Button>
+                <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
+                <Button className="text-xs h-9" onClick={handleOrderAndPrint}>Order &amp; Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handlePrintBill}>Print Bill</Button>
               </div>
             </CardFooter>
           </Card>
@@ -724,3 +756,5 @@ export default function POSPage() {
         </React.Suspense>
     )
 }
+
+    
