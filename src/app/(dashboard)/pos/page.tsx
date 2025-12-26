@@ -24,7 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose
+  DialogClose,
+  DialogDescription
 } from '@/components/ui/dialog';
 import {
   Pizza,
@@ -51,7 +52,7 @@ import {
 import { useAppData } from '@/lib/app-data';
 import { OrderReceipt } from './order-receipt';
 import { useReactToPrint } from 'react-to-print';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -84,6 +85,7 @@ const generateOrderToken = () => {
 function POSPageContent() {
   const { initialMenuItems, tables, setTables, employees, orders, setOrders, getNextOrderId, customers, setCustomers } = useAppData();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const tableIdFromQuery = searchParams.get('tableId');
 
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
@@ -93,14 +95,12 @@ function POSPageContent() {
   const [currentOrderToken, setCurrentOrderToken] = useState<string | undefined>();
   const [tax] = useState(10);
   const { toast } = useToast();
-  const [selectedArea, setSelectedArea] = useState<string | undefined>();
   const [selectedTable, setSelectedTable] = useState<TableType | undefined>();
   const [customerName, setCustomerName] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const [isAreaDialogOpen, setIsAreaDialogOpen] = useState(false);
   const [isTableDialogOpen, setIsTableDialogOpen] = useState(false);
 
   const currentUser = employees[0];
@@ -122,11 +122,12 @@ function POSPageContent() {
         const table = tables.find(t => t.id === tableIdFromQuery);
         if (table) {
             setActiveOrderType('Dine In');
-            setSelectedArea(table.area);
             setSelectedTable(table);
+            // Remove tableId from URL after processing
+            router.replace('/pos', { scroll: false });
         }
     }
-  }, [tableIdFromQuery, tables, isClient]);
+  }, [tableIdFromQuery, tables, isClient, router]);
 
 
   const subtotal = useMemo(() => cart.reduce(
@@ -206,7 +207,11 @@ function POSPageContent() {
   }, [tables]);
 
   const availableAreas = Object.keys(tablesByArea);
-  const tablesInSelectedArea = selectedArea ? tablesByArea[selectedArea] : [];
+
+  const getTableStatus = useCallback((tableId: string) => {
+    const hasActiveOrder = orders.some(o => o.tableId === tableId && o.status !== 'Delivered' && o.status !== 'Cancelled');
+    return hasActiveOrder ? 'Occupied' : 'Available';
+  }, [orders]);
 
 
   const addToCart = (item: MenuItem, quantity: number = 1) => {
@@ -263,7 +268,6 @@ function POSPageContent() {
 
   const resetCart = useCallback(() => {
     setCart([]);
-    setSelectedArea(undefined);
     setSelectedTable(undefined);
     setCustomerName('');
     setCustomerNumber('');
@@ -419,13 +423,6 @@ function POSPageContent() {
     resetCart();
   }
 
-  const handleAreaSelect = (area: string) => {
-    setSelectedArea(area);
-    setSelectedTable(undefined);
-    setIsAreaDialogOpen(false);
-    setIsTableDialogOpen(true);
-  }
-
   const handleTableSelect = (table: TableType) => {
     setSelectedTable(table);
     setIsTableDialogOpen(false);
@@ -466,57 +463,51 @@ function POSPageContent() {
             </div>
             
             <div className="p-2 border-b">
-                <div className="flex flex-wrap items-center gap-2">
-                    {activeOrderType === 'Dine In' ? (
-                        <>
-                            <Dialog open={isAreaDialogOpen} onOpenChange={setIsAreaDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
-                                        <Map className="mr-2 h-4 w-4" />
-                                        {selectedArea || "Select Area"}
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Select Area</DialogTitle>
-                                    </DialogHeader>
-                                    <div className="grid grid-cols-2 gap-4 py-4">
-                                        {availableAreas.map(area => (
-                                            <Button key={area} variant="outline" size="lg" onClick={() => handleAreaSelect(area)}>
-                                                {area}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
-
-                            <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto" disabled={!selectedArea}>
-                                        <Armchair className="mr-2 h-4 w-4" />
-                                        {selectedTable?.name || "Select Table"}
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Select Table in {selectedArea}</DialogTitle>
-                                    </DialogHeader>
-                                    <div className="grid grid-cols-3 gap-4 py-4">
-                                        {tablesInSelectedArea.map(table => (
-                                            <Button
-                                                key={table.id}
-                                                variant={table.status === 'Available' ? 'outline' : 'secondary'}
-                                                disabled={table.status !== 'Available'}
-                                                onClick={() => handleTableSelect(table)}
-                                            >
-                                                {table.name}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
-                        </>
-                    ) : activeOrderType === 'Take Away' ? (
+                <div className="flex flex-wrap items-center gap-2 min-h-[40px]">
+                    {activeOrderType === 'Dine In' && (
+                        <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
+                                    <Armchair className="mr-2 h-4 w-4" />
+                                    {selectedTable ? `${selectedTable.name} (${selectedTable.area})` : "Select Table"}
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-4xl">
+                                <DialogHeader>
+                                    <DialogTitle>Select a Table</DialogTitle>
+                                    <DialogDescription>
+                                        Choose an available table for this order.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="py-4 space-y-6 max-h-[60vh] overflow-y-auto">
+                                    {availableAreas.map(area => (
+                                        <div key={area}>
+                                            <h3 className="font-semibold mb-2 text-lg border-b pb-2">{area}</h3>
+                                            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                                                {tablesByArea[area].map(table => {
+                                                    const status = getTableStatus(table.id);
+                                                    return (
+                                                        <Button
+                                                            key={table.id}
+                                                            variant={status === 'Available' ? 'outline' : 'secondary'}
+                                                            className="h-20 flex-col gap-1"
+                                                            disabled={status !== 'Available'}
+                                                            onClick={() => handleTableSelect(table)}
+                                                        >
+                                                            <Armchair className="h-6 w-6" />
+                                                            <span>{table.name}</span>
+                                                            <span className="text-xs text-muted-foreground">{status}</span>
+                                                        </Button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+                    )}
+                    {activeOrderType === 'Take Away' && (
                          <div className="relative flex-1">
                             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
@@ -527,7 +518,8 @@ function POSPageContent() {
                                 className="pl-9"
                             />
                         </div>
-                    ) : ( // Delivery
+                    )}
+                    {activeOrderType === 'Delivery' && (
                         <div className="w-full grid md:grid-cols-3 gap-2">
                             <div className="relative flex-1">
                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -709,10 +701,10 @@ function POSPageContent() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="text-xs h-9" onClick={handleSaveOrder}>Save</Button>
-                <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
-                <Button className="text-xs h-9" onClick={handleOrderAndPrint}>Order &amp; Print Bill</Button>
-                <Button className="text-xs h-9" onClick={handlePrintBill}>Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handleSaveOrder} disabled={cart.length === 0}>Save</Button>
+                <Button className="text-xs h-9" onClick={handlePlaceOrder} disabled={cart.length === 0}>Place Order</Button>
+                <Button className="text-xs h-9" onClick={handleOrderAndPrint} disabled={cart.length === 0}>Order &amp; Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handlePrintBill} disabled={cart.length === 0}>Print Bill</Button>
               </div>
             </CardFooter>
           </Card>
