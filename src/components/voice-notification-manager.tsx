@@ -19,6 +19,8 @@ function usePrevious<T>(value: T) {
   return ref.current;
 }
 
+const audioCache = new Map<string, string>();
+
 export function VoiceNotificationManager() {
   const { orders } = useAppData();
   const prevOrders = usePrevious(orders);
@@ -54,9 +56,22 @@ export function VoiceNotificationManager() {
     }
     setIsLoadingAudio(toastId);
     try {
-        const { media } = await textToSpeech(text, voice);
-        if (media && audioRef.current) {
-            audioRef.current.src = media;
+        let mediaUrl: string | undefined;
+
+        // Check cache first
+        const cacheKey = `${text}|${voice}`;
+        if (audioCache.has(cacheKey)) {
+            mediaUrl = audioCache.get(cacheKey);
+        } else {
+            const { media } = await textToSpeech(text, voice);
+            if (media) {
+                mediaUrl = media;
+                audioCache.set(cacheKey, media); // Save to cache
+            }
+        }
+        
+        if (mediaUrl && audioRef.current) {
+            audioRef.current.src = mediaUrl;
             
             const playPromise = audioRef.current.play();
             if (playPromise !== undefined) {
@@ -79,7 +94,7 @@ export function VoiceNotificationManager() {
     const handleAudioEnd = () => {
       if (settings.repeatDelay > 0) {
         repeatTimeoutRef.current = setTimeout(() => {
-          audio.play();
+          audio.play().catch(e => console.error("Repeat audio play failed:", e));
         }, settings.repeatDelay * 1000);
       }
     };
@@ -168,7 +183,8 @@ export function VoiceNotificationManager() {
         }
     });
 
-  }, [orders, prevOrders, settings, isClient]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, isClient, settings]);
 
   useEffect(() => {
     if (!isClient || !settings.order.overdueOrder.enabled) return;

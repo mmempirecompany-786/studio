@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect }from 'react';
+import { useState, useEffect, useCallback }from 'react';
 import Image from 'next/image';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal } from 'lucide-react';
+import { ImageIcon, Mail, Printer, Bell, Speaker, ListOrdered, FileText, CreditCard, MessageSquare, Shield, CookingPot, PlusCircle, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
