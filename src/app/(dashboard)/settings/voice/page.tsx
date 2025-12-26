@@ -76,7 +76,7 @@ type AlertConfig = {
 }
 
 export const defaultSettings = {
-    voice: 'vindemiatrix',
+    voice: 'achernar',
     language: 'en-US',
     autoPlay: true,
     repeatCount: 1,
@@ -390,3 +390,5 @@ export default function VoiceSettingsPage() {
     </>
   );
 }
+
+    
