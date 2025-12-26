@@ -12,9 +12,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
+import type { MenuItem, OrderItem, Table as TableType, Order, Customer } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Minus, Plus, Trash2, User, Phone, Home, Armchair, Map, X } from 'lucide-react';
+import { Minus, Plus, Trash2, User, Phone, Home, Armchair, Map } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
@@ -81,7 +81,7 @@ const generateOrderToken = () => {
 };
 
 export default function POSPage() {
-  const { initialMenuItems, tables, employees, orders, setOrders, getNextOrderId } = useAppData();
+  const { initialMenuItems, tables, employees, orders, setOrders, getNextOrderId, customers, setCustomers } = useAppData();
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,13 +108,8 @@ export default function POSPage() {
   
   useEffect(() => {
     setIsClient(true);
+    setCurrentOrderToken(generateOrderToken());
   }, []);
-  
-  useEffect(() => {
-    if (isClient) {
-      setCurrentOrderToken(generateOrderToken());
-    }
-  }, [isClient]);
 
   const subtotal = useMemo(() => cart.reduce(
     (sum, item) => sum + item.menuItem.price * item.quantity,
@@ -168,7 +163,7 @@ export default function POSPage() {
     });
     setMenuItems(flattenedItems);
 
-  }, [initialMenuItems, toast]);
+  }, [initialMenuItems]);
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -252,10 +247,8 @@ export default function POSPage() {
     setCustomerName('');
     setCustomerNumber('');
     setCustomerAddress('');
-    if (isClient) {
-      setCurrentOrderToken(generateOrderToken());
-    }
-  }, [isClient]);
+    setCurrentOrderToken(generateOrderToken());
+  }, []);
 
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
@@ -266,6 +259,20 @@ export default function POSPage() {
       });
       return null;
     }
+
+    if (
+        (activeOrderType === 'Take Away' && !customerName) ||
+        (activeOrderType === 'Delivery' && (!customerName || !customerNumber))
+    ) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Customer Info',
+            description: 'Please enter customer details for this order type.',
+        });
+        return null;
+    }
+
+
     const newOrderIdNumber = getNextOrderId();
     const formattedOrderId = String(newOrderIdNumber).padStart(2, '0');
 
@@ -288,12 +295,37 @@ export default function POSPage() {
 
     setOrders([newOrder, ...orders]);
     
+    // Save customer if new
+    if ((activeOrderType === 'Take Away' || activeOrderType === 'Delivery') && customerName) {
+        const phoneIdentifier = activeOrderType === 'Delivery' ? customerNumber : '';
+        const customerExists = customers.some(c => 
+            (c.name.toLowerCase() === customerName.toLowerCase()) &&
+            (phoneIdentifier ? c.phone === phoneIdentifier : true)
+        );
+
+        if (!customerExists) {
+            const newCustomer: Customer = {
+                id: `CUST-${Date.now()}`,
+                name: customerName,
+                phone: customerNumber,
+                email: '', // Not collected on POS
+                joinDate: new Date(),
+                walletBalance: 0,
+            };
+            setCustomers([...customers, newCustomer]);
+            toast({
+                title: 'New Customer Added',
+                description: `${customerName} has been saved to your customer list.`,
+            });
+        }
+    }
+    
     if (clearCart) {
         resetCart();
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId, currentOrderToken, resetCart]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, customerNumber, customers, setCustomers, toast, getNextOrderId, currentOrderToken, resetCart]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -384,14 +416,13 @@ export default function POSPage() {
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
           <Card className="flex-1 flex flex-col overflow-hidden">
              <div className="p-2 border-b">
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-3 gap-2">
                     {orderTypes.map((type) => (
                         <Button
                         key={type}
                         onClick={() => handleOrderTypeChange(type)}
                         variant={activeOrderType === type ? 'default' : 'ghost'}
                         size="sm"
-                        className="flex-1"
                         >
                         {type}
                         </Button>
@@ -425,7 +456,7 @@ export default function POSPage() {
                         {selectedArea && (
                              <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]">
+                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]" disabled={!selectedArea}>
                                         <Armchair className="mr-2 h-4 w-4" />
                                         {selectedTable?.name || "Select Table"}
                                     </Button>
@@ -625,26 +656,22 @@ export default function POSPage() {
                 </div>
             </ScrollArea>
              <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
-              {cart.length > 0 && (
-                <>
-                  <Separator />
-                  <div className="w-full p-2 space-y-2 text-sm">
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Subtotal</span>
-                      <span>${subtotal.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Tax ({tax}%)</span>
-                      <span>${taxAmount.toFixed(2)}</span>
-                    </div>
-                    <Separator className="my-2" />
-                    <div className="flex justify-between font-bold text-lg">
-                      <span>Total</span>
-                      <span>${grandTotal.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </>
-              )}
+              <Separator />
+              <div className="w-full p-2 space-y-2 text-sm">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Subtotal</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Tax ({tax}%)</span>
+                  <span>${taxAmount.toFixed(2)}</span>
+                </div>
+                <Separator className="my-2" />
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Total</span>
+                  <span>${grandTotal.toFixed(2)}</span>
+                </div>
+              </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
                 <Button className="text-xs h-9" onClick={handleSaveOrder} disabled={cart.length === 0}>Save</Button>
@@ -662,3 +689,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
