@@ -580,29 +580,35 @@ export default function POSPage() {
                     </div>
                 </div>
             </ScrollArea>
-            {cart.length > 0 && (
-                <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
-                <Separator />
-                <div className="w-full p-2 space-y-2 text-sm">
+             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
+              {cart.length > 0 && (
+                <>
+                  <Separator />
+                  <div className="w-full p-2 space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                    <span>Tax ({tax}%)</span>
-                    <span>${taxAmount.toFixed(2)}</span>
+                      <span>Subtotal</span>
+                      <span>${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Tax ({tax}%)</span>
+                      <span>${taxAmount.toFixed(2)}</span>
                     </div>
                     <Separator className="my-2" />
                     <div className="flex justify-between font-bold text-lg">
-                    <span>Total</span>
-                    <span>${grandTotal.toFixed(2)}</span>
+                      <span>Total</span>
+                      <span>${grandTotal.toFixed(2)}</span>
                     </div>
-                </div>
-                <Separator />
-                <div className="grid grid-cols-2 gap-2 w-full">
-                    <Button className="text-xs h-9" onClick={handleSaveOrder}>Save</Button>
-                    <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
-                    <Button className="text-xs h-9" onClick={handleOrderAndPrint}>Order &amp; Print Bill</Button>
-                    <Button className="text-xs h-9" onClick={handlePrintBill}>Print Bill</Button>
-                </div>
-                </CardFooter>
-            )}
+                  </div>
+                </>
+              )}
+              <Separator />
+              <div className="grid grid-cols-2 gap-2 w-full">
+                <Button className="text-xs h-9" onClick={handleSaveOrder} disabled={cart.length === 0}>Save</Button>
+                <Button className="text-xs h-9" onClick={handlePlaceOrder} disabled={cart.length === 0}>Place Order</Button>
+                <Button className="text-xs h-9" onClick={handleOrderAndPrint} disabled={cart.length === 0}>Order &amp; Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handlePrintBill} disabled={cart.length === 0}>Print Bill</Button>
+              </div>
+            </CardFooter>
           </Card>
         </div>
       </div>
@@ -612,5 +618,3 @@ export default function POSPage() {
     </div>
   );
 }
-
-    
