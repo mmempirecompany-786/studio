@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MoreHorizontal, PlusCircle, QrCode, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,9 +55,14 @@ import { useRouter } from 'next/navigation';
 
 export default function TablesPage() {
   const { tables, setTables, floors, orders } = useAppData();
+  const [isClient, setIsClient] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTable, setEditingTable] = useState<TableType | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const [tableName, setTableName] = useState('');
   const [tableArea, setTableArea] = useState('');
@@ -122,6 +127,10 @@ export default function TablesPage() {
   const getTableStatus = (tableId: string) => {
     const hasActiveOrder = orders.some(o => o.tableId === tableId && o.status !== 'Delivered' && o.status !== 'Cancelled');
     return hasActiveOrder ? 'Occupied' : 'Available';
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   return (

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,6 +43,11 @@ import type { Floor } from '@/types';
 
 export default function FloorsPage() {
   const { floors, setFloors } = useAppData();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingFloor, setEditingFloor] = useState<Floor | null>(null);
@@ -84,6 +89,10 @@ export default function FloorsPage() {
     setEditingFloor(null);
     setFloorName('');
   };
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
