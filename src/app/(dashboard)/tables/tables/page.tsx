@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MoreHorizontal, PlusCircle, QrCode } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, QrCode, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -51,11 +51,13 @@ import {
 import type { Table as TableType } from '@/types';
 import { cn } from '@/lib/utils';
 import { useAppData } from '@/lib/app-data';
+import { useRouter } from 'next/navigation';
 
 export default function TablesPage() {
-  const { tables, setTables, floors } = useAppData();
+  const { tables, setTables, floors, orders } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTable, setEditingTable] = useState<TableType | null>(null);
+  const router = useRouter();
 
   const [tableName, setTableName] = useState('');
   const [tableArea, setTableArea] = useState('');
@@ -113,6 +115,10 @@ export default function TablesPage() {
     setEditingTable(null);
   };
 
+  const handleReorder = (tableId: string) => {
+    router.push(`/pos?tableId=${tableId}`);
+  };
+
   return (
     <>
       <PageHeader
@@ -147,7 +153,8 @@ export default function TablesPage() {
                 </TableHeader>
                 <TableBody>
                     {tables.map(table => {
-                        const status: TableType['status'] = 'Available';
+                        const hasActiveOrder = orders.some(o => o.tableId === table.id && o.status !== 'Delivered' && o.status !== 'Cancelled');
+                        const status: TableType['status'] = hasActiveOrder ? 'Occupied' : 'Available';
                         
                         return (
                         <TableRow key={table.id}>
@@ -156,10 +163,9 @@ export default function TablesPage() {
                             <TableCell>{table.capacity}</TableCell>
                             <TableCell>
                                 <Badge 
-                                    variant='default'
                                     className={cn(
-                                        'bg-green-500 hover:bg-green-600',
-                                        'capitalize'
+                                        'capitalize',
+                                        status === 'Available' ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'
                                     )}
                                 >
                                     {status}
@@ -197,6 +203,12 @@ export default function TablesPage() {
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                     <DropdownMenuItem onClick={() => openEditDialog(table)}>Edit</DropdownMenuItem>
+                                    {status === 'Occupied' && (
+                                        <DropdownMenuItem onClick={() => handleReorder(table.id)}>
+                                            <RefreshCw className="mr-2 h-4 w-4" />
+                                            Reorder
+                                        </DropdownMenuItem>
+                                    )}
                                     <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteTable(table.id)}>Delete</DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>

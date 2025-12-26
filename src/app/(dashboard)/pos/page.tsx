@@ -51,6 +51,7 @@ import {
 import { useAppData } from '@/lib/app-data';
 import { OrderReceipt } from './order-receipt';
 import { useReactToPrint } from 'react-to-print';
+import { useSearchParams } from 'next/navigation';
 
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -80,8 +81,11 @@ const generateOrderToken = () => {
     return String(Math.floor(100000 + Math.random() * 900000));
 };
 
-export default function POSPage() {
-  const { initialMenuItems, tables, employees, orders, setOrders, getNextOrderId, customers, setCustomers } = useAppData();
+function POSPageContent() {
+  const { initialMenuItems, tables, setTables, employees, orders, setOrders, getNextOrderId, customers, setCustomers } = useAppData();
+  const searchParams = useSearchParams();
+  const tableIdFromQuery = searchParams.get('tableId');
+
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,12 +112,28 @@ export default function POSPage() {
   
   useEffect(() => {
     setIsClient(true);
-    setCurrentOrderToken(generateOrderToken());
-  }, []);
+    if (!currentOrderToken) {
+        setCurrentOrderToken(generateOrderToken());
+    }
+  }, [currentOrderToken]);
+
+  useEffect(() => {
+    if (tableIdFromQuery) {
+        const table = tables.find(t => t.id === tableIdFromQuery);
+        if (table) {
+            setActiveOrderType('Dine In');
+            setSelectedArea(table.area);
+            setSelectedTable(table);
+        }
+    }
+  }, [tableIdFromQuery, tables]);
+
 
   const subtotal = useMemo(() => cart.reduce(
-    (sum, item) => sum + item.menuItem.price * item.quantity,
-    0
+    (sum, item) => {
+        const price = item.menuItem.variations ? (item.menuItem.variations.find(v => `${item.menuItem.id}-${v.name.toLowerCase()}` === item.menuItem.id)?.price || 0) : item.menuItem.price;
+        return sum + price * item.quantity;
+    }, 0
   ), [cart]);
   const taxAmount = useMemo(() => subtotal * (tax / 100), [subtotal, tax]);
   const grandTotal = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
@@ -201,7 +221,8 @@ export default function POSPage() {
             : cartItem
         );
       } else {
-        return [...prevCart, { menuItem: item, quantity }];
+        const price = item.variations ? 0 : item.price;
+        return [...prevCart, { menuItem: { ...item, price }, quantity }];
       }
     });
   };
@@ -260,6 +281,15 @@ export default function POSPage() {
       return null;
     }
 
+    if (activeOrderType === 'Dine In' && !selectedTable) {
+        toast({
+            variant: 'destructive',
+            title: 'No Table Selected',
+            description: 'Please select a table for the dine-in order.',
+        });
+        return null;
+    }
+
     if (
         (activeOrderType === 'Take Away' && !customerName) ||
         (activeOrderType === 'Delivery' && (!customerName || !customerNumber))
@@ -295,6 +325,11 @@ export default function POSPage() {
 
     setOrders([newOrder, ...orders]);
     
+    // Update table status to occupied
+    if (selectedTable) {
+        setTables(tables.map(t => t.id === selectedTable.id ? { ...t, status: 'Occupied' } : t));
+    }
+    
     // Save customer if new
     if ((activeOrderType === 'Take Away' || activeOrderType === 'Delivery') && customerName) {
         const phoneIdentifier = activeOrderType === 'Delivery' ? customerNumber : '';
@@ -325,7 +360,7 @@ export default function POSPage() {
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, customerNumber, customers, setCustomers, toast, getNextOrderId, currentOrderToken, resetCart]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, customerNumber, customers, setCustomers, toast, getNextOrderId, currentOrderToken, resetCart, setTables, tables]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -655,7 +690,7 @@ export default function POSPage() {
                     </div>
                 </div>
             </ScrollArea>
-             <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
+            <CardFooter className="flex flex-col gap-2 p-2 mt-auto">
               <Separator />
               <div className="w-full p-2 space-y-2 text-sm">
                 <div className="flex justify-between text-muted-foreground">
@@ -690,4 +725,10 @@ export default function POSPage() {
   );
 }
 
-    
+export default function POSPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <POSPageContent />
+        </React.Suspense>
+    )
+}
