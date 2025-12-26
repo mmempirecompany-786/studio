@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { MenuItem, OrderItem, Table as TableType, Order } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Minus, Plus, Trash2, Mic, Loader2 } from 'lucide-react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
@@ -50,8 +50,6 @@ import {
 import { useAppData } from '@/lib/app-data';
 import { OrderReceipt } from './order-receipt';
 import { useReactToPrint } from 'react-to-print';
-import { processVoiceOrder } from '@/ai/flows/process-voice-order';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 const orderTypes = ['Dine In', 'Take Away', 'Delivery'];
@@ -96,9 +94,6 @@ export default function POSPage() {
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [isListening, setIsListening] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const recognitionRef = useRef<any>(null);
   const [isClient, setIsClient] = useState(false);
 
   const currentUser = employees[0];
@@ -169,49 +164,6 @@ export default function POSPage() {
       }
     });
     setMenuItems(flattenedItems);
-
-    // Speech Recognition setup
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'en-US';
-        recognition.onstart = () => setIsListening(true);
-        recognition.onend = () => setIsListening(false);
-        recognition.onerror = (event: any) => {
-            console.error('Speech recognition error', event.error);
-            toast({ variant: 'destructive', title: 'Voice Error', description: event.error });
-            setIsListening(false);
-        };
-        recognition.onresult = async (event: any) => {
-            const command = event.results[0][0].transcript;
-            console.log('Voice command:', command);
-            setIsProcessing(true);
-            try {
-                const simplifiedMenuItems = flattenedItems.map(item => ({ id: item.id, name: item.name, category: item.category, price: item.price }));
-                const result = await processVoiceOrder({ command, menuItems: simplifiedMenuItems });
-
-                if (result && result.items.length > 0) {
-                    result.items.forEach(item => {
-                        const menuItem = flattenedItems.find(mi => mi.id === item.menuItemId);
-                        if (menuItem) {
-                            addToCart(menuItem, item.quantity);
-                        }
-                    });
-                    toast({ title: 'Items Added', description: `${result.items.map(i => i.name).join(', ')} added to cart.` });
-                } else {
-                    toast({ variant: 'destructive', title: 'No items found', description: 'Could not recognize items in your command.' });
-                }
-            } catch (error) {
-                console.error('Failed to process voice order', error);
-                toast({ variant: 'destructive', title: 'AI Error', description: 'Failed to process voice command.' });
-            } finally {
-                setIsProcessing(false);
-            }
-        };
-        recognitionRef.current = recognition;
-    }
 
   }, [initialMenuItems, toast]);
 
@@ -384,19 +336,6 @@ export default function POSPage() {
     handlePrint();
   }
 
-  const toggleListening = () => {
-    if (isListening || isProcessing) {
-        recognitionRef.current?.stop();
-    } else {
-        if (recognitionRef.current) {
-            recognitionRef.current.start();
-        } else {
-            toast({ variant: 'destructive', title: 'Not Supported', description: 'Speech recognition is not supported by your browser.' });
-        }
-    }
-  };
-
-
   const handleNewOrder = () => {
     resetCart();
     toast({
@@ -429,23 +368,10 @@ export default function POSPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full md:w-64"
             />
-            <Button onClick={toggleListening} variant={isListening ? 'destructive' : 'outline'} size="icon" disabled={isProcessing}>
-                {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
-                <span className="sr-only">Toggle Voice Command</span>
-            </Button>
         </div>
       </PageHeader>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 p-4 pt-0 overflow-hidden">
         <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
-         {isListening && (
-            <Alert className="border-primary text-primary">
-                <Mic className="h-4 w-4 !text-primary" />
-                <AlertTitle>Listening...</AlertTitle>
-                <AlertDescription>
-                    Please state your order now. For example: "Add two zinger burgers and one fries".
-                </AlertDescription>
-            </Alert>
-          )}
           <Card className="flex-1 flex flex-col overflow-hidden">
              <div className="p-2 border-b">
                 <div className="flex items-center gap-2">
@@ -686,3 +612,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
