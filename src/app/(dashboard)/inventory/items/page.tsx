@@ -59,6 +59,7 @@ export default function InventoryItemsPage() {
   const [itemName, setItemName] = useState('');
   const [itemStock, setItemStock] = useState(0);
   const [itemCapacity, setItemCapacity] = useState(0);
+  const [itemLowStockThreshold, setItemLowStockThreshold] = useState(0);
   const [itemUnit, setItemUnit] = useState<InventoryItem['unit']>('units');
   const [itemCategoryId, setItemCategoryId] = useState<string | undefined>('');
   
@@ -77,6 +78,7 @@ export default function InventoryItemsPage() {
                   name: itemName,
                   stock: itemStock,
                   capacity: itemCapacity,
+                  lowStockThreshold: itemLowStockThreshold,
                   unit: itemUnit,
                   categoryId: itemCategoryId,
                 }
@@ -89,6 +91,7 @@ export default function InventoryItemsPage() {
           name: itemName,
           stock: itemStock,
           capacity: itemCapacity,
+          lowStockThreshold: itemLowStockThreshold,
           unit: itemUnit,
           categoryId: itemCategoryId,
         };
@@ -107,6 +110,7 @@ export default function InventoryItemsPage() {
     setItemName('');
     setItemStock(0);
     setItemCapacity(100);
+    setItemLowStockThreshold(10);
     setItemUnit('units');
     setItemCategoryId('');
     setIsDialogOpen(true);
@@ -117,6 +121,7 @@ export default function InventoryItemsPage() {
     setItemName(item.name);
     setItemStock(item.stock);
     setItemCapacity(item.capacity);
+    setItemLowStockThreshold(item.lowStockThreshold || 0);
     setItemUnit(item.unit);
     setItemCategoryId(item.categoryId);
     setIsDialogOpen(true);
@@ -166,11 +171,12 @@ export default function InventoryItemsPage() {
                 let status: 'In Stock' | 'Low Stock' | 'Out of Stock' = 'In Stock';
                 const category = inventoryCategories.find(c => c.id === item.categoryId);
 
-                if (stockPercentage < 10) {
+                if (item.stock === 0) {
                   status = 'Out of Stock';
-                } else if (stockPercentage < 30) {
+                } else if (item.lowStockThreshold && item.stock < item.lowStockThreshold) {
                   status = 'Low Stock';
                 }
+
 
                 return (
                   <TableRow key={item.id}>
@@ -181,7 +187,7 @@ export default function InventoryItemsPage() {
                         className="h-3 [&>div]:bg-primary"
                       />
                     </TableCell>
-                    <TableCell>
+                     <TableCell>
                         {category ? <Badge variant="outline">{category.name}</Badge> : '-'}
                     </TableCell>
                     <TableCell>
@@ -199,6 +205,7 @@ export default function InventoryItemsPage() {
                     </TableCell>
                     <TableCell>
                       {item.stock} / {item.capacity} {item.unit}
+                      {item.lowStockThreshold ? <span className="text-xs text-muted-foreground"> (Alert @ {item.lowStockThreshold})</span> : ''}
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
@@ -300,6 +307,19 @@ export default function InventoryItemsPage() {
                 value={itemCapacity}
                 onChange={(e) => setItemCapacity(Number(e.target.value))}
                 className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="item-low-stock" className="text-right">
+                Low Stock Alert
+              </Label>
+              <Input
+                id="item-low-stock"
+                type="number"
+                value={itemLowStockThreshold}
+                onChange={(e) => setItemLowStockThreshold(Number(e.target.value))}
+                className="col-span-3"
+                placeholder="e.g., 10"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">

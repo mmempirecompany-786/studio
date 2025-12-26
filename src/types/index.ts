@@ -76,6 +76,7 @@ export type InventoryItem = {
   capacity: number;
   unit: "units" | "kg" | "liters";
   categoryId?: string;
+  lowStockThreshold?: number;
 };
 
 export type Table = {

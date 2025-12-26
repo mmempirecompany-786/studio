@@ -75,9 +75,9 @@ const initialMockCustomers: Customer[] = [
 ];
 
 const initialMockInventory: InventoryItem[] = [
-  { id: "INV-01", name: "Pizza Dough", stock: 50, capacity: 100, unit: "units" },
-  { id: "INV-02", name: "Tomato Sauce", stock: 40, capacity: 80, unit: "liters" },
-  { id: "INV-03", name: "Mozzarella Cheese", stock: 30, capacity: 60, unit: "kg" },
+  { id: "INV-01", name: "Pizza Dough", stock: 50, capacity: 100, unit: "units", lowStockThreshold: 20 },
+  { id: "INV-02", name: "Tomato Sauce", stock: 40, capacity: 80, unit: "liters", lowStockThreshold: 15 },
+  { id: "INV-03", name: "Mozzarella Cheese", stock: 30, capacity: 60, unit: "kg", lowStockThreshold: 10 },
 ];
 
 const initialMockTables: Table[] = [
