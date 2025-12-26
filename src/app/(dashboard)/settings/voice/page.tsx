@@ -76,7 +76,7 @@ type AlertConfig = {
 }
 
 export const defaultSettings = {
-    voice: 'achernar',
+    voice: 'algenib',
     language: 'en-US',
     autoPlay: false,
     repeatDelay: 10, // in seconds
