@@ -28,13 +28,11 @@ export default function PendingPaymentsPage() {
     const { toast } = useToast();
 
     const handleStatusChange = (orderId: string, newStatus: Order['paymentStatus']) => {
-        setOrders(prevOrders => {
-            const orderToUpdate = prevOrders.find(o => o.id === orderId);
-            if (orderToUpdate) {
-                orderToUpdate.paymentStatus = newStatus;
-            }
-            return [...prevOrders];
-        });
+        setOrders(prevOrders => 
+            prevOrders.map(o => 
+                o.id === orderId ? { ...o, paymentStatus: newStatus } : o
+            )
+        );
         
         toast({
             title: 'Payment Status Updated',
@@ -43,14 +41,11 @@ export default function PendingPaymentsPage() {
     };
 
     const handleCancelOrder = (orderId: string) => {
-        setOrders(prevOrders => {
-            const orderToUpdate = prevOrders.find(o => o.id === orderId);
-            if (orderToUpdate) {
-                orderToUpdate.paymentStatus = 'Cancelled';
-                orderToUpdate.status = 'Cancelled';
-            }
-            return [...prevOrders];
-        });
+        setOrders(prevOrders => 
+            prevOrders.map(o => 
+                o.id === orderId ? { ...o, paymentStatus: 'Cancelled', status: 'Cancelled' } : o
+            )
+        );
 
         toast({
             variant: 'destructive',
