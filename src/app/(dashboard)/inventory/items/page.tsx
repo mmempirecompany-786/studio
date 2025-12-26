@@ -153,8 +153,8 @@ export default function InventoryItemsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                <TableHead>Category</TableHead>
                 <TableHead className="w-[250px]">Stock Level</TableHead>
+                <TableHead>Category</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Current / Capacity</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -176,13 +176,13 @@ export default function InventoryItemsPage() {
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell>
                     <TableCell>
-                        {category ? <Badge variant="outline">{category.name}</Badge> : '-'}
-                    </TableCell>
-                    <TableCell>
                       <Progress
                         value={stockPercentage}
                         className="h-3 [&>div]:bg-primary"
                       />
+                    </TableCell>
+                    <TableCell>
+                        {category ? <Badge variant="outline">{category.name}</Badge> : '-'}
                     </TableCell>
                     <TableCell>
                       <span
