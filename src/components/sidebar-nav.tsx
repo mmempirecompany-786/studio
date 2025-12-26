@@ -91,7 +91,6 @@ export const navItems = [
     subItems: [
       { href: '/payments/pending', label: 'Pending Payments' },
       { href: '/payments/completed', label: 'Completed Payments' },
-      { href: '/invoice/create', label: 'Create Invoice' },
     ],
   },
   { href: '/reports', label: 'Summary Reports', icon: BarChart2 },
