@@ -118,7 +118,7 @@ function POSPageContent() {
   }, [currentOrderToken]);
 
   useEffect(() => {
-    if (tableIdFromQuery) {
+    if (isClient && tableIdFromQuery) {
         const table = tables.find(t => t.id === tableIdFromQuery);
         if (table) {
             setActiveOrderType('Dine In');
@@ -126,7 +126,7 @@ function POSPageContent() {
             setSelectedTable(table);
         }
     }
-  }, [tableIdFromQuery, tables]);
+  }, [tableIdFromQuery, tables, isClient]);
 
 
   const subtotal = useMemo(() => cart.reduce(
@@ -467,11 +467,11 @@ function POSPageContent() {
             
             <div className="p-2 border-b">
                 <div className="flex flex-wrap items-center gap-2">
-                    {activeOrderType === 'Dine In' && (
+                    {activeOrderType === 'Dine In' ? (
                         <>
                             <Dialog open={isAreaDialogOpen} onOpenChange={setIsAreaDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]">
+                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto">
                                         <Map className="mr-2 h-4 w-4" />
                                         {selectedArea || "Select Area"}
                                     </Button>
@@ -492,7 +492,7 @@ function POSPageContent() {
 
                             <Dialog open={isTableDialogOpen} onOpenChange={setIsTableDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-[180px]" disabled={!selectedArea}>
+                                    <Button variant="outline" className="w-auto flex-1 md:flex-none md:w-auto" disabled={!selectedArea}>
                                         <Armchair className="mr-2 h-4 w-4" />
                                         {selectedTable?.name || "Select Table"}
                                     </Button>
@@ -516,8 +516,7 @@ function POSPageContent() {
                                 </DialogContent>
                             </Dialog>
                         </>
-                    )}
-                    {activeOrderType === 'Take Away' && (
+                    ) : activeOrderType === 'Take Away' ? (
                          <div className="relative flex-1">
                             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
@@ -528,8 +527,7 @@ function POSPageContent() {
                                 className="pl-9"
                             />
                         </div>
-                    )}
-                    {activeOrderType === 'Delivery' && (
+                    ) : ( // Delivery
                         <div className="w-full grid md:grid-cols-3 gap-2">
                             <div className="relative flex-1">
                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -711,10 +709,10 @@ function POSPageContent() {
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-2 w-full">
-                <Button className="text-xs h-9" onClick={handleSaveOrder} disabled={cart.length === 0}>Save</Button>
-                <Button className="text-xs h-9" onClick={handlePlaceOrder} disabled={cart.length === 0}>Place Order</Button>
-                <Button className="text-xs h-9" onClick={handleOrderAndPrint} disabled={cart.length === 0}>Order &amp; Print Bill</Button>
-                <Button className="text-xs h-9" onClick={handlePrintBill} disabled={cart.length === 0}>Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handleSaveOrder}>Save</Button>
+                <Button className="text-xs h-9" onClick={handlePlaceOrder}>Place Order</Button>
+                <Button className="text-xs h-9" onClick={handleOrderAndPrint}>Order &amp; Print Bill</Button>
+                <Button className="text-xs h-9" onClick={handlePrintBill}>Print Bill</Button>
               </div>
             </CardFooter>
           </Card>

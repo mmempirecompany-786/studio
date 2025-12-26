@@ -118,6 +118,11 @@ export default function TablesPage() {
   const handleReorder = (tableId: string) => {
     router.push(`/pos?tableId=${tableId}`);
   };
+  
+  const getTableStatus = (tableId: string) => {
+    const hasActiveOrder = orders.some(o => o.tableId === tableId && o.status !== 'Delivered' && o.status !== 'Cancelled');
+    return hasActiveOrder ? 'Occupied' : 'Available';
+  }
 
   return (
     <>
@@ -153,8 +158,7 @@ export default function TablesPage() {
                 </TableHeader>
                 <TableBody>
                     {tables.map(table => {
-                        const hasActiveOrder = orders.some(o => o.tableId === table.id && o.status !== 'Delivered' && o.status !== 'Cancelled');
-                        const status: TableType['status'] = hasActiveOrder ? 'Occupied' : 'Available';
+                        const status = getTableStatus(table.id);
                         
                         return (
                         <TableRow key={table.id}>
