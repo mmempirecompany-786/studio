@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback }from 'react';
@@ -992,7 +993,7 @@ function KdsSettings() {
                 </Table>
             </CardContent>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>{editingKitchen ? 'Edit Kitchen' : 'Add New Kitchen'}</DialogTitle>
                         <DialogDescription>
