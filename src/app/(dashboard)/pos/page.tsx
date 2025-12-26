@@ -87,6 +87,7 @@ export default function POSPage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<OrderItem[]>([]);
+  const [currentOrderToken, setCurrentOrderToken] = useState(generateOrderToken());
   const [tax] = useState(10);
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<string | undefined>();
@@ -276,6 +277,16 @@ export default function POSPage() {
     );
   };
 
+  const resetCart = () => {
+    setCart([]);
+    setSelectedArea(undefined);
+    setSelectedTable(undefined);
+    setCustomerName('');
+    setCustomerNumber('');
+    setCustomerAddress('');
+    setCurrentOrderToken(generateOrderToken());
+  }
+
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
       toast({
@@ -290,7 +301,7 @@ export default function POSPage() {
 
     const newOrder: Order = {
         id: `ORD-${newOrderIdNumber}`,
-        token: generateOrderToken(),
+        token: currentOrderToken,
         customerName: customerName || 'N/A',
         items: cart,
         status: 'New',
@@ -308,16 +319,11 @@ export default function POSPage() {
     setOrders([newOrder, ...orders]);
     
     if (clearCart) {
-        setCart([]);
-        setSelectedArea(undefined);
-        setSelectedTable(undefined);
-        setCustomerName('');
-        setCustomerNumber('');
-        setCustomerAddress('');
+        resetCart();
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId, currentOrderToken]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -377,12 +383,7 @@ export default function POSPage() {
 
 
   const handleNewOrder = () => {
-    setCart([]);
-    setSelectedArea(undefined);
-    setSelectedTable(undefined);
-    setCustomerName('');
-    setCustomerNumber('');
-    setCustomerAddress('');
+    resetCart();
     toast({
       title: 'New Order Started',
       description: 'The cart has been cleared.',
@@ -391,12 +392,7 @@ export default function POSPage() {
 
   const handleOrderTypeChange = (type: string) => {
     setActiveOrderType(type);
-    setCart([]);
-    setSelectedArea(undefined);
-    setSelectedTable(undefined);
-    setCustomerName('');
-    setCustomerNumber('');
-    setCustomerAddress('');
+    resetCart();
   }
 
   const handleAreaChange = (area: string) => {
@@ -666,12 +662,8 @@ export default function POSPage() {
         </div>
       </div>
       <div className="hidden">
-        <OrderReceipt ref={receiptRef} cart={cart} tax={tax} total={grandTotal} subtotal={subtotal} />
+        <OrderReceipt ref={receiptRef} cart={cart} tax={tax} total={grandTotal} subtotal={subtotal} orderToken={currentOrderToken} />
       </div>
     </div>
   );
 }
-
-  
-
-    

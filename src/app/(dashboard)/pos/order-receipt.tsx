@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { OrderItem } from '@/types';
 
 interface OrderReceiptProps {
@@ -9,18 +9,26 @@ interface OrderReceiptProps {
   subtotal: number;
   tax: number;
   total: number;
+  orderToken?: string;
 }
 
 export const OrderReceipt = React.forwardRef<HTMLDivElement, OrderReceiptProps>(
-  ({ cart, subtotal, tax, total }, ref) => {
+  ({ cart, subtotal, tax, total, orderToken }, ref) => {
+    const [currentDate, setCurrentDate] = useState('');
+
+    useEffect(() => {
+        // Set date only on the client-side to avoid hydration mismatch
+        setCurrentDate(new Date().toLocaleString());
+    }, []);
+
     return (
       <div ref={ref} className="p-4 font-mono text-xs text-black bg-white">
         <div className="text-center mb-4">
           <h1 className="text-lg font-bold">AMPF Admin</h1>
           <p>123 Main St, Anytown, USA</p>
           <p>Tel: (123) 456-7890</p>
-          <p>Order: #{Math.floor(Math.random() * 10000)}</p>
-          <p>{new Date().toLocaleString()}</p>
+          <p>Order: #{orderToken || 'N/A'}</p>
+          <p>{currentDate}</p>
         </div>
         <hr className="border-dashed border-black my-2" />
         <table className="w-full">
