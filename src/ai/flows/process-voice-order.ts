@@ -4,7 +4,7 @@
  * identifies menu items, and structures the output as a shopping cart.
  */
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { menuItems as allMenuItems } from '@/lib/data';
 import type { MenuItem } from '@/types';
 

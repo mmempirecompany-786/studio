@@ -1,19 +1,24 @@
 
-import type { Metadata } from "next";
-import { Toaster } from "@/components/ui/toaster";
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { AppDataProvider } from "@/lib/app-data-provider";
+import { Toaster } from "@/components/ui/toaster";
+import DashboardLayout from './(dashboard)/layout';
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "AMPF Admin",
-  description: "Admin dashboard for AMPF.",
-};
+const AuthLayout = ({ children }: { children: React.ReactNode }) => (
+  <div className="bg-background">{children}</div>
+);
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isAuthPage = pathname.startsWith('/login');
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -27,12 +32,17 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
+        <title>FastFood Admin</title>
       </head>
       <body className="font-body antialiased">
         <AppDataProvider>
-            {children}
+          {isAuthPage ? (
+            <AuthLayout>{children}</AuthLayout>
+          ) : (
+            <DashboardLayout>{children}</DashboardLayout>
+          )}
+          <Toaster />
         </AppDataProvider>
-        <Toaster />
       </body>
     </html>
   );
