@@ -48,24 +48,22 @@ const processVoiceOrderFlow = ai.defineFlow(
   },
   async ({ command, menuItems }) => {
 
-    const menuItemsJson = JSON.stringify(
-        menuItems.map(item => ({id: item.id, name: item.name}))
-    );
+    const menuItemsText = menuItems.map(item => `ID: ${item.id}, Name: ${item.name}`).join('\n');
 
     const llmResponse = await ai.generate({
-      prompt: `You are a helpful assistant for a restaurant's Point of Sale system. Your task is to process a voice command from a staff member and identify the menu items and quantities they are requesting.
+      prompt: `You are an assistant for a restaurant's Point of Sale system. Your task is to parse a voice command and identify menu items and quantities.
 
-      Here is the list of available menu items in JSON format:
-      ${menuItemsJson}
+      Available Menu Items:
+      ${menuItemsText}
       
-      Here is the user's voice command:
+      User's voice command:
       "${command}"
       
-      Analyze the command and determine which items and quantities are being ordered. Match the items from the command to the provided menu items list. Be smart about partial matches (e.g., "zinger" should match "Zinger Burger").
+      Analyze the command and identify the items and quantities being ordered. Match the items from the command to the provided menu list. Be smart about partial matches (e.g., "zinger" should match "Zinger Burger").
 
-      Return a JSON object containing an "items" array, where each object has "menuItemId", "quantity", and "name".
-      
-      For example, if the command is "I need two chicken burgers and one large fries", and the menu contains items with IDs "bu-3" for "Chicken Burger" and "fr-1-l" for "Fries (L)", the output should be:
+      Return a JSON object with an "items" array. Each object in the array should have "menuItemId", "quantity", and "name".
+
+      Example: If the command is "I need two chicken burgers and one large fries", and the menu contains items with IDs "bu-3" for "Chicken Burger" and "fr-1-l" for "Fries (L)", the output must be:
       {
         "items": [
           { "menuItemId": "bu-3", "quantity": 2, "name": "Chicken Burger" },
