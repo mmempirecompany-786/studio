@@ -21,7 +21,7 @@ import { PageHeader } from "@/components/page-header";
 import type { Order } from "@/types";
 import { useAppData } from "@/lib/app-data";
 import { useToast } from "@/hooks/use-toast";
-import { Utensils, CheckCircle, Ship, BellRing, Check, Armchair, Clock, User, Fingerprint } from "lucide-react";
+import { Utensils, CheckCircle, Ship, BellRing, Check, Armchair, Clock, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 
