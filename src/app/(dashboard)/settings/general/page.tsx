@@ -244,37 +244,137 @@ function PrinterSettings() {
   );
 }
 
-function NotificationSettings() {
-    return (
-        <Card>
-          <CardHeader>
-            <CardTitle>Notification Preferences</CardTitle>
-            <CardDescription>
-              Choose which notifications you want to receive.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <h3 className="text-md font-medium">Order Alerts</h3>
-              <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className='space-y-0.5'>
-                      <Label htmlFor="new-order-email" className="font-medium">New Order Email</Label>
-                      <p className='text-sm text-muted-foreground'>Receive an email for every new order placed.</p>
-                  </div>
-                  <Switch id="new-order-email" defaultChecked />
-              </div>
-               <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className='space-y-0.5'>
-                      <Label htmlFor="low-stock-alert" className="font-medium">Low Stock Alert</Label>
-                      <p className='text-sm text-muted-foreground'>Get notified when inventory stock is running low.</p>
-                  </div>
-                  <Switch id="low-stock-alert" />
-              </div>
-            </div>
-            <Button>Save Preferences</Button>
-          </CardContent>
-        </Card>
-    );
+function NotificationPreferences() {
+  const { toast } = useToast();
+  const [prefs, setPrefs] = useState({
+    email: {
+      newOrder: true,
+      orderReady: false,
+      lowStock: true,
+      paymentConfirmation: true,
+    },
+    push: {
+      newOrder: true,
+      orderUpdate: true,
+    },
+  });
+
+  const handleToggle = (
+    type: 'email' | 'push',
+    key: keyof typeof prefs.email | keyof typeof prefs.push
+  ) => {
+    setPrefs((currentPrefs) => ({
+      ...currentPrefs,
+      [type]: {
+        ...currentPrefs[type],
+        [key]: !currentPrefs[type][key as keyof typeof currentPrefs[type]],
+      },
+    }));
+  };
+
+  const handleSaveChanges = () => {
+    toast({
+      title: 'Preferences Saved',
+      description: 'Your notification settings have been updated.',
+    });
+  };
+
+  const NotificationToggle = ({
+    id,
+    title,
+    description,
+    type,
+    checked,
+    onToggle,
+  }: {
+    id: string;
+    title: string;
+    description: string;
+    type: 'email' | 'push';
+    checked: boolean;
+    onToggle: () => void;
+  }) => (
+    <div className="flex items-center justify-between rounded-lg border p-4">
+      <div className="space-y-0.5">
+        <Label htmlFor={id} className="font-medium">
+          {title}
+        </Label>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onToggle} />
+    </div>
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Notification Preferences</CardTitle>
+        <CardDescription>
+          Choose which notifications you want to receive and how.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-8">
+        <div className="space-y-4">
+          <h3 className="text-md font-medium">Email Notifications</h3>
+          <NotificationToggle
+            id="email-new-order"
+            title="New Order"
+            description="Receive an email for every new order placed."
+            type="email"
+            checked={prefs.email.newOrder}
+            onToggle={() => handleToggle('email', 'newOrder')}
+          />
+          <NotificationToggle
+            id="email-order-ready"
+            title="Order Ready"
+            description="Notify when an order is ready for pickup."
+            type="email"
+            checked={prefs.email.orderReady}
+            onToggle={() => handleToggle('email', 'orderReady')}
+          />
+          <NotificationToggle
+            id="email-low-stock"
+            title="Low Stock Alert"
+            description="Get an alert when inventory stock is running low."
+            type="email"
+            checked={prefs.email.lowStock}
+            onToggle={() => handleToggle('email', 'lowStock')}
+          />
+          <NotificationToggle
+            id="email-payment-confirmation"
+            title="Payment Confirmation"
+            description="Send a receipt upon successful payment."
+            type="email"
+            checked={prefs.email.paymentConfirmation}
+            onToggle={() => handleToggle('email', 'paymentConfirmation')}
+          />
+        </div>
+        <Separator />
+        <div className="space-y-4">
+          <h3 className="text-md font-medium">Push Notifications</h3>
+          <NotificationToggle
+            id="push-new-order"
+            title="New Order"
+            description="Send a push notification for new orders."
+            type="push"
+            checked={prefs.push.newOrder}
+            onToggle={() => handleToggle('push', 'newOrder')}
+          />
+          <NotificationToggle
+            id="push-order-update"
+            title="Order Status Update"
+            description="Notify when an order's status changes."
+            type="push"
+            checked={prefs.push.orderUpdate}
+            onToggle={() => handleToggle('push', 'orderUpdate')}
+          />
+        </div>
+      </CardContent>
+      <CardFooter>
+        <Button onClick={handleSaveChanges}>Save Preferences</Button>
+      </CardFooter>
+    </Card>
+  );
 }
 
 function VoiceSettings() {
@@ -1346,7 +1446,7 @@ const settingsModules = [
   { key: 'general', label: 'General', component: GeneralSettings, icon: Settings },
   { key: 'email', label: 'Email', component: EmailSettings, icon: Mail },
   { key: 'printers', label: 'Printers', component: PrinterSettings, icon: Printer },
-  { key: 'notifications', label: 'Notifications', component: NotificationSettings, icon: Bell },
+  { key: 'notifications', label: 'Notifications', component: NotificationPreferences, icon: Bell },
   { key: 'voice', label: 'Voice', component: VoiceSettings, icon: Speaker },
   { key: 'order-types', label: 'Order Types', component: OrderTypesSettings, icon: ListOrdered },
   { key: 'invoice', label: 'Invoice', component: InvoiceSettings, icon: FileText },
