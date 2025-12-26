@@ -99,6 +99,7 @@ export default function POSPage() {
   const [isListening, setIsListening] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const [isClient, setIsClient] = useState(false);
 
   const currentUser = employees[0];
 
@@ -108,6 +109,9 @@ export default function POSPage() {
   });
   
   useEffect(() => {
+    // This ensures all code below only runs on the client
+    setIsClient(true);
+
     // Generate token only on the client-side
     setCurrentOrderToken(generateOrderToken());
   }, []);
@@ -183,10 +187,10 @@ export default function POSPage() {
             console.log('Voice command:', command);
             setIsProcessing(true);
             try {
-                const result = await processVoiceOrder({ command, menuItems });
+                const result = await processVoiceOrder({ command, menuItems: flattenedItems });
                 if (result && result.items.length > 0) {
                     result.items.forEach(item => {
-                        const menuItem = menuItems.find(mi => mi.id === item.menuItemId);
+                        const menuItem = flattenedItems.find(mi => mi.id === item.menuItemId);
                         if (menuItem) {
                             addToCart(menuItem, item.quantity);
                         }
@@ -205,7 +209,7 @@ export default function POSPage() {
         recognitionRef.current = recognition;
     }
 
-  }, [initialMenuItems, menuItems, toast]);
+  }, [initialMenuItems, toast]);
 
   const filteredMenuItems = menuItems.filter((item) => {
     const categoryMatch =
@@ -282,7 +286,7 @@ export default function POSPage() {
     );
   };
 
-  const resetCart = () => {
+  const resetCart = useCallback(() => {
     setCart([]);
     setSelectedArea(undefined);
     setSelectedTable(undefined);
@@ -290,7 +294,7 @@ export default function POSPage() {
     setCustomerNumber('');
     setCustomerAddress('');
     setCurrentOrderToken(generateOrderToken());
-  }
+  }, []);
 
   const placeOrder = useCallback((clearCart: boolean = true) => {
     if (cart.length === 0) {
@@ -328,7 +332,7 @@ export default function POSPage() {
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId, currentOrderToken]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId, currentOrderToken, resetCart]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -403,6 +407,10 @@ export default function POSPage() {
   const handleAreaChange = (area: string) => {
     setSelectedArea(area);
     setSelectedTable(undefined);
+  }
+
+  if (!isClient) {
+    return null; // or a loading spinner
   }
 
   return (
@@ -672,5 +680,7 @@ export default function POSPage() {
     </div>
   );
 }
+
+    
 
     
