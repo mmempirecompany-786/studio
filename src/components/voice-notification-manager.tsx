@@ -124,7 +124,7 @@ export function VoiceNotificationManager() {
     if (settings.order.newOrder.enabled) {
         const newOrders = orders.filter(o => !prevOrders.find(po => po.id === o.id));
         newOrders.forEach(order => {
-            const message = settings.order.newOrder.message.replace('{orderId}', order.id.split('-')[1]);
+            const message = settings.order.newOrder.message.replace('{orderId}', order.token);
             triggerToast(message);
         });
     }
@@ -144,7 +144,7 @@ export function VoiceNotificationManager() {
                 const prevMinutesDiff = (now - new Date(prevOrder.createdAt).getTime()) / (1000 * 60);
                 if(prevMinutesDiff < settings.overdueMinutes) {
                      const message = settings.order.overdueOrder.message
-                        .replace('{orderId}', order.id.split('-')[1])
+                        .replace('{orderId}', order.token)
                         .replace('{minutes}', String(settings.overdueMinutes));
                      triggerToast(message);
                 }
@@ -163,7 +163,7 @@ export function VoiceNotificationManager() {
                 // @ts-ignore
                 const alertConfig = settings.general[statusKey];
                 if (alertConfig && alertConfig.enabled) {
-                    const message = alertConfig.message.replace('{orderId}', order.id.split('-')[1]);
+                    const message = alertConfig.message.replace('{orderId}', order.token);
                     triggerToast(message);
                 }
             }
@@ -196,5 +196,3 @@ export function VoiceNotificationManager() {
 
   return <audio ref={audioRef} />;
 }
-
-    
