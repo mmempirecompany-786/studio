@@ -50,10 +50,10 @@ const textToSpeechFlow = ai.defineFlow(
     }),
   },
   async ({ text, voice }) => {
-    // Prevent TTS calls if API key is not set, to avoid quota errors on free tier.
+    // This check is now primarily a server-side safeguard.
+    // The main logic is handled client-side for better UX.
     if (!process.env.GEMINI_API_KEY) {
-      console.warn("Skipping TTS: GEMINI_API_KEY is not set.");
-      // Return empty media to avoid breaking the audio player.
+      console.warn("SERVER: Skipping TTS: GEMINI_API_KEY is not set.");
       return { media: 'data:audio/wav;base64,' };
     }
 

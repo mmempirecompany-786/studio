@@ -20,6 +20,7 @@ function usePrevious<T>(value: T) {
 }
 
 const audioCache = new Map<string, string>();
+const debounceTimeouts = new Map<string, NodeJS.Timeout>();
 
 export function VoiceNotificationManager() {
   const { orders } = useAppData();
@@ -37,7 +38,6 @@ export function VoiceNotificationManager() {
     if (storedSettings) {
       try {
         const parsed = JSON.parse(storedSettings);
-        // Deep merge to ensure all default keys exist
         setSettings(prev => ({
             ...defaultSettings,
             ...parsed,
@@ -50,24 +50,45 @@ export function VoiceNotificationManager() {
     }
   }, []);
   
-  const playAudio = async (text: string, voice: string, toastId: string) => {
+  const playAudio = async (text: string, voice: string, toastId: string, cacheKeyTemplate: string) => {
     if (repeatTimeoutRef.current) {
         clearTimeout(repeatTimeoutRef.current);
     }
+
+    // Client-side guard for API key
+    const hasApiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || (typeof window !== 'undefined' && (window as any).GEMINI_API_KEY);
+    if (!hasApiKey) {
+        console.warn("Skipping TTS: GEMINI_API_KEY is not set on the client.");
+        return;
+    }
+
     setIsLoadingAudio(toastId);
     try {
         let mediaUrl: string | undefined;
 
-        // Check cache first
-        const cacheKey = `${text}|${voice}`;
+        // Use the template as the cache key
+        const cacheKey = `${cacheKeyTemplate}|${voice}`;
         if (audioCache.has(cacheKey)) {
             mediaUrl = audioCache.get(cacheKey);
         } else {
-            const { media } = await textToSpeech(text, voice);
-            if (media) {
-                mediaUrl = media;
-                audioCache.set(cacheKey, media); // Save to cache
+            // Debounce API calls for the same template
+            if (debounceTimeouts.has(cacheKey)) {
+                clearTimeout(debounceTimeouts.get(cacheKey));
             }
+            const timeoutId = setTimeout(async () => {
+                const { media } = await textToSpeech(text, voice);
+                if (media) {
+                    mediaUrl = media;
+                    audioCache.set(cacheKey, media);
+                    if (audioRef.current && mediaUrl) {
+                        audioRef.current.src = mediaUrl;
+                        audioRef.current.play().catch(e => console.error("Audio play failed after fetch:", e));
+                    }
+                }
+                debounceTimeouts.delete(cacheKey);
+            }, 500); // 500ms debounce window
+            debounceTimeouts.set(cacheKey, timeoutId);
+            return; // Exit early, the debounced call will handle playback
         }
         
         if (mediaUrl && audioRef.current) {
@@ -83,7 +104,10 @@ export function VoiceNotificationManager() {
     } catch (error) {
         console.error("Failed to play audio:", error);
     } finally {
-        setIsLoadingAudio(null);
+        // Only stop loading if not debouncing
+        if (!debounceTimeouts.has(`${cacheKeyTemplate}|${voice}`)) {
+            setIsLoadingAudio(null);
+        }
     }
   };
   
@@ -108,23 +132,23 @@ export function VoiceNotificationManager() {
     };
   }, [settings.repeatDelay]);
 
-  const triggerToast = (message: string) => {
+  const triggerToast = (message: string, template: string) => {
     const toastId = `voice-toast-${Date.now()}`;
     
     if (settings.autoPlay) {
-      playAudio(message, settings.voice, toastId);
+      playAudio(message, settings.voice, toastId, template);
     }
 
     toast({
         id: toastId,
         title: "Voice Notification",
         description: message,
-        duration: 10000, // 10 seconds
+        duration: 10000,
         action: (
             <Button
               variant="outline"
               size="sm"
-              onClick={() => playAudio(message, settings.voice, toastId)}
+              onClick={() => playAudio(message, settings.voice, toastId, template)}
               disabled={isLoadingAudio === toastId}
             >
               {isLoadingAudio === toastId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
@@ -140,8 +164,9 @@ export function VoiceNotificationManager() {
     if (settings.order.newOrder.enabled) {
         const newOrders = orders.filter(o => !prevOrders.find(po => po.id === o.id));
         newOrders.forEach(order => {
-            const message = settings.order.newOrder.message.replace('{orderId}', order.token);
-            triggerToast(message);
+            const messageTemplate = settings.order.newOrder.message;
+            const finalMessage = messageTemplate.replace('{orderId}', order.token);
+            triggerToast(finalMessage, messageTemplate);
         });
     }
 
@@ -157,10 +182,11 @@ export function VoiceNotificationManager() {
             if (prevOrder) {
                 const prevSecondsDiff = (now - new Date(prevOrder.createdAt).getTime()) / 1000;
                 if(prevSecondsDiff < settings.overdueSeconds) {
-                     const message = settings.order.overdueOrder.message
+                     const messageTemplate = settings.order.overdueOrder.message;
+                     const finalMessage = messageTemplate
                         .replace('{orderId}', order.token)
-                        .replace('{minutes}', String(Math.floor(settings.overdueSeconds / 60))); // Keep message in minutes for simplicity
-                     triggerToast(message);
+                        .replace('{minutes}', String(Math.floor(secondsDiff / 60)));
+                     triggerToast(finalMessage, messageTemplate);
                 }
             }
           }
@@ -176,8 +202,9 @@ export function VoiceNotificationManager() {
                 // @ts-ignore
                 const alertConfig = settings.general[statusKey];
                 if (alertConfig && alertConfig.enabled) {
-                    const message = alertConfig.message.replace('{orderId}', order.token);
-                    triggerToast(message);
+                    const messageTemplate = alertConfig.message;
+                    const finalMessage = messageTemplate.replace('{orderId}', order.token);
+                    triggerToast(finalMessage, messageTemplate);
                 }
             }
         }
@@ -194,7 +221,7 @@ export function VoiceNotificationManager() {
             if (order.status === 'New' || order.status === 'In Progress') {
                 const orderTime = new Date(order.createdAt).getTime();
                 const now = new Date().getTime();
-                const secondsDiff = (now - orderTime) / 1000;
+                // This is just to trigger re-evaluation in the main effect
             }
         });
     }, 60 * 1000);
