@@ -90,7 +90,7 @@ export default function PendingPaymentsPage() {
                     {unpaidOrders.length > 0 ? (
                         unpaidOrders.map(order => (
                             <TableRow key={order.id}>
-                                <TableCell className="font-medium">{order.id.split('-')[1]}</TableCell>
+                                <TableCell className="font-medium">{order.orderId}</TableCell>
                                 <TableCell>{order.customerName}</TableCell>
                                 <TableCell>{order.employeeName}</TableCell>
                                 <TableCell>${order.total.toFixed(2)}</TableCell>
@@ -123,3 +123,5 @@ export default function PendingPaymentsPage() {
     </>
   );
 }
+
+  

@@ -80,7 +80,7 @@ const generateOrderToken = () => {
 };
 
 export default function POSPage() {
-  const { initialMenuItems, tables, employees, orders, setOrders } = useAppData();
+  const { initialMenuItems, tables, employees, orders, setOrders, getNextOrderId } = useAppData();
   const [activeOrderType, setActiveOrderType] = useState('Dine In');
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -239,8 +239,10 @@ export default function POSPage() {
       });
       return null;
     }
+    const newOrderId = getNextOrderId();
+
     const newOrder: Order = {
-        id: `ORD-${Date.now()}`,
+        id: `ORD-${newOrderId}`,
         token: generateOrderToken(),
         customerName: customerName || 'N/A',
         items: cart,
@@ -253,6 +255,7 @@ export default function POSPage() {
         employeeId: currentUser.id,
         employeeName: currentUser.name,
         employeeRole: currentUser.role,
+        orderId: newOrderId.toString()
     };
 
     setOrders([newOrder, ...orders]);
@@ -267,7 +270,7 @@ export default function POSPage() {
     }
 
     return newOrder;
-  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast]);
+  }, [cart, grandTotal, activeOrderType, selectedTable, currentUser, orders, setOrders, customerName, toast, getNextOrderId]);
 
   const handleSaveOrder = () => {
     const newOrder = placeOrder(false); // don't clear cart
@@ -596,3 +599,5 @@ export default function POSPage() {
     </div>
   );
 }
+
+  

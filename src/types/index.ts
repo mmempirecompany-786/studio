@@ -33,6 +33,7 @@ export type OrderItem = {
 
 export type Order = {
   id: string;
+  orderId?: string;
   token: string;
   customerName: string;
   items: OrderItem[];
@@ -135,3 +136,5 @@ export type AttendanceRecord = {
   status: 'Clocked In' | 'Clocked Out';
   method: 'Biometric' | 'Fingerprint';
 };
+
+  

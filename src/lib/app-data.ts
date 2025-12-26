@@ -65,8 +65,8 @@ const initialMockEmployees: Employee[] = [
 ];
 
 const initialMockOrders: Order[] = [
-  { id: "ORD-001", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: initialMockMenuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: initialMockMenuItems[3], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 520, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
-  { id: "ORD-002", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: initialMockMenuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 520, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
+  { id: "ORD-001", orderId: "1", token: "ABT45E", customerName: "John Doe", items: [{ menuItem: initialMockMenuItems[0], quantity: 1, note: "extra spicy" }, { menuItem: initialMockMenuItems[3], quantity: 1 }], status: "In Progress", createdAt: new Date(), total: 520, tableId: 'T-02', paymentStatus: 'Unpaid', orderType: 'Dine In', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
+  { id: "ORD-002", orderId: "2", token: "G3R2G2", customerName: "Jane Smith", items: [{ menuItem: initialMockMenuItems[1], quantity: 2 }], status: "New", createdAt: new Date(), total: 520, paymentStatus: 'Unpaid', orderType: 'Take Away', employeeId: "EMP-03", employeeName: "Charlie Brown", employeeRole: "Cashier" },
 ];
 
 const initialMockCustomers: Customer[] = [
@@ -147,6 +147,8 @@ type AppData = {
     floors: Floor[];
     kitchens: Kitchen[];
     modifierGroups: ModifierGroup[];
+    lastOrderDate: string;
+    dailyOrderCount: number;
 };
 
 const getInitialData = (): AppData => {
@@ -164,6 +166,8 @@ const getInitialData = (): AppData => {
       floors: initialMockFloors,
       kitchens: initialMockKitchens,
       modifierGroups: initialMockModifierGroups,
+      lastOrderDate: new Date().toISOString().split('T')[0],
+      dailyOrderCount: 0,
     };
   }
 
@@ -190,6 +194,8 @@ const getInitialData = (): AppData => {
         floors: initialMockFloors,
         kitchens: initialMockKitchens,
         modifierGroups: initialMockModifierGroups,
+        lastOrderDate: new Date().toISOString().split('T')[0],
+        dailyOrderCount: 0,
         ...parsedData // saved data overrides defaults
       };
     } catch (e) {
@@ -211,6 +217,8 @@ const getInitialData = (): AppData => {
     floors: initialMockFloors,
     kitchens: initialMockKitchens,
     modifierGroups: initialMockModifierGroups,
+    lastOrderDate: new Date().toISOString().split('T')[0],
+    dailyOrderCount: 0,
   };
 };
 
@@ -246,13 +254,37 @@ export function useAppData() {
   const [floors, setFloorsState] = useState<Floor[]>(() => isClient ? getInitialData().floors : initialMockFloors);
   const [kitchens, setKitchensState] = useState<Kitchen[]>(() => isClient ? getInitialData().kitchens : initialMockKitchens);
   const [modifierGroups, setModifierGroupsState] = useState<ModifierGroup[]>(() => isClient ? getInitialData().modifierGroups : initialMockModifierGroups);
-
+  const [lastOrderDate, setLastOrderDateState] = useState<string>(() => isClient ? getInitialData().lastOrderDate : new Date().toISOString().split('T')[0]);
+  const [dailyOrderCount, setDailyOrderCountState] = useState<number>(() => isClient ? getInitialData().dailyOrderCount : 0);
 
   const saveData = useCallback((data: AppData) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(APP_DATA_KEY, JSON.stringify(data));
     }
   }, []);
+
+  const getNextOrderId = useCallback(() => {
+    const today = new Date().toISOString().split('T')[0];
+    let nextId;
+
+    if (today === lastOrderDate) {
+        nextId = dailyOrderCount + 1;
+    } else {
+        nextId = 1;
+    }
+    
+    setDailyOrderCountState(nextId);
+    setLastOrderDateState(today);
+    
+    // Persist immediately
+     if (isClient) {
+        const fullData = getInitialData();
+        const updatedData = { ...fullData, dailyOrderCount: nextId, lastOrderDate: today };
+        saveData(updatedData);
+    }
+
+    return nextId;
+  }, [dailyOrderCount, lastOrderDate, isClient, saveData]);
 
   const createSetter = <T,>(
       setState: React.Dispatch<React.SetStateAction<T>>,
@@ -287,6 +319,8 @@ export function useAppData() {
         setFloorsState(data.floors);
         setKitchensState(data.kitchens);
         setModifierGroupsState(data.modifierGroups);
+        setLastOrderDateState(data.lastOrderDate);
+        setDailyOrderCountState(data.dailyOrderCount);
     }
   }, [isClient]);
 
@@ -304,8 +338,8 @@ export function useAppData() {
     floors, setFloors: createSetter(setFloorsState, 'floors'),
     kitchens, setKitchens: createSetter(setKitchensState, 'kitchens'),
     modifierGroups, setModifierGroups: createSetter(setModifierGroupsState, 'modifierGroups'),
-    salesData: initialMockSalesData
+    getNextOrderId,
   };
 }
 
-    
+  

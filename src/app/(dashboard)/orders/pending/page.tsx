@@ -46,7 +46,6 @@ const tableData = pendingOrders.map(order => {
     const tableInfo = tables.find(t => t.id === order.tableId);
     return {
         ...order,
-        orderId: order.id.split('-')[1],
         type: order.orderType,
         floor: tableInfo?.area ?? '-',
         table: tableInfo?.name ?? '-',
@@ -161,3 +160,5 @@ export default function PendingOrdersPage() {
     </>
   );
 }
+
+  
