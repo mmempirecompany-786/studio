@@ -27,7 +27,7 @@ export function VoiceNotificationManager() {
   const [isClient, setIsClient] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const repeatCountRef = useRef(0);
+  const repeatTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -49,19 +49,19 @@ export function VoiceNotificationManager() {
   }, []);
   
   const playAudio = async (text: string, voice: string, toastId: string) => {
+    if (repeatTimeoutRef.current) {
+        clearTimeout(repeatTimeoutRef.current);
+    }
     setIsLoadingAudio(toastId);
     try {
         const { media } = await textToSpeech(text, voice);
         if (media && audioRef.current) {
             audioRef.current.src = media;
-            repeatCountRef.current = settings.repeatCount;
-
+            
             const playPromise = audioRef.current.play();
             if (playPromise !== undefined) {
               playPromise.catch(error => {
                 console.error("Audio play failed:", error);
-                // In some browsers, autoplay is blocked. The user might need to interact first.
-                // The manual play button in the toast serves as a fallback.
               });
             }
         }
@@ -72,28 +72,30 @@ export function VoiceNotificationManager() {
     }
   };
   
-  // Effect to handle audio repetition
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     const handleAudioEnd = () => {
-      if (repeatCountRef.current > 1) {
-        repeatCountRef.current -= 1;
-        audio.play();
+      if (settings.repeatDelay > 0) {
+        repeatTimeoutRef.current = setTimeout(() => {
+          audio.play();
+        }, settings.repeatDelay * 1000);
       }
     };
 
     audio.addEventListener('ended', handleAudioEnd);
     return () => {
       audio.removeEventListener('ended', handleAudioEnd);
+      if (repeatTimeoutRef.current) {
+        clearTimeout(repeatTimeoutRef.current);
+      }
     };
-  }, []);
+  }, [settings.repeatDelay]);
 
   const triggerToast = (message: string) => {
     const toastId = `voice-toast-${Date.now()}`;
     
-    // Auto-play if enabled
     if (settings.autoPlay) {
       playAudio(message, settings.voice, toastId);
     }
@@ -120,7 +122,6 @@ export function VoiceNotificationManager() {
   useEffect(() => {
     if (!isClient || !prevOrders || !orders) return;
 
-    // Check for new orders
     if (settings.order.newOrder.enabled) {
         const newOrders = orders.filter(o => !prevOrders.find(po => po.id === o.id));
         newOrders.forEach(order => {
@@ -129,23 +130,21 @@ export function VoiceNotificationManager() {
         });
     }
 
-    // Check for overdue orders
     if (settings.order.overdueOrder.enabled) {
       orders.forEach(order => {
         if (order.status === 'New' || order.status === 'In Progress') {
           const orderTime = new Date(order.createdAt).getTime();
           const now = new Date().getTime();
-          const minutesDiff = (now - orderTime) / (1000 * 60);
+          const secondsDiff = (now - orderTime) / 1000;
 
-          if (minutesDiff >= settings.overdueMinutes) {
+          if (secondsDiff >= settings.overdueSeconds) {
             const prevOrder = prevOrders.find(po => po.id === order.id);
-            // Check if it just became overdue
             if (prevOrder) {
-                const prevMinutesDiff = (now - new Date(prevOrder.createdAt).getTime()) / (1000 * 60);
-                if(prevMinutesDiff < settings.overdueMinutes) {
+                const prevSecondsDiff = (now - new Date(prevOrder.createdAt).getTime()) / 1000;
+                if(prevSecondsDiff < settings.overdueSeconds) {
                      const message = settings.order.overdueOrder.message
                         .replace('{orderId}', order.token)
-                        .replace('{minutes}', String(settings.overdueMinutes));
+                        .replace('{minutes}', String(Math.floor(settings.overdueSeconds / 60))); // Keep message in minutes for simplicity
                      triggerToast(message);
                 }
             }
@@ -154,7 +153,6 @@ export function VoiceNotificationManager() {
       });
     }
     
-    // Check for other status changes
     orders.forEach(order => {
         const prevOrder = prevOrders.find(po => po.id === order.id);
         if (prevOrder && prevOrder.status !== order.status) {
@@ -172,7 +170,6 @@ export function VoiceNotificationManager() {
 
   }, [orders, prevOrders, settings, isClient]);
 
-  // Interval check for overdue orders (in case orders don't update but time passes)
   useEffect(() => {
     if (!isClient || !settings.order.overdueOrder.enabled) return;
 
@@ -181,14 +178,10 @@ export function VoiceNotificationManager() {
             if (order.status === 'New' || order.status === 'In Progress') {
                 const orderTime = new Date(order.createdAt).getTime();
                 const now = new Date().getTime();
-                const minutesDiff = (now - orderTime) / (1000 * 60);
-
-                // This logic is tricky to prevent spamming. We'd need to track which orders have been announced as overdue.
-                // For simplicity, we will rely on the order state change check for now.
-                // A more robust solution would involve a separate state for tracking announced overdue orders.
+                const secondsDiff = (now - orderTime) / 1000;
             }
         });
-    }, 60 * 1000); // Check every minute
+    }, 60 * 1000);
 
     return () => clearInterval(interval);
   }, [orders, settings, isClient]);

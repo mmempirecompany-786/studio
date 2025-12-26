@@ -79,8 +79,8 @@ export const defaultSettings = {
     voice: 'achernar',
     language: 'en-US',
     autoPlay: false,
-    repeatCount: 1,
-    overdueMinutes: 1,
+    repeatDelay: 10, // in seconds
+    overdueSeconds: 60,
     order: {
         newOrder: { enabled: true, message: 'New order, number {orderId}' },
         overdueOrder: { enabled: true, message: 'Warning: Order number {orderId} is overdue by {minutes} minutes.' },
@@ -105,12 +105,12 @@ export default function VoiceSettingsPage() {
   const { toast } = useToast();
 
   const handleSettingChange = useCallback((
-    category: 'order' | 'general' | 'voice' | 'language' | 'overdueMinutes' | 'autoPlay' | 'repeatCount',
+    category: 'order' | 'general' | 'voice' | 'language' | 'overdueSeconds' | 'autoPlay' | 'repeatDelay',
     key: string,
     field: 'enabled' | 'message' | 'value',
     value: boolean | string | number
 ) => {
-    if (['voice', 'language', 'overdueMinutes', 'autoPlay', 'repeatCount'].includes(category)) {
+    if (['voice', 'language', 'overdueSeconds', 'autoPlay', 'repeatDelay'].includes(category)) {
         // @ts-ignore
         setSettings(prev => ({ ...prev, [category]: value }));
         return;
@@ -220,16 +220,16 @@ export default function VoiceSettingsPage() {
                 />
               </div>
                <div className="space-y-2">
-                    <Label htmlFor="repeat-count">Repeat Count</Label>
+                    <Label htmlFor="repeat-delay">Repeat Delay (seconds)</Label>
                     <Input
-                        id="repeat-count"
+                        id="repeat-delay"
                         type="number"
-                        value={settings.repeatCount}
-                        onChange={(e) => handleSettingChange('repeatCount', '', 'value', parseInt(e.target.value) || 1)}
+                        value={settings.repeatDelay}
+                        onChange={(e) => handleSettingChange('repeatDelay', '', 'value', parseInt(e.target.value, 10) || 0)}
                         className="max-w-xs"
                     />
                     <p className="text-sm text-muted-foreground">
-                        Number of times to repeat the voice alert.
+                        Time in seconds to wait before repeating the voice alert. 0 for no repeat.
                     </p>
                 </div>
             </div>
@@ -282,13 +282,13 @@ export default function VoiceSettingsPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="overdue-time">Overdue Time (minutes)</Label>
+              <Label htmlFor="overdue-time">Overdue Time (seconds)</Label>
               <Input
                 id="overdue-time"
                 type="number"
-                value={settings.overdueMinutes}
-                onChange={(e) => handleSettingChange('overdueMinutes', '', 'value', parseInt(e.target.value) || 1)}
-                placeholder="e.g., 5"
+                value={settings.overdueSeconds}
+                onChange={(e) => handleSettingChange('overdueSeconds', '', 'value', parseInt(e.target.value, 10) || 1)}
+                placeholder="e.g., 60"
                 className="max-w-xs"
               />
                <p className="text-sm text-muted-foreground">
