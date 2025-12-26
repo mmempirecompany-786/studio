@@ -486,11 +486,30 @@ function VoiceSettings() {
 }
 
 function OrderTypesSettings() {
-    const orderTypes = [
-        { id: '1', name: 'Dine-In', description: 'For customers dining in the restaurant.' },
-        { id: '2', name: 'Takeaway', description: 'For customers picking up their orders.' },
-        { id: '3', name: 'Delivery', description: 'For orders delivered to the customer.' },
-    ];
+    const { toast } = useToast();
+    const [orderTypes, setOrderTypes] = useState([
+        { id: '1', name: 'Dine-In', description: 'For customers dining in the restaurant.', enabled: true },
+        { id: '2', name: 'Takeaway', description: 'For customers picking up their orders.', enabled: true },
+        { id: '3', name: 'Delivery', description: 'For orders delivered to the customer.', enabled: true },
+    ]);
+
+    const handleToggle = (id: string) => {
+        setOrderTypes(currentTypes =>
+            currentTypes.map(type =>
+                type.id === id ? { ...type, enabled: !type.enabled } : type
+            )
+        );
+    };
+
+    const handleSaveChanges = () => {
+        // In a real app, you would save this to a backend.
+        // For now, we'll just show a toast notification.
+        toast({
+            title: "Order Types Saved",
+            description: "Your order type settings have been updated.",
+        });
+    };
+
     return (
         <Card>
             <CardHeader>
@@ -505,7 +524,7 @@ function OrderTypesSettings() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Description</TableHead>
-                            <TableHead><span className="sr-only">Actions</span></TableHead>
+                            <TableHead className="text-right">Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -513,26 +532,21 @@ function OrderTypesSettings() {
                             <TableRow key={type.id}>
                                 <TableCell className="font-medium">{type.name}</TableCell>
                                 <TableCell className="text-muted-foreground">{type.description}</TableCell>
-                                <TableCell className='text-right'>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button size="icon" variant="ghost">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Toggle menu</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                                            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                <TableCell className="text-right">
+                                    <Switch
+                                        checked={type.enabled}
+                                        onCheckedChange={() => handleToggle(type.id)}
+                                        aria-label={`Toggle ${type.name}`}
+                                    />
                                 </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
             </CardContent>
+            <CardFooter>
+                <Button onClick={handleSaveChanges}>Save Changes</Button>
+            </CardFooter>
         </Card>
     );
 }
@@ -1074,92 +1088,6 @@ function PaymentGatewaySettings() {
     );
 }
 
-function PopupsSettings() {
-    const POPUP_SETTINGS_KEY = 'popup-settings';
-
-    type PopupSettings = {
-        enabled: boolean;
-        content: string;
-    };
-    
-    const [settings, setSettings] = useState<PopupSettings>({
-        enabled: false,
-        content: '',
-    });
-    const { toast } = useToast();
-    
-    useEffect(() => {
-        try {
-        const savedSettings = localStorage.getItem(POPUP_SETTINGS_KEY);
-        if (savedSettings) {
-            setSettings(JSON.parse(savedSettings));
-        }
-        } catch (error) {
-        console.error('Failed to load popup settings from local storage', error);
-        }
-    }, []);
-
-    const handleSave = () => {
-        try {
-        localStorage.setItem(POPUP_SETTINGS_KEY, JSON.stringify(settings));
-        toast({
-            title: 'Popup Settings Saved',
-            description: 'Your promotional popup settings have been updated.',
-        });
-        } catch (error) {
-        console.error('Failed to save popup settings to local storage', error);
-        toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'Could not save your settings.',
-        });
-        }
-    };
-
-    const handleEnabledChange = (enabled: boolean) => {
-        setSettings((prev) => ({ ...prev, enabled }));
-    };
-
-    const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        setSettings((prev) => ({ ...prev, content: e.target.value }));
-    };
-
-    return (
-        <Card>
-            <CardHeader>
-            <CardTitle>Promotional Popup</CardTitle>
-            <CardDescription>
-                Create and manage popups for your customers.
-            </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-            <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className='space-y-0.5'>
-                        <Label htmlFor="enable-popup" className="font-medium">Enable Promotional Popup</Label>
-                        <p className='text-sm text-muted-foreground'>Show a promotional popup to visitors.</p>
-                    </div>
-                    <Switch
-                    id="enable-popup"
-                    checked={settings.enabled}
-                    onCheckedChange={handleEnabledChange}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="popup-content">Popup Content</Label>
-                    <Textarea
-                    id="popup-content"
-                    placeholder="Enter popup content (Markdown supported)."
-                    rows={6}
-                    value={settings.content}
-                    onChange={handleContentChange}
-                    />
-                </div>
-            <Button onClick={handleSave}>Save Popup Settings</Button>
-            </CardContent>
-        </Card>
-    );
-}
-
 function SecuritySettings() {
     return (
         <Card>
@@ -1196,8 +1124,7 @@ const settingsModules = [
   { key: 'voice', label: 'Voice', component: VoiceSettings, icon: Speaker },
   { key: 'order-types', label: 'Order Types', component: OrderTypesSettings, icon: ListOrdered },
   { key: 'invoice', label: 'Invoice', component: InvoiceSettings, icon: FileText },
-  { key: 'payment-gateways', label: 'Payment Gateways', component: CreditCard, icon: CreditCard },
-  { key: 'popups', label: 'Popups', component: PopupsSettings, icon: MessageSquare },
+  { key: 'payment-gateways', label: 'Payment Gateways', component: PaymentGatewaySettings, icon: CreditCard },
   { key: 'security', label: 'Security', component: SecuritySettings, icon: Lock },
   { key: 'kds', label: 'KDS', component: KdsSettings, icon: CookingPot },
 ];
