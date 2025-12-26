@@ -133,7 +133,7 @@ export const navItems = [
         { href: '/settings/kds', label: 'KDS Management'},
     ]
   },
-   { href: '/landing', label: 'Landing Page', icon: LayoutTemplate },
+   { href: '/landing', label: 'Landing Page', icon: LayoutTemplate, target: '_blank' },
 ];
 
 export function SidebarNav() {
@@ -225,7 +225,7 @@ export function SidebarNav() {
               isActive={isLinkActive(item.href)}
               tooltip={item.label}
             >
-              <Link href={item.href}>
+              <Link href={item.href} target={item.target}>
                 <item.icon />
                 <span>{item.label}</span>
               </Link>
