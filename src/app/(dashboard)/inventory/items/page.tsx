@@ -49,9 +49,10 @@ import { PageHeader } from '@/components/page-header';
 import type { InventoryItem } from '@/types';
 import { AISuggestionSheet } from '../ai-suggestion-sheet';
 import { useAppData } from '@/lib/app-data';
+import { Badge } from '@/components/ui/badge';
 
 export default function InventoryItemsPage() {
-  const { inventory, setInventory, inventoryUnits } = useAppData();
+  const { inventory, setInventory, inventoryUnits, inventoryCategories } = useAppData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
 
@@ -59,6 +60,7 @@ export default function InventoryItemsPage() {
   const [itemStock, setItemStock] = useState(0);
   const [itemCapacity, setItemCapacity] = useState(0);
   const [itemUnit, setItemUnit] = useState<InventoryItem['unit']>('units');
+  const [itemCategoryId, setItemCategoryId] = useState<string | undefined>('');
   
   const units = inventoryUnits.map(u => u.abbreviation as InventoryItem['unit']).concat(['units', 'kg', 'liters']);
   const uniqueUnits = [...new Set(units)];
@@ -76,6 +78,7 @@ export default function InventoryItemsPage() {
                   stock: itemStock,
                   capacity: itemCapacity,
                   unit: itemUnit,
+                  categoryId: itemCategoryId,
                 }
               : i
           )
@@ -87,6 +90,7 @@ export default function InventoryItemsPage() {
           stock: itemStock,
           capacity: itemCapacity,
           unit: itemUnit,
+          categoryId: itemCategoryId,
         };
         setInventory([...inventory, newItem]);
       }
@@ -104,6 +108,7 @@ export default function InventoryItemsPage() {
     setItemStock(0);
     setItemCapacity(100);
     setItemUnit('units');
+    setItemCategoryId('');
     setIsDialogOpen(true);
   };
 
@@ -113,6 +118,7 @@ export default function InventoryItemsPage() {
     setItemStock(item.stock);
     setItemCapacity(item.capacity);
     setItemUnit(item.unit);
+    setItemCategoryId(item.categoryId);
     setIsDialogOpen(true);
   };
 
@@ -147,7 +153,8 @@ export default function InventoryItemsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Item Name</TableHead>
-                <TableHead className="w-[300px]">Stock Level</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead className="w-[250px]">Stock Level</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Current / Capacity</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -157,6 +164,7 @@ export default function InventoryItemsPage() {
               {inventory.map((item) => {
                 const stockPercentage = (item.stock / item.capacity) * 100;
                 let status: 'In Stock' | 'Low Stock' | 'Out of Stock' = 'In Stock';
+                const category = inventoryCategories.find(c => c.id === item.categoryId);
 
                 if (stockPercentage < 10) {
                   status = 'Out of Stock';
@@ -167,6 +175,9 @@ export default function InventoryItemsPage() {
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell>
+                        {category ? <Badge variant="outline">{category.name}</Badge> : '-'}
+                    </TableCell>
                     <TableCell>
                       <Progress
                         value={stockPercentage}
@@ -246,6 +257,26 @@ export default function InventoryItemsPage() {
                 className="col-span-3"
                 placeholder="e.g., Flour"
               />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="item-category" className="text-right">
+                Category
+              </Label>
+              <Select
+                value={itemCategoryId}
+                onValueChange={(value) => setItemCategoryId(value)}
+              >
+                <SelectTrigger id="item-category" className="col-span-3">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {inventoryCategories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="item-stock" className="text-right">
