@@ -39,6 +39,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { voices, defaultSettings, generalAlerts } from '@/app/(dashboard)/settings/voice/page';
 import { ArrowDownLeft, ArrowUpRight, DollarSign, MinusCircle } from 'lucide-react';
 import { OrderDate } from '../../orders/pending/order-date';
+import { Badge } from '@/components/ui/badge';
 
 
 // --- Re-usable Components for settings sections ---
@@ -57,18 +58,23 @@ function GeneralSettings() {
       const reader = new FileReader();
       reader.onloadend = () => {
         handleValueChange('logoUrl', reader.result as string);
+        toast({
+            title: "Settings Saved",
+            description: "Your general settings have been successfully updated.",
+        });
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSaveChanges = () => {
-    // The state is already updated on change, so this button primarily gives user feedback.
+  const handleSettingChange = (key: keyof typeof generalSettings, value: any) => {
+    setGeneralSettings(prev => ({ ...prev, [key]: value }));
     toast({
         title: "Settings Saved",
         description: "Your general settings have been successfully updated.",
     });
-  };
+  }
+
 
   if (!generalSettings) {
     return <div>Loading settings...</div>;
@@ -103,21 +109,20 @@ function GeneralSettings() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-name">Restaurant Name</Label>
-          <Input id="restaurant-name" placeholder="Your restaurant's name" value={generalSettings.restaurantName} onChange={(e) => handleValueChange('restaurantName', e.target.value)} />
+          <Input id="restaurant-name" placeholder="Your restaurant's name" value={generalSettings.restaurantName} onBlur={(e) => handleSettingChange('restaurantName', e.target.value)} onChange={(e) => handleValueChange('restaurantName', e.target.value)}/>
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-address">Address</Label>
-          <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={generalSettings.address} onChange={(e) => handleValueChange('address', e.target.value)} />
+          <Input id="restaurant-address" placeholder="e.g. 123 Main St, Anytown, USA" value={generalSettings.address} onBlur={(e) => handleSettingChange('address', e.target.value)} onChange={(e) => handleValueChange('address', e.target.value)}/>
         </div>
         <div className="space-y-2">
           <Label htmlFor="restaurant-phone">Phone Number</Label>
-          <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={generalSettings.phone} onChange={(e) => handleValueChange('phone', e.target.value)} />
+          <Input id="restaurant-phone" type="tel" placeholder="e.g. (123) 456-7890" value={generalSettings.phone} onBlur={(e) => handleSettingChange('phone', e.target.value)} onChange={(e) => handleValueChange('phone', e.target.value)}/>
         </div>
         <div className="flex items-center space-x-2">
-          <Switch id="online-ordering" checked={generalSettings.onlineOrdering} onCheckedChange={(checked) => handleValueChange('onlineOrdering', checked)} />
+          <Switch id="online-ordering" checked={generalSettings.onlineOrdering} onCheckedChange={(checked) => handleSettingChange('onlineOrdering', checked)} />
           <Label htmlFor="online-ordering">Accept Online Orders</Label>
         </div>
-        <Button onClick={handleSaveChanges}>Save Changes</Button>
       </CardContent>
     </Card>
   );
